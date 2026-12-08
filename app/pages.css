@@ -1,0 +1,46 @@
+#global{color:#fff;mix-blend-mode:difference;text-shadow:0 0 1px #fff}#global a,#global button{-webkit-text-stroke:.13px currentColor}#page[data-view=contact]{padding-top:62px;padding-bottom:50px;background:#f8f7f4}#page[data-view=contact] main{min-height:calc(100svh - 155px)}#page[data-view=about] footer{bottom:54px}#page[data-view=about] .smallbottom{object-fit:contain}
+.feature{padding:105px var(--edge) 12vh;max-width:1750px;margin:auto}.feature h1{font:italic clamp(82px,18vw,320px)/.95 Caslon,Georgia,serif;letter-spacing:-.085em;margin:0}.klein{color:var(--blue);font-size:clamp(16px,1.8vw,32px);margin:12px 0 8vh}.feature-author,.development{max-width:570px;margin-left:auto}.feature-author strong,.development h2,.note-heading{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.synopsis,.feature-theme{font-size:clamp(26px,4.2vw,72px);line-height:1.04;letter-spacing:-.05em;max-width:23em;margin:11vh 0}.development p{font-size:18px}.feature a,.film-body a{text-decoration:underline}
+.film-cover{height:92svh;background-size:cover;background-position:center;display:grid;align-items:end;color:white}.film-cover>div{padding:15vh var(--edge) 8vh;background:linear-gradient(transparent,#0009)}.film-cover h1{font:400 clamp(50px,9vw,160px)/.98 Anton,sans-serif;letter-spacing:-.035em;margin:0 0 16px}.film-cover button,.player button{text-decoration:underline;text-underline-offset:5px}.film-body,.sequence{padding:9vh var(--edge)}.note-text{max-width:36em;font-size:clamp(18px,2.1vw,36px);line-height:1.25}.note-text.right{margin-left:auto}.exhibition{display:grid;grid-template-columns:repeat(12,1fr);gap:4vh 1vw;margin:8vh 0}.exhibition>div{grid-column:var(--start)/var(--end)}figure{margin:0}.exhibition img{width:100%;height:auto}.credits{max-width:760px;margin-left:auto}.credits ul{list-style:none;padding:0}.credits li{padding:.35em 0}.credits li span{margin-right:1em}.sequence{display:flex;justify-content:space-between}.player{position:fixed;inset:0;background:#101010;z-index:40;color:white;display:grid;place-content:center}.player video{width:100vw;height:75svh}.player button{justify-self:end;padding:14px var(--edge)}.locale{mix-blend-mode:difference;color:white;text-shadow:none}.signature-pair .inkpiece{width:49%;overflow:visible}.signed path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--dur) linear var(--delay) forwards}@keyframes draw{to{stroke-dashoffset:0}}
+@media(max-width:740px){.exhibition>div{grid-column:1/-1}.feature{padding-top:17vh}#page[data-view=about] footer{bottom:77px}#page[data-view=about] .scene .records{overflow:auto;max-height:62svh}.locale{font-size:9px}}
+#global{padding:0 10px;margin-right:-10px;color:#fff;mix-blend-mode:difference;text-shadow:none;background:transparent}
+/* Editorial Cut V5 — the lettering itself inverts over the montage. */
+body:has(#page[data-view=home]) #global{top:22px;right:3.2vw;gap:clamp(14px,2.4vw,48px);align-items:center;font:650 11px/1.35 Tight,Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;background:transparent;color:#fff;mix-blend-mode:difference;text-shadow:none;padding:0;margin:0}
+body:has(#page[data-view=home]) #global :is(a,button){min-height:0;-webkit-text-stroke:0;letter-spacing:inherit;text-transform:inherit}
+
+@media(max-width:740px){body:has(#page[data-view=home]) #global{top:18px;right:4vw;display:grid;grid-template-columns:repeat(2,auto);gap:12px 14px;justify-items:end;font-size:9px}}
+
+body:has(#page[data-view=work]) #global{background:transparent;color:#fff;mix-blend-mode:difference}
+
+/* Ink is chosen for the exposure. The paper margin remains clear of photographs. */
+body:has(#page .hero[data-scene]) #global {mix-blend-mode:normal;color:#fff;text-shadow:0 1px 3px #000,0 0 7px #0009}
+body:has(#page .hero[data-scene="paper"]) #global {color:#171717;text-shadow:none}
+body:has(#page .hero[data-frame="11"],.hero[data-frame="55"],.hero[data-frame="2"],.hero[data-frame="7"]) #global {color:#151515;text-shadow:0 1px 3px #fffa}
+body:has(#page .hero) #global :is(a,button){min-height:28px}
+@media(max-width:740px){body:has(#page .hero[data-scene]) #global{display:flex;flex-wrap:wrap;gap:2px 10px;top:max(7px,env(safe-area-inset-top));left:4vw;right:4vw;justify-content:flex-end;font-size:10px;letter-spacing:.025em}body:has(#page .hero[data-scene]) #global :is(a,button){min-height:34px}}
+
+#page[data-view=contact]{padding:0}#page[data-view=contact] main{min-height:100svh}
+#page[data-view=work] .atlas-sign{top:7%;left:3.2%;width:27%;transform:none;transition:none;mix-blend-mode:normal;z-index:11}
+#page[data-view=work] .atlas-sign img{max-height:13vh;object-fit:contain}
+#page[data-view=work] .atlas-shade{background:#000a}
+#page[data-view=work] .frame b,#page[data-view=work] .frame small{bottom:auto;top:50%;transform:translateY(-50%);transition:none;font-weight:500;max-width:16vw}
+#page[data-view=work] .frame b strong{font:500 clamp(13px,1.25vw,23px)/1.04 Tight,sans-serif;letter-spacing:-.025em}
+#page[data-view=work] .frame b span{font-size:clamp(7px,.55vw,10px);letter-spacing:.045em}
+#page[data-view=work] .motion{z-index:15;bottom:15px;right:3.2%}
+#page[data-view=work] .cinema-back video{opacity:0}#page[data-view=work] .cinema-back video.live{opacity:1}
+body:has(#page[data-view=work]) #global{color:white;mix-blend-mode:normal;text-shadow:0 1px 5px #000}
+@media(max-width:740px){
+ #page[data-view=work] .atlas-sign{left:5%;top:12%;width:63%}
+ #page[data-view=work] .atlas-shade{background:#0009}
+ #page[data-view=work] .frame.active b{left:0;right:auto;top:calc(100% + 19px);transform:none;text-align:left;width:82%;max-width:82%}
+ #page[data-view=work] .frame.active b strong{font-size:24px}
+ #page[data-view=work] .frame small{right:0;left:auto;top:-18px;transform:none;font-size:10px}
+ #page[data-view=work] .frame:not(.active) small{display:none}
+ #page[data-view=work] .frame.active:after{content:"PLAY ↗";position:absolute;right:0;top:calc(100% + 20px);font:500 10px Tight}
+ html[lang=es] #page[data-view=work] .frame.active:after{content:"VER ↗"}
+}
+
+#page[data-view=work] .frame.active b{display:grid;gap:.32em;text-transform:none;text-wrap:balance}
+
+#page .black-cut{position:absolute;overflow:hidden;background:#000;pointer-events:none;box-shadow:none;margin:0;padding:0;max-width:none;transform:none}
+#page .black-cut img{display:block;position:static;inset:auto;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;transform:none;transition:none;animation:none;border:0;margin:0}
+body:has(.moving-screen.requested) .film-nav{bottom:max(55px,env(safe-area-inset-bottom))}
