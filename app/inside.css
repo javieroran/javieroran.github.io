@@ -65,3 +65,17 @@ body:has(#page[data-view=film]) .film-nav{inset:auto 0 max(12px,env(safe-area-in
 .in-direct #page[data-view=film] :is(.moving-screen,.inside-title,.film-nav),.in-direct #page[data-view=work] .frame.active{visibility:hidden}
 #page.departing{position:fixed!important;inset:0;z-index:9990;pointer-events:none}
 body:has(#page.departing) #global{color:#fff;mix-blend-mode:difference;text-shadow:none}
+
+/* ── V012 — circular ending in the white Selected Work ── */
+.return-back{background:#fff!important}
+.return-back .return-sign{filter:brightness(0)}
+.return-label{position:absolute;inset:0;pointer-events:none;color:#151515;opacity:var(--caption-opacity,0)}
+.return-label b{position:absolute;right:calc(35% + var(--frame-width,0px)/2 + 1vw);top:51%;transform:translateY(-50%);display:grid;gap:.32em;max-width:16vw;text-align:right;font:500 clamp(10px,.85vw,14px)/1.04 Tight,sans-serif;text-wrap:balance}
+.return-label b span{font-size:clamp(7px,.55vw,10px);letter-spacing:.045em}
+.return-label b strong{font:500 clamp(13px,1.25vw,23px)/1.04 Tight,sans-serif;letter-spacing:-.025em}
+.return-label small{position:absolute;left:calc(65% + var(--frame-width,0px)/2 + .65vw);top:51%;transform:translateY(-50%);font:500 clamp(10px,.85vw,14px)/1.04 Tight,sans-serif;letter-spacing:-.015em}
+@media(max-width:740px){
+ .return-label b{right:auto;left:calc(50% - var(--frame-width,0px)/2);top:calc(48% + var(--frame-width,0px)*.3125 + 19px);transform:none;text-align:left;max-width:82%}
+ .return-label b strong{font-size:24px}
+ .return-label small{left:auto;right:calc(50% - var(--frame-width,0px)/2);top:calc(48% - var(--frame-width,0px)*.3125 - 18px);transform:none;font-size:10px}
+}

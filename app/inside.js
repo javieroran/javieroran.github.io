@@ -6,6 +6,10 @@ export function inside(root,on,signal){
  const clamp=n=>Math.min(1,Math.max(0,n)),smooth=n=>n*n*(3-2*n);
  const end=root.querySelector('.return-track'),back=root.querySelector('.return-back'),nav=root.querySelector('.film-nav');
  let raf=0,offsets=[],returning=false;
+ // V012 — the circular ending lands on the white Selected Work: same caption, same hierarchy, same place.
+ const label=document.createElement('div');label.className='return-label';back.append(label);
+ fetch('/data/films.json').then(r=>r.json()).then(films=>{const i=films.findIndex(f=>f.slug===root.dataset.slug);if(i<0||signal.aborted)return;
+  label.innerHTML='<b><span></span><strong></strong></b><small></small>';label.querySelector('span').textContent=films[i].client;label.querySelector('strong').textContent=films[i].title;label.querySelector('small').textContent=String(i+1).padStart(3,'0')}).catch(()=>{});
  function draw(){
   raf=0;if(signal.aborted)return;
   const w=document.documentElement.clientWidth,h=innerHeight,mobile=w<=740;
@@ -28,7 +32,7 @@ export function inside(root,on,signal){
    const target=Math.min(w*(mobile?.96:.43),h*(mobile?.43:.83)*1.6);
    x=(w*(mobile?.5:.65)-target/2)*q;y=(h*(mobile?.48:.51)-target*.625/2)*q;
    width=w+(target-w)*q;height=h+(target*.625-h)*q;
-   back.style.opacity=q;
+   back.style.opacity=q;back.style.setProperty('--frame-width',target+'px');back.style.setProperty('--caption-opacity',String(smooth(clamp((progress-.35)/.6))));
   }
   nav.querySelector('[href="#note"]').hidden=scrollY>h*.55;
   nav.hidden=progress>0;
