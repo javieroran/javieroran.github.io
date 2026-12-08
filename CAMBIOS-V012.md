@@ -125,3 +125,15 @@ Los clips que se reproducen dentro del fotograma de Selected Work (y con los que
 - `data/films.json` apunta a los clips nuevos.
 - `app/work.js`: los clips solo se descargan en dispositivos con cursor (los únicos que los reproducen). En el móvil ya no se precarga ningún vídeo en Selected Work.
 - La portada de cada película ya era una foto fija nítida (2048 px); no cambia.
+
+## Índice giratorio en Selected Work (idea de Mar)
+
+- A la izquierda del fotograma, sobre el papel blanco, se ven siempre **los siete títulos**, en Caslon itálica. El activo ocupa el sitio del título de siempre, alineado con el fotograma; los demás esperan arriba y abajo, más pequeños y atenuados.
+- **Títulos y fotogramas giran juntos**, con el mismo movimiento y la misma inercia: no son dos animaciones sincronizadas, es un solo tambor. La lista es circular, como el carrusel.
+- **Clic en un título** → el carrusel gira hasta él por el camino más corto (como mucho 3 posiciones, unos 0,5 s). Clic en el título activo → entra en la película.
+- El cliente o el premio (por ejemplo «Vimeo Staff Pick») aparece solo sobre el título activo, al llegar.
+- **El título y el fotograma son un solo objeto:** al pasar el cursor por cualquiera de los dos, el clip se reproduce, la imagen se amplía un poco y el título se desplaza 5 px, como antes.
+- **La transición hacia la película sale del título del índice**, y al volver, el título regresa a su sitio en la lista.
+- **Móvil:** los títulos van en una línea bajo el fotograma; el activo grande y los siguientes a su derecha, desvaneciéndose. Tocar un título gira el carrusel.
+- **Accesibilidad:** el índice es una lista real de enlaces: se recorre con el teclado (Intro en un título gira hasta él; en el activo, abre la película) y la leen los lectores de pantalla. Los fotogramas ya no reciben el foco, para no duplicar enlaces.
+- Archivos: `app/work.js`, `app/direct.js`, `app/pages.css`.

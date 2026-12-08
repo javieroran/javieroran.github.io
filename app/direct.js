@@ -16,7 +16,7 @@ export function shot(root){
  const box=frame.getBoundingClientRect();
  if(box.width<2||box.height<2)return null;
  const lines=work
-  ?[root.querySelector('.frame.active b strong'),root.querySelector('.frame.active b span')]
+  ?[root.querySelector('.index-item.is-active strong'),root.querySelector('.index-item.is-active .index-client')]
   :[root.querySelector('.inside-title h1'),root.querySelector('.inside-title p')];
  const video=work?frame.querySelector('video.playing'):null;
  const zoom=work?image.getBoundingClientRect().width/box.width:1;
