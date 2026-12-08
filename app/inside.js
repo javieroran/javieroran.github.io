@@ -4,7 +4,7 @@ export function inside(root,on,signal){
  const player=filmPlayer(root,screen,on,signal);
  sessionStorage.setItem('atlas-slug',root.dataset.slug);
  const clamp=n=>Math.min(1,Math.max(0,n)),smooth=n=>n*n*(3-2*n);
- const end=root.querySelector('.return-track'),back=root.querySelector('.return-back'),nav=root.querySelector('.film-nav');
+ const note=root.querySelector('#note'),end=root.querySelector('.return-track'),back=root.querySelector('.return-back'),nav=root.querySelector('.film-nav');
  let raf=0,offsets=[],returning=false;
  // V012 — the circular ending lands on the white Selected Work: same caption, same hierarchy, same place.
  const label=document.createElement('div');label.className='return-label';back.append(label);
@@ -28,6 +28,8 @@ export function inside(root,on,signal){
   back.hidden=!progress;
   credits.style.setProperty('--credits-top',credits.getBoundingClientRect().top+'px');
   credits.style.setProperty('--menu-edge',(document.querySelector('#global').getBoundingClientRect().bottom+10)+'px');
+  // V012 — the note is cut beneath the menu exactly as the credits already were: copy never runs into the navigation.
+  note.style.setProperty('--note-top',note.getBoundingClientRect().top+'px');note.style.setProperty('--menu-edge',credits.style.getPropertyValue('--menu-edge'));
   if(progress){
    const target=Math.min(w*(mobile?.96:.43),h*(mobile?.43:.83)*1.6);
    x=(w*(mobile?.5:.65)-target/2)*q;y=(h*(mobile?.48:.51)-target*.625/2)*q;

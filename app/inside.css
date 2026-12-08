@@ -79,3 +79,4 @@ body:has(#page.departing) #global{color:#fff;mix-blend-mode:difference;text-shad
  .return-label b strong{font-size:24px}
  .return-label small{left:auto;right:calc(50% - var(--frame-width,0px)/2);top:calc(48% - var(--frame-width,0px)*.3125 - 18px);transform:none;font-size:10px}
 }
+#note{clip-path:inset(max(0px,calc(var(--menu-edge,64px) - var(--note-top,100vh))) 0 0)}
