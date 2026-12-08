@@ -44,3 +44,36 @@ body:has(#page[data-view=work]) #global{color:white;mix-blend-mode:normal;text-s
 #page .black-cut{position:absolute;overflow:hidden;background:#000;pointer-events:none;box-shadow:none;margin:0;padding:0;max-width:none;transform:none}
 #page .black-cut img{display:block;position:static;inset:auto;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;transform:none;transition:none;animation:none;border:0;margin:0}
 body:has(.moving-screen.requested) .film-nav{bottom:max(55px,env(safe-area-inset-bottom))}
+
+/* ── V012 · 02 SELECTED WORK — white paper, ink in black, film inside the frame ── */
+#page[data-view=work]{background:#fff;color:#151515}
+body:has(#page[data-view=work]){background:#fff}
+#page[data-view=work] :is(.cinema-back,.atlas-shade,.motion){display:none}
+#page[data-view=work] .atlas-sign{filter:brightness(0)}
+body:has(#page[data-view=work]) #global{color:#151515;mix-blend-mode:normal;text-shadow:none}
+body:has(#page[data-view=work]) .locale{color:#151515;mix-blend-mode:normal;text-shadow:none}
+#page[data-view=work] .frame{color:#151515;box-shadow:none;background:#fff}
+#page[data-view=work] .frame :is(b,small){text-shadow:none}
+#page[data-view=work] .frame.active:after{content:none!important}
+.frame-window{position:absolute;inset:0;overflow:hidden;background:#fff}
+.frame-window>:is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.frame-window video{opacity:0;pointer-events:none;transition:opacity .45s ease}
+.frame-window video.playing{opacity:1}
+
+/* ── V012 · 04 SELECTED WORK — approved microinteractions only (Lab 14) ── */
+.frame-window>:is(img,video){transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .45s ease}
+#page[data-view=work] .frame.active b{transition:translate .3s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover) and (pointer:fine){
+ #page[data-view=work] .frame.active:hover .frame-window>:is(img,video){transform:scale(1.025)}
+ #page[data-view=work] .frame.active:hover b{translate:5px 0}
+}
+#page[data-view=work] .frame.active:focus-visible .frame-window>:is(img,video){transform:scale(1.025)}
+#page[data-view=work] .frame.active:focus-visible b{translate:5px 0}
+
+/* ── V012 · 05 MENU — weight only. No underline, no size, no shift, no opacity. ──
+   Each item reserves the width of its bold cut (hidden ::after), so neighbours never move. */
+body #global :is(a,button){display:inline-grid;align-content:center;justify-items:center;font-weight:400;text-decoration:none!important;-webkit-text-stroke:0;transition:font-weight .22s ease}
+body #global :is(a,button)::after{content:attr(data-measure);font-weight:700;height:0;overflow:hidden;visibility:hidden;pointer-events:none;user-select:none}
+body #global a[aria-current=page]{font-weight:700}
+@media(hover:hover) and (pointer:fine){body #global :is(a,button):hover{font-weight:700}}
+body #global :is(a,button):focus-visible{font-weight:700}
