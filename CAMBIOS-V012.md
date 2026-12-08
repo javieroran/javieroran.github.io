@@ -100,3 +100,7 @@ Todos los bloques nuevos de CSS están marcados con `V012`.
 - en «Where Dreams Find Their Way», la ficha titula «Volkswagen» y el carrusel «Where Dreams Find Their Way». Decidme cuál es el título bueno y lo igualo, como lo de Adidas.
 
 **Comprobado** a 1440 × 900 y 375 × 812: las siete películas entran y salen sin errores en consola y sin capas olvidadas.
+
+## Contenido
+- **No es un lugar:** créditos completos (25), repartidos en cinco pantallas con la misma composición que el resto de películas.
+- **Volkswagen:** la película se titula «Simple. More. Joy.» en el carrusel, en la ficha, en la pestaña y en la vista previa al compartir. Cliente: Volkswagen Bank. La dirección sigue siendo `/films/where-dreams-find-their-way/`.
