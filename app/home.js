@@ -9,12 +9,16 @@ export function home(root,on,signal,catalogues){
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function dock(animate){
   if(signal.aborted)return;
-  h.style.transition='none';h.style.transform='none';
-  const r=h.getBoundingClientRect(),w=innerWidth,ht=innerHeight,narrow=w<=740;
+  const role=root.querySelector('.identity p');
+  h.style.transition=role.style.transition='none';h.style.transform=role.style.transform='none';
+  const r=h.getBoundingClientRect(),q=role.getBoundingClientRect(),w=innerWidth,ht=innerHeight,narrow=w<=740;
   const left=w*.032,top=ht*.08,width=w*(narrow?.62:.36),k=width/r.width;
   const shift='translate('+(left-r.left)+'px,'+(top-r.top)+'px) scale('+k+')';
-  if(animate){void h.offsetWidth;h.style.transition='transform 1.25s cubic-bezier(.65,0,.35,1)'}
-  h.style.transform=shift;h.dataset.docked='true';h.classList.add('ink-ready');
+  // V012 — "Director & Writer" travels with the signature and settles beneath it, aligned left.
+  const under=top+r.height*k+ht*(narrow?.012:.018);
+  const follow='translate('+(left-q.left)+'px,'+(under-q.top)+'px)';
+  if(animate){void h.offsetWidth;h.style.transition=role.style.transition='transform 1.25s cubic-bezier(.65,0,.35,1)'}
+  h.style.transform=shift;role.style.transform=follow;h.dataset.docked='true';h.classList.add('ink-ready');
  }
  on(window,'resize',()=>{if(h.dataset.docked)dock(false)});
  if(!sessionStorage.getItem('ink')&&!still){let delay=0;const drawing=pathsets.map((paths,i)=>{const [w,ht,n]=i?[620,175,'CORRAL']:[669,292,'MAR-DEL'];return '<svg class="inkpiece signed" viewBox="0 0 '+w+' '+ht+'"><defs><mask id="ink'+i+'">'+paths.map(path=>{let start=delay;delay+=.21;return '<path d="'+path+'" pathLength="1" fill="none" stroke="white" stroke-width="36" stroke-linecap="round" style="--dur:.29s;--delay:'+start+'s"/>'}).join('')+'</mask></defs><image href="/assets/'+n+'.png" width="'+w+'" height="'+ht+'" mask="url(#ink'+i+')"/></svg>'}).join('');

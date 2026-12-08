@@ -4,10 +4,8 @@
 @media(max-width:740px){.exhibition>div{grid-column:1/-1}.feature{padding-top:17vh}#page[data-view=about] footer{bottom:77px}#page[data-view=about] .scene .records{overflow:auto;max-height:62svh}.locale{font-size:9px}}
 #global{padding:0 10px;margin-right:-10px;color:#fff;mix-blend-mode:difference;text-shadow:none;background:transparent}
 /* Editorial Cut V5 — the lettering itself inverts over the montage. */
-body:has(#page[data-view=home]) #global{top:22px;right:3.2vw;gap:clamp(14px,2.4vw,48px);align-items:center;font:650 11px/1.35 Tight,Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;background:transparent;color:#fff;mix-blend-mode:difference;text-shadow:none;padding:0;margin:0}
-body:has(#page[data-view=home]) #global :is(a,button){min-height:0;-webkit-text-stroke:0;letter-spacing:inherit;text-transform:inherit}
+body:has(#page[data-view=home]) #global{background:transparent;color:#fff;mix-blend-mode:difference;text-shadow:none} /* V012: same compact geometry as every other page */
 
-@media(max-width:740px){body:has(#page[data-view=home]) #global{top:18px;right:4vw;display:grid;grid-template-columns:repeat(2,auto);gap:12px 14px;justify-items:end;font-size:9px}}
 
 body:has(#page[data-view=work]) #global{background:transparent;color:#fff;mix-blend-mode:difference}
 
@@ -15,8 +13,6 @@ body:has(#page[data-view=work]) #global{background:transparent;color:#fff;mix-bl
 body:has(#page .hero[data-scene]) #global {mix-blend-mode:normal;color:#fff;text-shadow:0 1px 3px #000,0 0 7px #0009}
 body:has(#page .hero[data-scene="paper"]) #global {color:#171717;text-shadow:none}
 body:has(#page .hero[data-frame="11"],.hero[data-frame="55"],.hero[data-frame="2"],.hero[data-frame="7"]) #global {color:#151515;text-shadow:0 1px 3px #fffa}
-body:has(#page .hero) #global :is(a,button){min-height:28px}
-@media(max-width:740px){body:has(#page .hero[data-scene]) #global{display:flex;flex-wrap:wrap;gap:2px 10px;top:max(7px,env(safe-area-inset-top));left:4vw;right:4vw;justify-content:flex-end;font-size:10px;letter-spacing:.025em}body:has(#page .hero[data-scene]) #global :is(a,button){min-height:34px}}
 
 #page[data-view=contact]{padding:0}#page[data-view=contact] main{min-height:100svh}
 #page[data-view=work] .atlas-sign{top:7%;left:3.2%;width:27%;transform:none;transition:none;mix-blend-mode:normal;z-index:11}
