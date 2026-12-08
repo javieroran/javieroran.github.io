@@ -2,7 +2,32 @@ export function home(root,on,signal,catalogues){
  let cat,edit,laps;
  const screen=root.querySelector('.home-screen'),hero=root.querySelector('.hero'),btn=root.querySelector('.motion');
  const pathsets=[['M18 281 L110 40 Q107 264 143 122 L200 6 Q209 12 211 116 L217 173 L268 49 Q274 145 305 178','M215 163 L285 114','M322 179 Q301 50 348 63 Q376 74 320 137 Q331 150 387 145','M458 78 Q450 158 463 159 M429 74 Q431 47 469 40 C518 36 500 126 447 181','M528 75 Q499 112 507 155 Q519 190 554 142 M517 95 L564 68 M507 132 L552 107','M596 26 Q561 175 580 166 L667 124'],['M91 4 Q63 0 30 92 Q8 178 55 158 L120 139 M0 123 L42 131','M127 86 C160 7 221 30 185 99 Q148 154 118 130','M227 131 Q192 46 244 17 Q297 4 249 77 L217 102 L278 119','M306 123 Q279 47 327 14 Q377 -11 344 56 L299 95 L379 101','M364 132 L405 31 Q418 -9 425 55 L449 135 M359 112 L452 73','M501 0 L460 155 L601 118']];
- const h=root.querySelector('h1');if(!sessionStorage.getItem('ink')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let delay=0;h.innerHTML=pathsets.map((paths,i)=>{const [w,ht,n]=i?[620,175,'CORRAL']:[669,292,'MAR-DEL'];return '<svg class="inkpiece signed" viewBox="0 0 '+w+' '+ht+'"><defs><mask id="ink'+i+'">'+paths.map(path=>{let start=delay;delay+=.21;return '<path d="'+path+'" pathLength="1" fill="none" stroke="white" stroke-width="36" stroke-linecap="round" style="--dur:.29s;--delay:'+start+'s"/>'}).join('')+'</mask></defs><image href="/assets/'+n+'.png" width="'+w+'" height="'+ht+'" mask="url(#ink'+i+')"/></svg>'}).join('');const original='<img src="/assets/MAR-DEL.png" alt=""><img src="/assets/CORRAL.png" alt="">';setTimeout(()=>h.innerHTML=original,2700);sessionStorage.setItem('ink','1')}
+ const h=root.querySelector('h1');
+ // V012 · 01 — The photograph appears, the signature is written from nothing at its full size,
+ // and only then does it settle where About keeps it (top 8%, left 3.2%, width 36% / 62% on mobile).
+ const original='<img src="/assets/MAR-DEL.png" alt=""><img src="/assets/CORRAL.png" alt="">';
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function dock(animate){
+  if(signal.aborted)return;
+  h.style.transition='none';h.style.transform='none';
+  const r=h.getBoundingClientRect(),w=innerWidth,ht=innerHeight,narrow=w<=740;
+  const left=w*.032,top=ht*.08,width=w*(narrow?.62:.36),k=width/r.width;
+  const shift='translate('+(left-r.left)+'px,'+(top-r.top)+'px) scale('+k+')';
+  if(animate){void h.offsetWidth;h.style.transition='transform 1.25s cubic-bezier(.65,0,.35,1)'}
+  h.style.transform=shift;h.dataset.docked='true';h.classList.add('ink-ready');
+ }
+ on(window,'resize',()=>{if(h.dataset.docked)dock(false)});
+ if(!sessionStorage.getItem('ink')&&!still){let delay=0;const drawing=pathsets.map((paths,i)=>{const [w,ht,n]=i?[620,175,'CORRAL']:[669,292,'MAR-DEL'];return '<svg class="inkpiece signed" viewBox="0 0 '+w+' '+ht+'"><defs><mask id="ink'+i+'">'+paths.map(path=>{let start=delay;delay+=.21;return '<path d="'+path+'" pathLength="1" fill="none" stroke="white" stroke-width="36" stroke-linecap="round" style="--dur:.29s;--delay:'+start+'s"/>'}).join('')+'</mask></defs><image href="/assets/'+n+'.png" width="'+w+'" height="'+ht+'" mask="url(#ink'+i+')"/></svg>'}).join('');
+  const written=(delay-.21+.29)*1000; // last stroke delay + its duration
+  const first=screen.querySelector('img');
+  const begin=()=>{if(signal.aborted)return;
+   sessionStorage.setItem('ink','1');
+   h.innerHTML=drawing;h.classList.add('ink-ready');
+   const swap=setTimeout(()=>{h.innerHTML=original;requestAnimationFrame(()=>requestAnimationFrame(()=>dock(true)))},written+90);
+   signal.addEventListener('abort',()=>clearTimeout(swap),{once:true})};
+  // Wait for the photograph before writing.
+  if(first.complete&&first.naturalWidth)requestAnimationFrame(begin);else first.decode().then(begin,begin);
+ }else{h.innerHTML=original;const ready=()=>dock(false);const im=h.querySelector('img');if(im.complete)ready();else{im.addEventListener('load',ready,{once:true});im.addEventListener('error',ready,{once:true})}}
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  const mobile = matchMedia('(max-width:740px)');
  let pos = 0, target = 0, serial = 0, timer, warmed, paused = reduced.matches;
