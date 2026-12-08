@@ -9,7 +9,9 @@ export function inside(root,on,signal){
  // V012 — the circular ending lands on the white Selected Work: same caption, same hierarchy, same place.
  const label=document.createElement('div');label.className='return-label';back.append(label);
  fetch('/data/films.json').then(r=>r.json()).then(films=>{const i=films.findIndex(f=>f.slug===root.dataset.slug);if(i<0||signal.aborted)return;
-  label.innerHTML='<b><span></span><strong></strong></b><small></small>';label.querySelector('span').textContent=films[i].client;label.querySelector('strong').textContent=films[i].title;label.querySelector('small').textContent=String(i+1).padStart(3,'0')}).catch(()=>{});
+  label.innerHTML='<b><span></span><strong></strong></b><small></small>';label.querySelector('span').textContent=films[i].client;label.querySelector('strong').textContent=films[i].title;label.querySelector('small').textContent=String(i+1).padStart(3,'0');
+  // PROPUESTA 03 — an index line above the title: the film's place in the catalogue, set like a plate number.
+  const title=root.querySelector('.inside-title');if(title&&!title.querySelector('.inside-index')){const k=document.createElement('span');k.className='inside-index';k.setAttribute('aria-hidden','true');k.innerHTML='<em></em><i></i><em></em>';const [a,b]=k.querySelectorAll('em');a.textContent=String(i+1).padStart(3,'0');b.textContent=String(films.length).padStart(3,'0');title.prepend(k)}}).catch(()=>{});
  function draw(){
   raf=0;if(signal.aborted)return;
   const w=document.documentElement.clientWidth,h=innerHeight,mobile=w<=740;

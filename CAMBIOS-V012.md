@@ -84,3 +84,19 @@ Todos los bloques nuevos de CSS están marcados con `V012`.
 5. **Acabado tipográfico:** kerning activado, párrafos sin palabras sueltas al final (`text-wrap: pretty`), puntuación colgante (solo en Safari) y números de ancho fijo en los contadores.
 6. **Imágenes que llegan tarde aparecen con un fundido suave** (0,7 s) en lugar de aparecer de golpe.
 7. **Home:** el título de la pestaña pasa a «Mar del Corral — Director & Writer», con el nombre primero.
+
+---
+
+# Propuesta 03 — arquitectónica y editorial (rama `propuesta-03`)
+
+1. **La firma no se mueve.** Selected Work y todas las películas comparten una única firma fija, arriba a la izquierda. Cuando el fotograma crece hasta convertirse en la película, la firma se queda exactamente donde estaba: negra sobre el papel blanco y clara sobre la imagen (se invierte sola, como el menú). Pulsarla lleva a Home.
+2. **Sistema tipográfico.** Los títulos de las películas van siempre en Libre Caslon itálica: en el carrusel, durante la transición y en la ficha. Así, lo que crece es la misma letra. Los clientes, los números y las etiquetas van en Inter Tight pequeña, en mayúsculas y con mucho espaciado, como los rótulos de un plano de arquitectura. No se ha añadido ninguna fuente nueva: todas son de licencia libre (OFL).
+3. **Ficha de película más editorial.** El título es monumental (hasta 184 px), en blanco limpio en lugar del color invertido. Encima lleva una línea de índice («002 —— 007») y debajo, el cliente en versalitas espaciadas.
+4. **Frágiles se construye como About.** Cada línea de texto sube desde su propia máscara, con un pequeño desplazamiento lateral, y se asienta escalonada al llegar a cada capítulo. También ocurre al entrar en la página. Si se cambia de idioma, se rehace sin duplicarse.
+5. **Contacto cierra con dos manos que se buscan.** La foto del pescador se sustituye por la de las dos siluetas que se tienden la mano a contraluz (archivo `home-44`, en varias resoluciones).
+
+**Pendiente de vosotros:**
+- el correo de Maite;
+- en «Where Dreams Find Their Way», la ficha titula «Volkswagen» y el carrusel «Where Dreams Find Their Way». Decidme cuál es el título bueno y lo igualo, como lo de Adidas.
+
+**Comprobado** a 1440 × 900 y 375 × 812: las siete películas entran y salen sin errores en consola y sin capas olvidadas.

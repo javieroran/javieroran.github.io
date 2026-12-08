@@ -85,3 +85,35 @@ p,li,.beat-copy p,.u-prose,.u-meeting,.u-logline{text-wrap:pretty;hanging-punctu
 /* Photographs that arrive late appear softly instead of popping in. */
 img[loading=lazy]{transition:opacity .7s cubic-bezier(.2,.7,.2,1)}
 img[loading=lazy].awaiting{opacity:0}
+
+/* PROPUESTA 03 · The signature is architecture: one fixed mark shared by Selected Work and every film.
+   It never moves while the frame grows into the film; difference blending keeps it black on paper and
+   light over the picture. */
+#sign{position:fixed;left:3.2vw;top:7vh;width:27vw;z-index:10001;mix-blend-mode:difference;filter:brightness(0) invert(1);opacity:0;visibility:hidden;transition:opacity .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s;-webkit-tap-highlight-color:transparent}
+#sign img{max-height:13vh;object-fit:contain;pointer-events:none}
+html[data-signed] #sign{opacity:1;visibility:visible;transition:opacity .5s cubic-bezier(.2,.7,.2,1)}
+html[data-signed] #page .atlas-sign,html[data-signed] #page.departing .atlas-sign{visibility:hidden}
+@media (max-width:740px){#sign{left:5vw;top:12vh;width:63vw}}
+
+/* PROPUESTA 03 · Typographic system. Film titles are always Libre Caslon italic — in the carousel, in the
+   passage and on the film — so the morph is one face growing. Clients, indexes and labels are Inter Tight,
+   small, upper case and widely tracked: the captions of an architectural drawing. */
+#page[data-view=work] .frame b strong,.return-label strong{font:italic 400 clamp(22px,2.25vw,40px)/.92 Caslon,Georgia,serif;letter-spacing:-.045em;text-transform:none}
+#page[data-view=work] .frame b span,.return-label span{font:500 clamp(8px,.6vw,10px)/1.2 Tight,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+#page[data-view=work] .frame.active b{gap:.55em}
+#page[data-view=work] .frame small,.return-label small{font-weight:500;letter-spacing:.14em}
+#page .inside-title h1{font-size:clamp(64px,9.6vw,184px);line-height:.84;letter-spacing:-.055em;margin-left:-.04em}
+#page .inside-title p{font:500 clamp(9px,.68vw,12px)/1.3 Tight,sans-serif;letter-spacing:.19em;text-transform:uppercase;margin:1.5em 0 0}
+#page .inside-index{position:absolute;left:0;bottom:calc(100% + 1.7em);white-space:nowrap;display:flex;align-items:center;gap:.9em;margin:0;font:500 clamp(9px,.68vw,12px)/1 Tight,sans-serif;letter-spacing:.16em;font-variant-numeric:tabular-nums}
+#page .inside-index em{font-style:normal}#page .inside-index i{display:block;width:3.4em;height:1px;background:currentColor}
+#page .inside-title{top:62svh;mix-blend-mode:normal;color:#fff;text-shadow:0 0 34px rgba(0,0,0,.22)}
+@media (max-width:740px){
+ #page[data-view=work] .frame.active b strong{font-size:30px}
+ #page[data-view=work] .frame b span{font-size:8px}
+ #page .inside-title{top:52svh}#page .inside-title h1{font-size:clamp(46px,14vw,80px)}
+}
+
+/* PROPUESTA 03 · Frágiles builds its texts like About: every line rises from its own mask. */
+#page[data-view=fragiles] .fx-mask{display:block;overflow:hidden;padding:.06em .14em .2em .04em;margin:-.06em -.14em -.2em -.04em}
+#page[data-view=fragiles] .fx-line{display:block;will-change:transform,opacity;opacity:0}
+@media (prefers-reduced-motion:reduce){#page[data-view=fragiles] .fx-line{opacity:1}}
