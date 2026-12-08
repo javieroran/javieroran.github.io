@@ -14,9 +14,10 @@ export function home(root,on,signal,catalogues){
   const r=h.getBoundingClientRect(),q=role.getBoundingClientRect(),w=innerWidth,ht=innerHeight,narrow=w<=740;
   const left=w*.032,top=ht*.08,width=w*(narrow?.62:.36),k=width/r.width;
   const shift='translate('+(left-r.left)+'px,'+(top-r.top)+'px) scale('+k+')';
-  // V012 — "Director & Writer" travels with the signature and settles beneath it, aligned left.
-  const under=top+r.height*k+ht*(narrow?.012:.018);
-  const follow='translate('+(left-q.left)+'px,'+(under-q.top)+'px)';
+  // V012 — "Director & Writer" travels with the signature.
+  // Tucked under the body of the M, A and R: the long left stroke of the M stays in front of it.
+  const s=width*.49/669, under=top+s*196, inset=left+s*140;
+  const follow='translate('+(inset-q.left)+'px,'+(under-q.top)+'px)';
   if(animate){void h.offsetWidth;h.style.transition=role.style.transition='transform 1.25s cubic-bezier(.65,0,.35,1)'}
   h.style.transform=shift;role.style.transform=follow;h.dataset.docked='true';h.classList.add('ink-ready');
  }
