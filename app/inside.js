@@ -32,7 +32,7 @@ export function inside(root,on,signal){
   }
   nav.querySelector('[href="#note"]').hidden=scrollY>h*.55;
   nav.hidden=progress>0;
-  if(progress>.998&&!returning){returning=true;document.querySelector('#global a[href="/work/"]').click()}
+  if(progress>.998&&!returning){returning=true;root.dataset.returning='true';document.querySelector('#global a[href="/work/"]').click()}
   Object.assign(screen.style,{width:width+'px',height:height+'px',transform:'translate3d('+x+'px,'+y+'px,0)'});
   screen.style.setProperty('--control-lift',Math.max(0,Math.min(54,y+height-h+54))+'px');
   player.trackPointer();

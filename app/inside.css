@@ -56,3 +56,12 @@ body:has(#page[data-view=film]) .film-nav{inset:auto 0 max(12px,env(safe-area-in
  .film-echo{order:var(--echo-order,0);margin-block:1.6vh}
  .film-nav a[href="#creditArea"]{right:12.5%}}
 @media(max-height:550px) and (min-width:741px){.beat{min-height:570px}.beat-copy,.beat:nth-child(even) .beat-copy{top:9%}}
+
+/* ── V012 · 03 — frame ⇄ film passage ── */
+.direct-layer{position:fixed;inset:0;z-index:10000;pointer-events:none;overflow:hidden;contain:strict}
+.direct-picture{position:absolute;overflow:hidden;background:#fff}
+.direct-picture>:is(img,canvas){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.direct-layer>*:not(.direct-picture){will-change:transform,opacity}
+.in-direct #page[data-view=film] :is(.moving-screen,.inside-title,.film-nav),.in-direct #page[data-view=work] .frame.active{visibility:hidden}
+#page.departing{position:fixed!important;inset:0;z-index:9990;pointer-events:none}
+body:has(#page.departing) #global{color:#fff;mix-blend-mode:difference;text-shadow:none}

@@ -1,5 +1,5 @@
-@font-face{font-family:Tight;src:url('/assets/intertight.woff2') format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Caslon;src:url('/assets/librecaslontext.woff2') format('woff2');font-display:swap;font-style:italic}
+@font-face{font-family:Tight;src:url('/assets/intertight.woff2') format('woff2');font-weight:100 900;font-display:block}
+@font-face{font-family:Caslon;src:url('/assets/librecaslontext.woff2') format('woff2');font-display:block;font-style:italic}
 @font-face{font-family:Anton;src:url('/assets/anton.woff2') format('woff2');font-display:swap}
 :root{--edge:clamp(16px,3.2vw,70px);--paper:#fdfdfb;--ink:#151515;--blue:#193cdd;color:var(--ink);font:100%/1.35 Tight,Arial,sans-serif;background:var(--paper);font-synthesis:none}
 *{box-sizing:border-box}body{margin:0}a,button{color:inherit;font:inherit}a{text-decoration:none}button{border:0;background:none;cursor:pointer;padding:0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}

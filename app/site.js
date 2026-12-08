@@ -1,3 +1,4 @@
+import {shot,fly,cancelFlight} from './direct.js';
 import {fragiles} from './fragiles.js';
 import {inside} from './inside.js';
 import {editorialAnchor,photograph,blackCut} from './black-cut.js';
@@ -47,7 +48,7 @@ async function preload(doc){
 function warm(a){if(a?.closest('#global')&&a.tagName==='A'&&!navigator.connection?.saveData)readPage(a.href).then(preload).catch(()=>{})}
 document.addEventListener('pointerover',e=>warm(e.target.closest('a')));document.addEventListener('focusin',e=>warm(e.target));
 async function visit(url,push){
- const sequence=++request;cancelCut();
+ const sequence=++request;cancelCut();cancelFlight();
  let doc;try{doc=await readPage(url)}catch{if(sequence===request)location.assign(url);return}
  if(sequence!==request)return;
  const old=document.querySelector('#page'),next=document.importNode(doc.querySelector('#page'),true);
@@ -56,13 +57,29 @@ async function visit(url,push){
  // Prepare the incoming resource while the outgoing photograph is still visible.
  const prepared=source&&await Promise.race([preload(doc).catch(()=>false),new Promise(resolve=>setTimeout(()=>resolve(false),75))]);
  if(sequence!==request)return;
+ // V012 · 03 — the active frame becomes the film (and back), unless the film is left through its circular ending.
+ // V012 · 08 — Frágiles is only shown once its own typefaces are ready (no momentary fallback face).
+ if(next.dataset.view==='fragiles'){await Promise.race([Promise.all([document.fonts.load('italic 16px Caslon'),document.fonts.load('600 16px Tight')]),new Promise(r=>setTimeout(r,700))]).catch(()=>{});if(sequence!==request)return}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const entering=old.dataset.view==='work'&&next.dataset.view==='film'&&old.querySelector('.frame.active')?.dataset.slug===next.dataset.slug;
+ const leaving=old.dataset.view==='film'&&next.dataset.view==='work'&&old.dataset.returning!=='true';
+ const direct=(entering||leaving)&&!reduced;
+ if(direct){await Promise.race([Promise.all([document.fonts.load('italic 16px Caslon'),document.fonts.load('16px Tight')]),new Promise(r=>setTimeout(r,250))]).catch(()=>{});if(sequence!==request)return}
+ cancelFlight();
+ const before=direct?shot(old):null;
+ let backdrop=null;
+ if(direct&&entering){
+  backdrop=old.cloneNode(true);backdrop.classList.add('departing');backdrop.inert=true;backdrop.setAttribute('aria-hidden','true');backdrop.removeAttribute('tabindex');
+  backdrop.querySelectorAll('video').forEach(v=>v.remove());
+ }
  controller?.abort();old.querySelectorAll('video').forEach(v=>v.pause());
- old.replaceWith(next);document.title=doc.title;
+ old.replaceWith(next);if(backdrop)document.body.append(backdrop);document.title=doc.title;
  document.querySelectorAll('meta[name=description],meta[property^="og:"],meta[name^="twitter:"],link[rel=canonical]').forEach(el=>el.remove());
  doc.querySelectorAll('meta[name=description],meta[property^="og:"],meta[name^="twitter:"],link[rel=canonical]').forEach(el=>document.head.append(el.cloneNode(true)));
  if(push)history.pushState({},'',url);
  window.scrollTo({top:0,behavior:'instant'});await mount();if(sequence!==request)return;
  next.focus({preventScroll:true});
+ if(direct){if(next.dataset.view==='work')await new Promise(r=>requestAnimationFrame(r));if(sequence!==request){backdrop?.remove();return}fly(before,shot(next),backdrop);return}
  const img=editorialAnchor(next);
  if(prepared&&img){cancelCut=blackCut(source,img)}
 }
