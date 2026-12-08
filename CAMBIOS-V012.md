@@ -72,3 +72,15 @@ Todos los bloques nuevos de CSS están marcados con `V012`.
 - Navegador Chromium, escritorio (1440 × 900) y móvil (375 × 812).
 - Siete películas: entrada desde el carrusel sin errores en consola y sin capas olvidadas. La salida desde el menú, con Atrás y por el final circular funciona.
 - No he podido medir la fluidez real (fotogramas por segundo) en Safari ni en un iPhone. Conviene que alguien lo mire en vuestros dispositivos.
+
+---
+
+# Propuesta 02 — acabado "nivel awards" (rama `propuesta-02`)
+
+1. **Vídeos de hover ligeros.** Clips de 12 s a la resolución original (8 s en The Del Pieros) en `media/films/*/hover.mp4`: For Hemma 6,5 → 2,2 MB · Just Ball 6,5 → 2,5 MB · Meet Cycle 6,3 → 2,8 MB · The Del Pieros 11 → 4,3 MB. Los originales `ambient.mp4` siguen en la carpeta. Con el carrusel parado, el vídeo arranca en unos 30 ms.
+2. **Vista previa al compartir.** Todas las páginas llevan título, descripción, imagen 1200 × 630 y enlace canónico. Hay dos tarjetas nuevas: `site-card.jpg` (foto del metro con la firma y DIRECTOR & WRITER) y `fragiles-card.jpg` (Fragile en Caslon). Las películas usan sus imágenes de `media/social`. Las direcciones apuntan a `https://javieroran.github.io`: cuando haya dominio propio, hay que cambiarlas.
+3. **Icono de pestaña y de iPhone** a partir del trazo «¡M» de la firma.
+4. **Página 404 propia:** «Out of frame / Fuera de plano», con la firma, el menú y un enlace a Selected Work.
+5. **Acabado tipográfico:** kerning activado, párrafos sin palabras sueltas al final (`text-wrap: pretty`), puntuación colgante (solo en Safari) y números de ancho fijo en los contadores.
+6. **Imágenes que llegan tarde aparecen con un fundido suave** (0,7 s) en lugar de aparecer de golpe.
+7. **Home:** el título de la pestaña pasa a «Mar del Corral — Director & Writer», con el nombre primero.

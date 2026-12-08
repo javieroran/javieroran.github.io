@@ -12,7 +12,7 @@
     "client": "ADIDAS × COMMON GOAL",
     "href": "films/just-ball/index.html",
     "poster": "/media/films/just-ball/5.webp",
-    "video": "/media/films/just-ball/ambient.mp4",
+    "video": "/media/films/just-ball/hover.mp4",
     "slug": "just-ball"
   },
   {
@@ -20,7 +20,7 @@
     "client": "VIMEO STAFF PICK",
     "href": "films/for-hemma/index.html",
     "poster": "/media/films/for-hemma/outside.webp",
-    "video": "/media/films/for-hemma/ambient.mp4",
+    "video": "/media/films/for-hemma/hover.mp4",
     "slug": "for-hemma"
   },
   {
@@ -36,7 +36,7 @@
     "client": "FREDA",
     "href": "films/meet-cycle/index.html",
     "poster": "/media/films/meet-cycle/p1.webp",
-    "video": "/media/films/meet-cycle/ambient.mp4",
+    "video": "/media/films/meet-cycle/hover.mp4",
     "slug": "meet-cycle"
   },
   {
@@ -44,7 +44,7 @@
     "client": "ADIDAS × UEFA UWCL",
     "href": "films/the-del-pieros/index.html",
     "poster": "/media/films/the-del-pieros/poster.webp",
-    "video": "/media/films/the-del-pieros/ambient.mp4",
+    "video": "/media/films/the-del-pieros/hover.mp4",
     "slug": "the-del-pieros"
   },
   {
