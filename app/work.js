@@ -20,7 +20,8 @@ export function work(root,on,signal,films){
  const hoverable=matchMedia('(hover:hover) and (pointer:fine)');
  let hovered=null;
  function clip(a){return a.querySelector('video')}
- function warm(j){const v=clip(nodes[j]);if(!v.getAttribute('src')&&!navigator.connection?.saveData){v.src=films[j].video;v.preload='auto'}}
+ // Clips are 1080p now: only devices that can hover (and so can play them) download them.
+ function warm(j){const v=clip(nodes[j]);if(hoverable.matches&&!v.getAttribute('src')&&!navigator.connection?.saveData){v.src=films[j].video;v.preload='auto'}}
  function rest(a){const v=clip(a);v.classList.remove('playing');clearTimeout(v._rest);v._rest=setTimeout(()=>{if(!v.classList.contains('playing'))v.pause()},420)}
  function roll(a){
   const j=nodes.indexOf(a);if(j!==active||pos!==goal||reduce.matches||document.hidden)return;

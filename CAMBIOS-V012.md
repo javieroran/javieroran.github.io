@@ -104,3 +104,24 @@ Todos los bloques nuevos de CSS están marcados con `V012`.
 ## Contenido
 - **No es un lugar:** créditos completos (25), repartidos en cinco pantallas con la misma composición que el resto de películas.
 - **Volkswagen:** la película se titula «Simple. More. Joy.» en el carrusel, en la ficha, en la pestaña y en la vista previa al compartir. Cliente: Volkswagen Bank. La dirección sigue siendo `/films/where-dreams-find-their-way/`.
+
+---
+
+# Calidad de imagen (rama `calidad-imagen`, desde `main`)
+
+Los clips que se reproducen dentro del fotograma de Selected Work (y con los que arranca la transición hacia la película) pasan a 1080p, cortados de las versiones 1080p de cada película. Son exactamente los mismos planos y momentos que antes: cada clip se ha localizado fotograma a fotograma dentro de su versión original.
+
+| Película | Antes | Ahora | Momento en el original |
+|---|---|---|---|
+| For Hemma | 960 × 408 | 1920 × 816 | 1:17.5, 12 s |
+| Just Ball | 1052 × 720 | 1572 × 1080 | 0:17.0, 12 s |
+| Meet Cycle | 1280 × 720 | 1920 × 1080 | montaje de 4 planos (0:00 · 0:17.7 · 0:26 · 0:31), 12 s |
+| The Del Pieros | 960 × 664 | 1562 × 1080 | 0:18, 8 s |
+| No es un lugar | 960 × 678 | 1528 × 1080 | 0:34, 12 s (antes 15,8 s) |
+| Simple. More. Joy. | 1034 × 720 | 1550 × 1080 | 0:30.1, 12 s (antes 20,4 s) |
+| Altius | — | sin cambios (ya era 1080p) | |
+
+- Archivos nuevos: `media/films/*/clip-1080.mp4` (4–6 MB, H.264, sin sonido, sin bandas negras). Los `hover.mp4` y `ambient.mp4` anteriores siguen en la carpeta.
+- `data/films.json` apunta a los clips nuevos.
+- `app/work.js`: los clips solo se descargan en dispositivos con cursor (los únicos que los reproducen). En el móvil ya no se precarga ningún vídeo en Selected Work.
+- La portada de cada película ya era una foto fija nítida (2048 px); no cambia.
