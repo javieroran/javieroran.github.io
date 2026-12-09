@@ -5,7 +5,7 @@ Each public page is its lab, as it is, with three changes only:
   - its relative addresses become absolute, so it works from its public address (the code it uses stays in labs/downtown);
   - its <title> and the sharing tags are the site's (no 'noindex');
   - a first line says which lab it comes from.
-The old film pages (/films/<slug>/) keep their sharing tags and open that film in View Films.
+The old film pages (/films/<slug>/) stay whole (View Films reads their texts and credits) and send visitors to the film in View Films.
 
 To change a page, change its lab and run this again from the site's folder:  python3 labs/downtown/integrar.py
 """
@@ -71,16 +71,9 @@ def build(lab, folder, title, desc, image, alt):
     print('  /' + (folder + '/' if folder else ''), '<-', lab)
 
 
-FILM = '''<!DOCTYPE html>
-<!-- Built by labs/downtown/integrar.py: the film's own sharing tags, and the film opens in View Films. -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{tags}
-<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<meta http-equiv="refresh" content="0; url=/work/#{slug}">
-<script>location.replace('/work/#{slug}')</script>
-<style>html{{background:#fdfdfb}}</style>
-</head><body><p style="font:14px sans-serif;margin:24px"><a href="/work/#{slug}">{name}</a></p></body></html>
-'''
+# The old film pages stay whole: View Films reads each film's words, moments and credits from them. A visitor who
+# arrives at one is sent on to the film in View Films; the page's own sharing tags stay as they are.
+GO = '<script data-to-view>location.replace("/work/#{slug}")</script>'
 
 
 def films():
@@ -90,11 +83,10 @@ def films():
         if not os.path.isfile(path):
             continue
         s = open(path, encoding='utf-8').read()
-        h = s[:s.find('</head>')]
-        keep = [t for t in re.findall(r'<(?:meta|link)[^>]*>|<title>[^<]*</title>', h)
-                if re.search(r'<title>|name="description"|content="[^"]*" name="description"|rel="canonical"|property="og:|name="twitter:', t)]
-        name = re.search(r'<title>([^<]*?)(?: — Mar del Corral)?</title>', h)
-        open(path, 'w', encoding='utf-8').write(FILM.format(tags='\n'.join(keep), slug=slug, name=name.group(1) if name else slug))
+        if 'data-to-view' not in s:
+            s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GO.format(slug=slug), 1)
+            assert 'data-to-view' in s, slug
+            open(path, 'w', encoding='utf-8').write(s)
         print('  /films/' + slug + '/ -> /work/#' + slug)
 
 

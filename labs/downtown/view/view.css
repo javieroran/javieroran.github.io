@@ -8,3 +8,19 @@
 .vindex a:hover{opacity:1}
 .vindex li.on a{font-weight:800;opacity:1}
 .frame:focus-visible{outline:none}
+
+/* Behind the Film: at the foot of the film, in the middle, with an arrow down to where it goes on. */
+.lab .fnav{top:auto;right:auto;left:50%;bottom:calc(var(--m) + 14px);transform:translateX(-50%);display:block;font-size:12px;text-align:center}
+.lab .fnav a{display:flex;flex-direction:column;align-items:center;gap:9px}
+.lab .fnav a:hover{text-decoration:none}
+/* The arrow: a hairline and its head, drawn in the colour of the words; it breathes downwards, slowly. */
+.arrow{position:relative;display:block;width:9px;height:22px}
+.arrow::before{content:'';position:absolute;left:4px;top:0;bottom:1px;width:1px;background:currentColor}
+.arrow::after{content:'';position:absolute;left:1px;bottom:1px;width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);transform-origin:center}
+.fnav .arrow,.more .arrow{animation:fall 2.4s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes fall{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* The first time on View Films: Scroll, and the arrow. */
+.more{position:fixed;z-index:60;left:50%;bottom:calc(var(--m) + 14px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;font:400 12px/1 Syne,sans-serif;letter-spacing:.01em;color:#000;pointer-events:none;transition:opacity .6s ease}
+.more.gone,.lab.there .more,.lab.journey .more{opacity:0}
+@media (max-width:760px){.more{left:auto;right:var(--m);transform:none}}
+@media (prefers-reduced-motion:reduce){.fnav .arrow,.more .arrow{animation:none}}

@@ -58,7 +58,7 @@ const MARKUP=`<div class="mask"></div>
  <button class="hit" type="button" tabindex="-1" aria-label="Play or pause the film"></button>
  <div class="ctl"><div class="row"><button class="play" type="button" tabindex="-1">Play film</button><span class="time"></span><button class="again" type="button" tabindex="-1" hidden>From the beginning</button><button class="sound" type="button" tabindex="-1" hidden>Sound on</button></div></div>
  <div class="bar" role="slider" aria-label="Position in the film" aria-valuemin="0" tabindex="-1"><span class="done"></span></div>
- <nav class="fnav" aria-label="Film"><a href="#note" data-to="note">Behind the Film</a><a href="#credits" data-to="credits">Credits</a></nav>
+ <nav class="fnav" aria-label="Film"><a href="#note" data-to="note">Behind the Film<i class="arrow" aria-hidden="true"></i></a></nav>
  <button class="note-back" type="button" hidden>Return to note</button>`;
 
 // VIEW: the site in its final order.
@@ -67,6 +67,12 @@ export async function viewFilms(root,{view:makeView,build}){
  const nav=document.createElement('nav');nav.className='switch';nav.setAttribute('aria-label','Site');
  nav.innerHTML=switcher(ROUTES.work);
  root.append(nav);
+ // VIEW: the first time, a word and an arrow say that the films go on with the wheel or a finger. It leaves at the
+ // first move and does not come back.
+ const more=document.createElement('div');more.className='more';more.setAttribute('aria-hidden','true');
+ more.innerHTML='Scroll<i class="arrow"></i>';root.append(more);
+ const gone=()=>{more.classList.add('gone');for(const k of ['wheel','touchmove','keydown','pointerdown'])removeEventListener(k,gone)};
+ for(const k of ['wheel','touchmove','keydown','pointerdown'])addEventListener(k,gone,{passive:true});
  root.insertAdjacentHTML('afterbegin',MARKUP);
  const $=s=>root.querySelector(s);
  const mask=$('.mask'),under=$('.j.under'),over=$('.j.over'),scr=$('.screen'),pic=$('.pic'),loop=$('.loop'),cw=$('.cw .client');
@@ -307,7 +313,8 @@ export async function viewFilms(root,{view:makeView,build}){
    const s=p-1;
    J.draw(s,ctx);
    const o=1-step(0,.12,s);for(const el of titleEls())el.style.opacity=o;
-   fnav.style.opacity=1;chrome(true);ink();
+   // VIEW: Behind the Film says where the film goes on (down); once you are on your way it steps aside.
+   const fo=1-step(0,.1,s);fnav.style.opacity=fo;chrome(true);fnav.style.pointerEvents=fo>.5?'auto':'none';ink();
   }
  }
 
