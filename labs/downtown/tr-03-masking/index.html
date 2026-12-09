@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transition 03 Masking — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../purple/purple.css">
+<style>
+/* Transition 03 — Masking. In a cinema, black curtains close in on the screen until they frame the
+   picture at its exact format. Here they close in on the chosen film, hard-edged and mechanical, then
+   open with it to the size of the room. Nothing fades: the curtains cover, the picture grows. */
+.curtain{position:fixed;left:0;top:0;z-index:260;background:#000;pointer-events:none;display:none;will-change:transform}
+.lab.inside .curtain{display:block}
+</style></head>
+<body>
+<main class="lab" id="lab">
+ <div class="curtain" data-side="top"></div><div class="curtain" data-side="bottom"></div><div class="curtain" data-side="left"></div><div class="curtain" data-side="right"></div>
+ <nav class="switch" aria-label="Labs"><a href="../lab-02-v02/">Purple Cinema V02</a><a href="../tr-01-into/">Into the picture</a><a href="../tr-02-through/">Through the title</a><a href="../tr-03-masking/" aria-current="page">Masking</a></nav>
+</main>
+<script type="module">
+import {purple} from '../purple/purple.js';
+import {cinema,lerpRect,step} from '../purple/open.js';
+const root=document.getElementById('lab'),[top,bottom,left,right]=root.querySelectorAll('.curtain'),sw=root.querySelector('.switch');
+let c;
+const view=await purple(root,{onOpen:j=>c.go(j),blocked:()=>c?.open});
+const box=(el,x,y,w,h)=>{el.style.width=Math.max(0,w)+'px';el.style.height=Math.max(0,h)+'px';el.style.transform=`translate(${x}px,${y}px)`};
+const loop=(x0,y0,x1,y1)=>`M${x0} ${y0}H${x1}V${y1}H${x0}Z`;
+c=cinema(view,{
+ stiffness:30,
+ enter(){},
+ render(q,g){
+  const {A,F,W,H,frame}=g;
+  // The picture: still while the curtains close, then opening with them to the room's size.
+  const e=step(.42,1,q),R=lerpRect(A,F,e);
+  frame.style.cssText=`left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0) rotate(${(A.rot||0)*(1-e)}deg);opacity:1;z-index:255`;
+  // The curtains: top and bottom first, then the sides, each stopping exactly on the picture's edge.
+  const v=step(0,.3,q),s=step(.1,.42,q);
+  const x0=Math.max(0,R.x),y0=Math.max(0,R.y),x1=Math.min(W,R.x+R.w),y1=Math.min(H,R.y+R.h);
+  const th=y0*v,bh=(H-y1)*v,lw=x0*s,rw=(W-x1)*s;
+  box(top,0,0,W,th);box(bottom,0,H-bh,W,bh);box(left,0,0,lw,H);box(right,W-rw,0,rw,H);
+  sw.style.opacity=1-step(.08,.3,q);
+  // The title keeps its rule: black on the paper, white on everything else (the picture and the curtains).
+  view.move(e);
+  view.lightBox.style.zIndex=280;
+  view.lightBox.style.clipPath=`path(evenodd,"${loop(-1,-1,W+1,H+1)}${loop(lw,th,W-rw,H-bh)}${loop(x0,y0,x1,y1)}")`;
+  // The client goes under the curtain and comes back on the picture.
+  const back=q>.8;
+  view.client.style.zIndex=back?290:'';view.client.style.color=back?'#fff':'';view.client.style.opacity=back?step(.84,1,q):1;
+ },
+});
+</script>
+</body></html>

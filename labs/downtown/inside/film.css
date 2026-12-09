@@ -1,0 +1,82 @@
+/* Inside the Film labs: what the three share. Selected Work is purple.css as approved; this is the way in
+   (Into the masking, as approved) and the furniture of the journey: the screen, the controls, the film's links. */
+@font-face{font-family:Caslon;src:url('/assets/librecaslontext.woff2') format('woff2');font-style:italic;font-display:block}
+.switch{font-size:12px;color:#fff;mix-blend-mode:difference}
+.switch a:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.sign{pointer-events:auto}
+.masking{position:fixed;inset:0;z-index:1000;pointer-events:none;visibility:visible}
+.masking .o{position:absolute;left:0;top:0;background:#000}
+.masking img{position:absolute;left:0;top:0;object-fit:cover}
+html.arriving{background:#000}html.arriving body{visibility:hidden}
+
+/* The masking. */
+.mask{position:fixed;left:0;top:0;z-index:250;background:#000;pointer-events:none;display:none;will-change:transform}
+.lab.inside .mask{display:block}
+.cw{position:fixed;inset:0;z-index:330;pointer-events:none;display:none;color:#fff}
+.lab.inside .cw{display:block}
+.cw .client{position:absolute;z-index:auto}
+.title,.client,.cw{transition:opacity 1.2s ease}
+.lab.rolling .title,.lab.rolling .client,.lab.rolling .cw{opacity:0}
+.lab.onfilm .title.light .t{text-shadow:0 0 24px rgba(0,0,0,.28),0 0 3px rgba(0,0,0,.18)}
+.lab.onfilm .cw{text-shadow:0 0 2px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4)}
+
+/* The screen: the film wherever the page puts it. Its picture is always the whole picture of the room, scaled. */
+.screen{position:fixed;left:0;top:0;z-index:302;overflow:hidden;pointer-events:none;display:none;will-change:transform,width,height}
+.lab.inside .screen{display:block}
+.pic{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.pic .loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.lab.journey .pic .loop{opacity:1}
+.pic .dip{position:absolute;inset:-2px;background:#000;opacity:0;transition:opacity .55s ease-in}
+.lab.cue .pic .dip,.lab.onfilm .pic .dip{opacity:1}
+.pic iframe.film{position:absolute;border:0;background:#000;opacity:0;pointer-events:none;transition:opacity .7s ease-out}
+.lab.onfilm .pic iframe.film{opacity:1}
+.lab.hard .pic .dip,.lab.hard .pic iframe.film{transition:none}
+.hit{position:fixed;z-index:305;display:none;cursor:pointer;background:none;border:0;padding:0}
+.lab.there .hit{display:block}
+
+/* The journey's two planes: under the film and over it. */
+.j{position:fixed;inset:0;pointer-events:none;visibility:hidden}
+.j.under{z-index:280}.j.over{z-index:315}
+.lab.journey .j{visibility:visible}
+.j>*{position:absolute;left:0;top:0;margin:0}
+.j a,.j button{pointer-events:auto}
+.still{overflow:hidden;background:#111}
+.still img{position:absolute;display:block;max-width:none}
+.moment{font:500 13px/1.5 Syne,sans-serif;letter-spacing:.01em;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px;white-space:nowrap}
+.moment:hover{text-decoration-thickness:2px}
+
+/* The controls: the approved ones, white with a subtitle's shade; on the paper, plain black. */
+.ctl{position:fixed;left:0;top:0;z-index:340;opacity:0;pointer-events:none;color:#fff;font-size:13px;line-height:1.5;letter-spacing:.01em;white-space:nowrap;text-shadow:0 0 2px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4)}
+.ctl.ink{color:#000;text-shadow:none}
+.ctl .row{display:flex;gap:1.4em;transition:opacity .6s ease}
+.ctl button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-shadow:inherit;letter-spacing:inherit}
+.ctl button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.ctl .play{font-weight:500}
+.ctl .time{opacity:.62;font-variant-numeric:tabular-nums lining-nums}
+.ctl [hidden]{display:none}
+.lab.cue .ctl .play{animation:cue .8s ease-in-out infinite alternate}
+@keyframes cue{to{opacity:.35}}
+.bar{position:fixed;left:0;top:0;z-index:310;height:15px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.bar::before,.bar .done{content:'';position:absolute;left:0;bottom:0;height:1px}
+.bar::before{right:0;background:rgba(255,255,255,.35)}
+.bar .done{background:#fff;width:0}
+.lab.onfilm.rolling.awake.there .bar{opacity:1;pointer-events:auto}
+.lab.rolling:not(.awake) .ctl .row{opacity:0}
+.lab.rolling:not(.awake):not(.journey){cursor:none}
+.ctl :focus-visible,.bar:focus-visible,.hit:focus-visible{outline:1px solid #fff;outline-offset:4px}
+
+/* Inside: the way back (top left) and the film's two links (top right), where the site's switcher was. */
+.back{position:fixed;z-index:500;top:var(--m);left:var(--m);color:#fff;font-size:12px;letter-spacing:.01em;opacity:0;pointer-events:none;transition:color .3s}
+.lab.there .back{opacity:1;pointer-events:auto}
+.back:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.fnav{position:fixed;z-index:500;top:var(--m);right:var(--m);display:flex;gap:1.1em;font-size:12px;letter-spacing:.01em;color:#fff;opacity:0;pointer-events:none;transition:color .3s}
+.lab:not(.inside) .fnav{display:none}
+.fnav a:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.note-back{position:fixed;z-index:500;left:var(--m);bottom:var(--m);font:500 12px Syne,sans-serif;color:#fff;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
+.lab.journey .back,.lab.journey .fnav,.lab.journey .note-back{color:#000}
+.lab.journey .lite{color:#fff;text-shadow:0 0 2px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4)}
+.lab:not(.inside) .note-back{display:none}
+@media (max-width:760px){.ctl{font-size:11px}.fnav,.back{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.masking{display:none}}
+/* In the journey, Selected Work is entirely behind: nothing of it may show if the page redraws it. */
+.lab.journey .stage,.lab.journey .index,.lab.journey .sign,.lab.journey .switch,.lab.journey .title.ink{visibility:hidden}

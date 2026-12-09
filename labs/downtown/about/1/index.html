@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About 01, In Front / Behind — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../about.css">
+<style>
+/* About 01, In Front / Behind.
+   "I came to directing through acting. Before learning how to construct an image, I learnt what it meant to inhabit
+   one." The page is cut by one line, the lens. Above it, Mar in front of a camera: her portraits stand on the line.
+   Below it, Mar behind one: the set hangs from it. As the page travels sideways the line climbs, from an actor's
+   world (the portrait owns the page) to a director's (the set fills it), and every picture grows or shrinks with
+   the side it belongs to. Halfway, on her words about the camera and the person in front of it, the two sides
+   are equal. The two sides drift apart as they travel and meet again, edge to edge, whenever a chapter rests. */
+.seam{position:fixed;left:0;right:0;top:0;height:1px;background:var(--ink);z-index:2;will-change:transform}
+.el{z-index:1}
+.t{color:var(--ink)}
+.cap{font:400 clamp(26px,2.6vw,44px)/1.12 'Libre Caslon Text',Georgia,serif;letter-spacing:-.018em;margin:0}
+.cap.big{font-size:clamp(34px,3.9vw,66px);line-height:1.04;letter-spacing:-.024em}
+.cap.mid{font-size:clamp(20px,1.85vw,31px);line-height:1.2;letter-spacing:-.012em}
+.cap i,.cap.it{font-style:italic}
+.body{font:400 15px/1.5 Syne,sans-serif;margin:0;max-width:44ch}
+.body+.body{margin-top:.8em}
+.small{font:400 11px/1.4 Syne,sans-serif;color:var(--grey)}
+.role{font:800 13px/1.3 Syne,sans-serif}
+.role span{display:block;font-weight:400;color:var(--grey)}
+.head{font:800 clamp(22px,2.3vw,38px)/1 Syne,sans-serif;letter-spacing:-.02em;margin:0}
+.rec{margin:0;padding:0;list-style:none;font:400 13px/1.35 Syne,sans-serif}
+.rec li{display:grid;grid-template-columns:3.4em 1.15fr 1.3fr .9fr;gap:18px;align-items:baseline;padding:11px 0}
+.rec li+li{border-top:1px solid #d9d9d4}
+.rec b{font-weight:800;font-size:clamp(16px,1.45vw,23px);letter-spacing:-.01em}
+.rec .g{color:var(--grey)}
+.rec em{font:italic 400 clamp(15px,1.2vw,19px)/1.2 'Libre Caslon Text',Georgia,serif}
+.press li{grid-template-columns:1fr 2.2fr}
+.press a{display:contents}
+.press a:hover em{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.press b{font-size:13px;letter-spacing:.01em}
+.press em{font-size:clamp(16px,1.4vw,22px)}
+.sig{position:fixed;z-index:20;left:0;top:0;transform-origin:0 0;mix-blend-mode:difference;will-change:transform}
+.sig img,.sig svg{filter:brightness(0) invert(1)}
+.home-link{position:fixed;z-index:21;left:0;top:0;display:block}
+@media (max-width:760px){
+ .cap{font-size:25px;line-height:1.12}.cap.big{font-size:27px;line-height:1.08}.cap.mid{font-size:19px;line-height:1.22}
+ .body{font-size:13px;line-height:1.48}
+ .rec{font-size:11px}.rec li{grid-template-columns:2.8em 1fr;gap:4px 12px;padding:8px 0}
+ .rec li>:nth-child(3),.rec li>:nth-child(4){grid-column:2}
+ .rec b{font-size:15px}.rec em{font-size:14px}
+ .press li{grid-template-columns:1fr}.press em{font-size:16px}
+ .head{font-size:22px}
+}
+</style></head>
+<body>
+<h1 class="sr">About Mar del Corral</h1>
+<div class="stage" id="stage"></div>
+<div class="seam" aria-hidden="true"></div>
+<div class="sig" role="img" aria-label="Mar del Corral"></div>
+<a class="home-link" href="/labs/downtown/inside/1/" aria-label="Mar del Corral, Selected Work"></a>
+<script type="module">
+import {A,img} from '../content.js';
+import {journey,nav,dwell,clamp,lerp,ease,fonts} from '../engine.js';
+import {write} from '/labs/downtown/home/manifesto.js';
+
+const stage=document.getElementById('stage'),seam=document.querySelector('.seam'),sig=document.querySelector('.sig'),homeLink=document.querySelector('.home-link');
+nav();
+await fonts();
+const S=A.statement;
+const narrow=()=>innerWidth<=760;
+
+// Where the lens line sits at each chapter: a share of the height from the top.
+const K =[.70,.64,.58,.55,.53,.50,.47,.31,.29,.29,.11];
+const KN=[.64,.50,.46,.47,.42,.50,.47,.34,.24,.24,.12];
+// Each element: the chapter it belongs to, its side of the line, where it starts across the screen (share of the
+// width), and for a photograph its height as a share of its side of the page; for words, their width. lift/drop move
+// something off the line by a share of the height. n: the same on a phone.
+const T=(c,side,html,cls,x,w,o={})=>({c,side,html,cls,x,w,...o});
+const P=(c,side,k,x,h,o={})=>({c,side,k,x,h,...o});
+const E=[
+ // About: the portrait owns the page. Her signature is written across the line.
+ P(0,'up','a01',.355,.93,{n:{x:.07,h:.86}}),
+ T(0,'down',`${A.role}<span>${A.place}</span>`,'role',.715,.2,{drop:.06,n:{x:.07,w:.6,drop:.13}}),
+ T(0,'down',A.credit,'small',.355,.2,{drop:.012,n:{x:.07,w:.5,drop:.205}}),
+ // Biography.
+ P(1,'up','a02',.075,.5,{n:{x:.07,h:.42,lift:.2}}),
+ T(1,'up',A.bio[0],'cap big',.30,.6,{n:{x:.07,w:.86}}),
+ T(1,'down',A.bio[1],'body',.30,.33,{n:{x:.07,w:.86}}),
+ P(1,'down','a03',.672,.82,{n:{x:.38,h:.26,drop:.255}}),
+ // Her approach: the set appears below, two pictures touching.
+ P(2,'down','a04',.06,.6,{n:{x:.07,h:.29,drop:0}}),
+ P(2,'down','a05',.3165,.93,{n:{x:.5,h:.45}}),
+ T(2,'up',A.approach[0],'cap mid',.555,.38,{n:{x:.07,w:.86}}),
+ // Selected work.
+ T(3,'up',A.work[0],'cap mid',.075,.46,{n:{x:.07,w:.86}}),
+ T(3,'down',`<p class="body">${A.work[1]}</p>`,'',.075,.27,{n:{x:.07,w:.44}}),
+ T(3,'down',`<p class="body" style="font-weight:800">${A.work[2]}</p>`,'',.375,.16,{n:{x:.07,w:.44,drop:.2}}),
+ P(3,'down','a06',.64,.95,{n:{x:.54,h:.5}}),
+ // Director's statement, 1: the sentence of this page, set on the line.
+ T(4,'up',S[0],'cap big',.06,.6,{n:{x:.07,w:.86}}),
+ P(4,'up','img_8613',.71,.9,{n:{x:.5,h:.3,lift:.25}}),
+ T(4,'down',S[1],'body',.06,.33,{n:{x:.07,w:.86}}),
+ // 2: the camera and the person in front of it. The line is halfway; above, Mar in the sea; below, Mar on a monitor.
+ P(5,'up','img_5274',.5,.62,{anchor:'right',n:{x:.93,h:.36}}),
+ P(5,'down','a08',.5,.62,{n:{x:.07,h:.36}}),
+ T(5,'down',S[3],'cap mid',.06,.37,{n:{x:.07,w:.86,drop:.2}}),
+ T(5,'up',S[2],'body',.57,.3,{n:{x:.07,w:.86,lift:.25}}),
+ // 3.
+ P(6,'up','do01061759',.07,.8,{n:{x:.07,h:.3,lift:.26}}),
+ T(6,'up',S[4],'cap mid',.5,.42,{n:{x:.07,w:.86}}),
+ T(6,'down',S[5],'cap it',.5,.42,{n:{x:.07,w:.86}}),
+ // On location: the set takes the page.
+ P(7,'down','a07',.04,.97,{n:{x:.07,h:.5}}),
+ P(7,'down','a10',.6115,.55,{n:{x:.35,h:.3,drop:.31}}),
+ // Selected recognition.
+ T(8,'up',`<h2 class="head">Selected Recognition</h2>`,'',.32,.4,{n:{x:.07,w:.86}}),
+ P(8,'up','a09',.065,.64,{n:{x:.52,h:.4,lift:.075}}),
+ T(8,'down',`<ul class="rec">${A.recognition.map(r=>`<li><span class="g">${r.year}</span><b>${r.award}</b><span class="g">${r.prize}</span><em>${r.film}</em></li>`).join('')}</ul>`,'',.32,.62,{n:{x:.07,w:.86}}),
+ // Selected press.
+ T(9,'up',`<h2 class="head">Selected Press</h2>`,'',.32,.4,{n:{x:.07,w:.86}}),
+ T(9,'down',`<ul class="rec press">${A.press.map(p=>`<li><a href="${p.url}" target="_blank" rel="noopener"><span><b>${p.outlet}</b><br><span class="g">${p.kind}</span></span><em>${p.title}</em></a></li>`).join('')}</ul>`,'',.32,.59,{n:{x:.07,w:.86}}),
+ // Archive: behind the camera, the whole page.
+ P(10,'down','a11',0,1,{full:true,n:{x:0,h:1}}),
+];
+
+for(const e of E){
+ if(e.k){e.el=img(e.k,'el ph',e.full?'100vw':'(max-width:760px) 90vw, 50vw');e.r=A.photos[e.k].r}
+ else{e.el=document.createElement('div');e.el.className='el t '+(e.cls||'');e.el.innerHTML=e.html}
+ stage.append(e.el);
+}
+
+let W,H,N;
+function layout(){
+ W=innerWidth;H=innerHeight;N=narrow();
+ for(const e of E){const o=N&&e.n?{...e,...e.n}:e;e.o=o;
+  if(!e.k){e.el.style.width=o.w*W+'px';e.th=e.el.offsetHeight}}
+}
+const kAt=p=>{const Q=N?KN:K,i=Math.floor(p),f=p-i;return lerp(Q[clamp(i,0,10)],Q[clamp(i+1,0,10)],f)};
+
+// The signature: written across the line at the opening, then docked top left for the rest of the visit.
+const SIG_W=()=>N?.86:.62;
+function signature(pos){
+ const u=ease(clamp(pos/0.85)),y0=kAt(0)*H,w0=SIG_W()*W,x0=N?.07*W:.19*W,h0=w0*.22;
+ const w1=N?W*.36:Math.max(150,W*.13),x1=N?16:Math.max(18,W*.022),y1=N?16:Math.max(18,W*.022);
+ const w=lerp(w0,w1,u),x=lerp(x0,x1,u),y=lerp(y0-h0*.55,y1,u);
+ sig.style.width=w0+'px';sig.style.transform=`translate3d(${x}px,${y}px,0) scale(${w/w0})`;
+ homeLink.style.cssText=`width:${w1}px;height:${w1*.24}px;transform:translate(${x1}px,${y1}px);pointer-events:${u>.98?'auto':'none'}`;
+}
+
+function draw(t){
+ const pos=dwell(t,.42),k=kAt(pos),sy=k*H,up=sy,down=H-sy;
+ seam.style.transform=`translateY(${Math.round(sy)}px)`;
+ for(const e of E){const o=e.o,d=e.c-pos;
+  if(Math.abs(d)>1.5){e.el.style.visibility='hidden';continue}e.el.style.visibility='visible';
+  // The two sides travel at slightly different speeds and meet again when a chapter rests.
+  const x=d*W*(e.side==='up'?(N?1.03:1.07):(N?.97:.93))+o.x*W;
+  let X,Y,w,h;
+  if(e.k){
+   const band=e.side==='up'?up:down;
+   if(e.full&&!N){w=W;h=band}else if(e.full){w=W;h=band}
+   else{h=o.h*band;w=h*e.r;const cap=(N?.86:.9)*W;if(w>cap){w=cap;h=w/e.r}}
+   X=o.anchor==='right'?x-w:x;
+   Y=e.side==='up'?sy-h-(o.lift||0)*H:sy+(o.drop||0)*H;
+   e.el.style.width=w+'px';e.el.style.height=h+'px';
+  }else{
+   X=x;const gap=N?14:18;
+   Y=e.side==='up'?sy-e.th-gap-(o.lift||0)*H:sy+gap+(o.drop||0)*H;
+   e.el.style.opacity=clamp(1.25-Math.abs(d)*1.6);
+  }
+  e.el.style.transform=`translate3d(${X}px,${Y}px,0)`;
+ }
+ signature(pos);
+}
+
+const marks=['About','Biography','Her Approach','Selected Work','Director’s Statement','Director’s Statement','Director’s Statement','On Location','Selected Recognition','Selected Press','Archive'].map((label,at)=>({label,at}));
+journey({length:()=>10,draw,layout,marks});
+write(sig,{speed:.9});
+</script>
+</body></html>

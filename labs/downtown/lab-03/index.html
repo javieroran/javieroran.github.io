@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAB 03 Personal Archive — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Prototype face: Newsreader (Production Type, OFL), optical sizes. Target faces: Untitled Serif + Untitled Sans (Klim). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=block">
+<link rel="stylesheet" href="../base.css">
+<style>
+/* LAB 03 — Personal Archive. Prints at their true proportions, one type family at reading sizes,
+   and one gesture: Mar signs the print in the margin, as a photographer signs an edition. */
+:root{--m:max(24px,4vw);--graphite:#7b7b77}
+body{font-family:Newsreader,Georgia,serif;font-optical-sizing:auto;font-size:14px;line-height:1.45}
+.frame{background:#f3f3f1}
+.stage{transition:opacity .52s ease}
+.lab.dip .stage,.lab.dip .record,.lab.dip .mark{opacity:0;transition:opacity .3s ease}
+.index{position:fixed;z-index:200;left:var(--m);font-size:14px;line-height:1.6;font-variation-settings:'opsz' 9}
+.index a{color:var(--graphite)}
+.index li.on a,.index a:hover{color:#000}
+.index .c{display:none}
+.record{position:fixed;z-index:200;margin:0;font-variation-settings:'opsz' 9;opacity:0;transition:opacity .5s ease .15s}
+.record.on{opacity:1}
+.record .t{display:block;font-size:17px;line-height:1.3;color:#000}
+.record .c{display:block;font-size:11.5px;line-height:1.6;color:var(--graphite);letter-spacing:.05em}
+.record .f{display:block;font-size:13px;color:var(--graphite);font-variant-numeric:lining-nums}
+.mark{position:fixed;z-index:200;opacity:.78;clip-path:inset(0 100% 0 0)}
+.mark.on{clip-path:inset(0 0 0 0);transition:clip-path 1.15s cubic-bezier(.45,.05,.3,1) .2s}
+.switch{top:calc(var(--m)*.6);right:var(--m);font-size:13px;font-variation-settings:'opsz' 9;color:var(--graphite)}
+.switch a[aria-current=page],.switch a:hover{color:#000}
+@media (max-width:760px){
+ :root{--m:20px}
+ .index{top:18px;font-size:13px;line-height:1.5}
+ .switch{top:auto;bottom:16px;left:var(--m);right:auto;font-size:12px}
+ .record .t{font-size:15px}
+}
+</style></head>
+<body>
+<main class="lab" id="lab">
+ <h1 class="sr">Mar del Corral — Selected Work</h1>
+ <div class="stage" aria-hidden="true"></div>
+ <p class="record" aria-hidden="true"><span class="t"></span><span class="c"></span><span class="f"></span></p>
+ <div class="sign mark" aria-label="Signed, Mar del Corral" role="img"><img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/CORRAL.png"></div>
+ <nav aria-label="Films"><ol class="index"></ol></nav>
+ <nav class="switch" aria-label="Labs"><a href="../lab-01/">Lower East Side</a><a href="../lab-02/">Purple Cinema</a><a href="../lab-03/" aria-current="page">Personal Archive</a></nav>
+</main>
+<script type="module">
+import {lab,between,RATIO} from '../core.js';
+const root=document.getElementById('lab'),record=root.querySelector('.record'),mark=root.querySelector('.mark'),index=root.querySelector('.index');
+const FADE=[1,.5,.26,.1,0];
+// The print hangs a little above centre to leave the margin below for its record and signature.
+function print(W,H,narrow,ratio){
+ if(!narrow){const h=Math.min(H*.52,W*.5/ratio);return {x:(W-h*ratio)/2,y:H*.46-h/2,w:h*ratio,h}}
+ const m=20,h=Math.min((W-2*m)/ratio,H*.3);return {x:(W-h*ratio)/2,y:H*.25,w:h*ratio,h};
+}
+// Every other print sits in the same column at one shared height, so its true width shows.
+function place(d,{W,H,narrow,ratio}){
+ return between(d,k=>{
+  const n=Math.min(4,Math.abs(k)),s=Math.sign(k),p=print(W,H,narrow,ratio);
+  if(n===0)return {...p,o:1};
+  const ref=print(W,H,narrow,1.6),hs=narrow?[0,.07,.05,.035,.03]:[0,.1,.07,.05,.04],gap=H*(narrow?.022:.03);
+  let y;
+  if(s<0){y=ref.y-gap;for(let i=1;i<=n;i++)y-=H*hs[i]+(i>1?gap*.7:0)}
+  else{y=ref.y+ref.h+H*(narrow?.15:.16);for(let i=1;i<n;i++)y+=H*hs[i]+gap*.7}
+  const h=H*hs[n],w=h*ratio,x=narrow?ref.x+ref.w-w:(W-w)/2;
+  return {x,y,w,h,o:FADE[n]};
+ });
+}
+let current=null;
+function show(i,f){
+ current=f;
+ record.querySelector('.t').textContent=f.title;
+ record.querySelector('.c').textContent=f.client;
+ record.querySelector('.f').textContent=(RATIO[f.slug]||1.78).toFixed(2)+' : 1';
+}
+function frame({active,rects,W,H,narrow,pos}){
+ const r=rects[active];if(!r)return;
+ const moving=Math.abs(pos-Math.round(pos))>.01;
+ record.style.left=r.x+'px';record.style.top=(r.y+r.h+(narrow?12:16))+'px';
+ const sw=Math.min(narrow?120:190,r.w*.34);
+ mark.style.width=sw+'px';mark.style.left=(r.x+r.w-sw)+'px';mark.style.top=(r.y+r.h+(narrow?8:12))+'px';
+ if(moving){record.classList.remove('on');mark.classList.remove('on')}
+ if(!narrow)index.style.top=r.y+'px';
+}
+await lab({root,place,cut:'dip',onActive:show,onFrame:frame,onSettle(){record.classList.add('on');requestAnimationFrame(()=>mark.classList.add('on'))}});
+</script>
+</body></html>

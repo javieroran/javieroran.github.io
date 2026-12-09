@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mar del Corral — Director &amp; Writer</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Home. Mar's own edit of her photographs, one at a time, each at its true proportions, hanging from the axis.
+   Her name stays where it is and the photographs cut underneath it: it is white wherever a photograph is. */
+body{overflow:hidden}
+.home{height:100svh}
+.home .pic{cursor:pointer}
+.home .note{font-weight:500}
+.where{position:fixed;left:var(--m);bottom:var(--m);opacity:.5;margin:0}
+</style></head>
+<body>
+<main class="cross home" id="home">
+ <h1 class="sr">Mar del Corral, director and writer</h1>
+ <a class="pic" href="work/" data-hero aria-label="Selected Work"><img alt=""></a>
+ <p class="say" aria-hidden="true">Mar del Corral</p>
+ <p class="note">Director &amp; Writer</p>
+ <p class="fmt" aria-label="Format of the photograph"></p>
+</main>
+<p class="where">Madrid / Worldwide</p>
+<script type="module">
+import {chrome,cross,format,links,arrive} from './site.js';
+chrome('',{sign:false});
+const [cat,edit]=await Promise.all([fetch('/media/archive/catalog.json').then(r=>r.json()),fetch('/data/edit.json').then(r=>r.json())]);
+// The edit as Mar made it, one photograph at a time: a shot of two photographs gives each half its time.
+const shots=edit.flatMap(([ms,frames])=>frames.map(([id])=>{const c=cat['home-'+String(id).padStart(2,'0')];return c&&{...c,ms:Math.max(1100,ms/frames.length)}}).filter(Boolean));
+const sec=document.getElementById('home'),pic=sec.querySelector('.pic'),img=pic.querySelector('img'),fmt=sec.querySelector('.fmt');
+let i=0,shot=shots[0];
+function show(s){shot=s;img.srcset=s.srcset;img.sizes='(max-width:760px) 92vw, 62vw';img.src=s.src;fmt.textContent=format(s.width,s.height)}
+show(shot);
+const c=cross(sec,(W,H,narrow)=>{
+ const ratio=shot.width/shot.height;
+ if(!narrow){
+  const h=Math.min(H*.7,W*.62/ratio),w=h*ratio,size=Math.min(W*.088,H*.15),x=W*.33;
+  return {pic:{x:W*.53-w,y:H*.47-h/2,w,h},say:{x,y:H*.6,size,w:W-x-W*.02},note:{x:W*.55,y:H*.6+size*.9+size*.3}};
+ }
+ const h=Math.min(W*.92/ratio,H*.36),w=h*ratio,size=Math.min(W*.13,64),x=W*.3,y=H*.42;
+ return {pic:{x:W*.84-w,y:H*.3-h/2,w,h},say:{x,y,size,w:W-x-16}};
+});
+links(()=>pic);
+arrive(pic);
+// The cut: the next photograph is decoded first, then it replaces this one in a single frame.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async function next(){
+ await new Promise(r=>setTimeout(r,shot.ms));
+ i=(i+1)%shots.length;const n=shots[i],pre=new Image();pre.srcset=n.srcset;pre.sizes=img.sizes;pre.src=n.src;
+ await pre.decode().catch(()=>{});
+ show(n);c.draw();next();
+})();
+</script>
+</body></html>

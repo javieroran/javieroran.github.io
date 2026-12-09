@@ -1,0 +1,48 @@
+/* Purple Cinema, page by page.
+   What every page shares is the language, not a layout: paper and pure black, photographs never cropped by the
+   design (only by the edge of the page, or by Mar's own edit), Syne as the voice of names and things
+   (400 for the rest, 800 for the one that matters, as in the Selected Work index), Caslon for Mar's own words,
+   and the masking between pages. Each page then composes itself from its own content. */
+@font-face{font-family:Caslon;src:url('/assets/librecaslontext.woff2') format('woff2');font-display:block;font-style:italic}
+:root{--paper:#fbfbf9;--ink:#000;--m:max(20px,2vw);--axis:53vw;--gap:max(28px,3vw)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:400 13px/1.5 Syne,'Helvetica Neue',Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+img{display:block;max-width:100%}
+figure{margin:0}
+p{margin:0}
+
+/* Navigation and the signature, the same on every page. Over the paper they read black, over a picture they invert. */
+.switch{position:fixed;z-index:300;top:var(--m);right:var(--m);display:flex;gap:1.1em;font-size:12px;color:#fff;mix-blend-mode:difference}
+.switch a{opacity:.45}.switch a[aria-current=page],.switch a:hover{opacity:1}
+.switch a[aria-current=page]{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.sign{position:fixed;z-index:240;left:var(--m);bottom:var(--m);width:clamp(170px,17vw,280px);mix-blend-mode:difference;display:flex;gap:2%;align-items:center}
+.sign img{width:49%;height:auto;filter:brightness(0) invert(1)}
+.sign:hover{text-decoration:none}
+.switch,.sign{transition:opacity .35s ease}
+.aside .switch,.aside .sign{opacity:0;pointer-events:none}
+
+/* The voices. */
+.syne-b{font-family:Syne,sans-serif;font-weight:800;letter-spacing:-.01em}
+.read{font:400 clamp(17px,1.25vw,20px)/1.52 'Libre Caslon Text',Georgia,serif;letter-spacing:0;font-feature-settings:'onum' 1}
+.read p+p{margin-top:1em}
+.it{font-family:Caslon,Georgia,serif;font-style:italic;letter-spacing:-.005em}
+.quiet{opacity:.5}
+
+/* The masking between pages. */
+.masking{position:fixed;inset:0;z-index:1000;pointer-events:none;visibility:visible}
+.masking .o{position:absolute;left:0;top:0;background:#000}
+.masking img{position:absolute;left:0;top:0;object-fit:cover}
+html.arriving{background:#000}
+html.arriving body{visibility:hidden}
+
+@media (max-width:760px){
+ :root{--m:16px;--gap:14px}
+ .switch{font-size:11px;gap:.9em}
+ .sign{width:150px}
+}
+@media (prefers-reduced-motion:reduce){.masking{display:none}}

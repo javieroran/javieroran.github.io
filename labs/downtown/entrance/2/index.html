@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Home 02, La mesa — Mar del Corral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--m:max(18px,2.2vw);--paper:#fdfdfb;--grey:#8b8b86}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;overscroll-behavior:none}
+body{font:400 13px/1.4 Syne,sans-serif;-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
+a{color:inherit;text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cas{font-family:'Libre Caslon Text',Georgia,serif}
+/* What is written on the table itself, under the prints. */
+.table{position:fixed;left:var(--m);top:var(--m);z-index:0;pointer-events:none}
+.sig{display:flex;align-items:center;gap:2%;width:min(40vw,560px)}
+.sig img,.sig svg{width:49%;height:auto;display:block;filter:invert(1)}
+.role{margin-top:1.1em;font:800 clamp(13px,1.2vw,17px)/1 Syne,sans-serif}
+.how{position:fixed;left:var(--m);bottom:var(--m);z-index:0;color:var(--grey);font-size:12px;pointer-events:none}
+.home{pointer-events:auto;display:block}
+/* The prints lie in a fixed frame, so that none hanging over an edge can widen the page on a phone. */
+.desk{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.desk>*{pointer-events:auto}
+.desk>.dim:not(.on),.desk>.look:not(.on){pointer-events:none}
+/* A print: its size is the size it is looked at; on the table it is shown smaller. */
+.print{position:absolute;left:0;top:0;background:var(--paper);color:#111;transform-origin:50% 50%;cursor:grab;
+ padding:var(--b) var(--b) calc(var(--b)*2.6);box-shadow:0 1px 2px rgba(0,0,0,.5);will-change:transform;outline:none;opacity:0}
+.print.in{opacity:1}
+.print.go{transition:transform .62s cubic-bezier(.2,.75,.15,1),opacity .4s}
+.print:active{cursor:grabbing}
+.print .pic{position:relative;overflow:hidden;width:100%;height:100%;background:#ddd}
+.print .pic img{display:block;pointer-events:none}
+.print .tag{position:absolute;left:var(--b);right:var(--b);bottom:0;height:calc(var(--b)*2.6);display:flex;align-items:center;justify-content:space-between;gap:1em;font-size:calc(var(--b)*.62);color:var(--grey);white-space:nowrap}
+.print .tag b{font-weight:400}
+.print .tag i{font:italic 400 1.1em/1 'Libre Caslon Text',Georgia,serif;overflow:hidden;text-overflow:ellipsis}
+.print:hover .tag b,.print:focus-visible .tag b,.print.up .tag b{font-weight:800;color:#111}
+.print:focus-visible{box-shadow:0 0 0 2px #fff}
+/* The typed page and the card. */
+.sheet .pic{background:var(--paper);display:flex;flex-direction:column;padding:9% 9% 7%;color:#111}
+.sheet h2{font:italic 400 calc(var(--w)*.17)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.02em;margin:0 0 .5em -.03em}
+.sheet p{font:400 calc(var(--w)*.042)/1.5 'Libre Caslon Text',Georgia,serif;margin:0 0 1em;max-width:22em}
+.sheet .low{margin-top:auto;font:400 calc(var(--w)*.03)/1.5 Syne,sans-serif;color:var(--grey)}
+.card .pic{background:var(--paper);display:flex;flex-direction:column;justify-content:space-between;padding:8% 8% 7%;color:#111}
+.card .mail{font:italic 400 calc(var(--w)*.074)/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.01em;white-space:nowrap}
+.card .reps{font:400 calc(var(--w)*.03)/1.55 Syne,sans-serif;color:var(--grey)}
+.card .reps b{color:#111;font-weight:800}
+/* Looking closer. */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.78);opacity:0;pointer-events:none;transition:opacity .45s}
+.dim.on{opacity:1;pointer-events:auto;cursor:zoom-out}
+.look{position:fixed;z-index:9000;opacity:0;pointer-events:none;transition:opacity .35s .15s;color:#fff}
+.look.on{opacity:1;pointer-events:auto}
+.look a.door{display:block;font:800 clamp(40px,5.4vw,96px)/.9 Syne,sans-serif;letter-spacing:-.04em}
+.look a.door:hover,.look a.door:focus-visible{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em;outline:none}
+.look p{margin:1.1em 0 0;max-width:24em;font:italic 400 clamp(17px,1.5vw,22px)/1.35 'Libre Caslon Text',Georgia,serif}
+.look small{display:block;margin-top:1.2em;color:var(--grey);font-size:12px}
+.look button{margin-top:2.2em;background:none;border:0;padding:0;color:var(--grey);font:400 12px/1 Syne,sans-serif;cursor:pointer}
+.look button:hover{color:#fff}
+@media (max-width:760px){
+ :root{--m:16px}
+ .sig{width:62vw}
+ .look a.door{font-size:13vw}
+ .look p{font-size:16px}
+}
+</style>
+</head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<nav class="sr" aria-label="Site" id="doors"></nav>
+<div class="table"><a class="home" href="./" aria-label="Mar del Corral, home"><span class="sig"></span></a><div class="role">Director &amp; Writer</div></div>
+<p class="how">Move the prints. Click one to look closer.</p>
+<div class="desk"><div class="dim"></div>
+<div class="look" role="dialog" aria-modal="false" aria-live="polite"></div></div>
+<script type="module">
+import {DOORS,ORDER,WORDS,still,photo,mar,catalog,img,cover,write,reduced,clamp} from '../doors.js';
+await catalog();
+document.getElementById('doors').innerHTML=ORDER.map(d=>`<a href="${DOORS[d].href}">${DOORS[d].label}</a>`).join('');
+if(matchMedia('(hover:none)').matches)document.querySelector('.how').textContent='Move the prints. Tap one to look closer.';
+
+// What is on the table. f: how big the print is beside the others.
+const ITEMS=[
+ {...mar('img_8613'),f:1.25},{...mar('a01'),f:.62,credit:'photo by Nuria Rius'},
+ {...still('no-es-un-lugar',10),f:1.3},{...still('just-ball',4),f:.8},{...still('for-hemma',38),f:1.15},{...still('altius',6),f:.5},
+ {...still('meet-cycle',42,{cut:{l:.24,t:.037}}),f:.72},{...still('the-del-pieros',30),f:.92},
+ {...photo(16),f:1.35},{...photo(13),f:.9},{...photo(22),f:.6},{...photo(44),f:1},{...photo(29),f:.48},{...photo(0),f:.82},{...photo(49),f:.7},
+ {door:'fragiles',kind:'sheet',r:1/1.414,f:.95},
+ {door:'contact',kind:'card',r:1.6,f:.66},
+];
+const W=()=>innerWidth,H=()=>innerHeight,narrow=()=>W()<=760;
+const desk=document.querySelector('.desk');
+
+// A seeded hand, so the table falls the same way each visit.
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const gauss=()=>{let s=0;for(let i=0;i<4;i++)s+=rnd();return (s-2)/.58};
+
+// The size a print is looked at, and the size it lies on the table.
+function sizes(it){
+ const B=narrow()?[W()*.86,H()*.56]:[W()*.5,H()*.78];
+ const pad=.04,fr=it.r;
+ // The print's outer proportion with its white border, a little deeper at the bottom.
+ let w=B[0],h=w/fr;if(h>B[1]){h=B[1];w=h*fr}
+ const U=(narrow()?Math.min(W(),H())*.5:Math.min(W()*.3,H()*.5))*it.f;
+ const long=Math.max(w,h);return {w,h,k:U/long};
+}
+const els=ITEMS.map((it,i)=>{
+ const el=document.createElement('div');el.className='print';el.tabIndex=0;el.setAttribute('role','button');
+ const d=DOORS[it.door].label;
+ const detail=it.kind==='film'?it.title:it.kind==='mar'?'Mar del Corral':it.kind==='photo'?'Photograph by Mar':'';
+ el.setAttribute('aria-label',`${d}${detail?', '+detail:''}. Look closer`);
+ const pic=document.createElement('div');pic.className='pic';el.append(pic);
+ if(it.kind==='sheet'){el.classList.add('sheet');pic.innerHTML=`<h2>Frágiles</h2><p>${WORDS.logline}</p><p>${WORDS.byline}</p><div class="low">${WORDS.stage}<br>${WORDS.cima}</div>`}
+ else if(it.kind==='card'){el.classList.add('card');pic.innerHTML=`<div class="mail">${WORDS.email}</div><div class="reps">${WORDS.reps.map(([a,b])=>`<b>${a}</b> ${b}`).join('<br>')}<br>${WORDS.place}</div>`}
+ else{it.im=img(it,'50vw');pic.append(it.im)}
+ const tag=document.createElement('div');tag.className='tag';tag.innerHTML=`<b>${d}</b>${detail&&it.kind!=='mar'?`<i>${detail}</i>`:it.credit?`<span>${it.credit}</span>`:''}`;el.append(tag);
+ desk.append(el);return el;
+});
+
+// Each print's place on the table: x, y of its centre, its turn, its scale.
+const P=ITEMS.map(()=>({x:0,y:0,r:0,k:1,vx:0,vy:0}));
+let Z=10;
+function measure(){
+ ITEMS.forEach((it,i)=>{
+  const s=sizes(it),el=els[i],b=Math.round(Math.min(s.w,s.h)*.035);
+  // The picture inside the border keeps the picture's proportion; the border is added around it.
+  const pw=s.w,ph=s.h;el.style.setProperty('--b',b+'px');el.style.setProperty('--w',pw+'px');
+  el.style.width=pw+2*b+'px';el.style.height=ph+b+b*2.6+'px';it.w=pw+2*b;it.h=ph+b*3.6;P[i].k=s.k;
+  if(it.im)cover(it.im,it,pw,ph,it.pos);
+ });
+}
+function lay(){
+ seed=7;const cx=W()*(narrow()?.5:.58),cy=H()*(narrow()?.6:.54),sx=W()*(narrow()?.3:.22),sy=H()*(narrow()?.22:.24);
+ // The signature's corner is left clear when the table is first laid.
+ const keep={x:0,y:0,w:narrow()?W()*.7:W()*.42,h:narrow()?H()*.16:H()*.26};
+ P.forEach((p,i)=>{
+  for(let t=0;t<40;t++){p.x=cx+gauss()*sx;p.y=cy+gauss()*sy;
+   const hw=ITEMS[i].w*p.k/2,hh=ITEMS[i].h*p.k/2;
+   if(p.x-hw<keep.x+keep.w&&p.y-hh<keep.y+keep.h)continue;
+   if(p.x<hw*.4||p.x>W()-hw*.4||p.y<hh*.5||p.y>H()-hh*.3)continue;break}
+  p.r=gauss()*4.5;
+ });
+}
+function put(i){const p=P[i];els[i].style.transform=`translate3d(${p.x-ITEMS[i].w/2}px,${p.y-ITEMS[i].h/2}px,0) rotate(${p.r}deg) scale(${p.k})`}
+
+// The order they fall in: the pile builds, with her page, her card and her face among the last, on top.
+const order=[...ITEMS.keys()].sort((a,b)=>((a*7)%11)-((b*7)%11));
+for(const k of [ITEMS.findIndex(x=>x.kind==='card'),0,ITEMS.findIndex(x=>x.kind==='sheet')]){order.splice(order.indexOf(k),1);order.push(k)}
+measure();lay();
+order.forEach((i,n)=>{els[i].style.zIndex=++Z;put(i)});
+
+// Dropping them: one after another, as from a box turned over.
+await Promise.all(ITEMS.filter(x=>x.im).slice(0,6).map(x=>x.im.decode().catch(()=>{})));
+order.forEach((i,n)=>setTimeout(()=>{
+ const p=P[i],el=els[i];
+ if(!reduced){el.style.transform=`translate3d(${p.x-ITEMS[i].w/2}px,${p.y-ITEMS[i].h/2-H()*.04}px,0) rotate(${p.r*1.8}deg) scale(${p.k*1.12})`;el.getBoundingClientRect();el.classList.add('go')}
+ el.classList.add('in');put(i);setTimeout(()=>el.classList.remove('go'),700);
+},reduced?0:180+n*85));
+setTimeout(()=>write(document.querySelector('.sig'),{speed:1}),reduced?0:200+order.length*85);
+
+// Moving them by hand. A print let go keeps a little of its speed, and turns a little with it.
+// The click that ends the press that picked a print up is not a second click on it.
+let drag=null,raf=0,skip=false;
+function glide(){
+ raf=0;let more=false;
+ P.forEach((p,i)=>{if(drag?.i===i||up===i)return;if(Math.abs(p.vx)+Math.abs(p.vy)<.02){p.vx=p.vy=0;return}
+  p.x+=p.vx*16;p.y+=p.vy*16;p.r+=p.vx*.35;p.vx*=.9;p.vy*=.9;
+  const hw=ITEMS[i].w*p.k/2,hh=ITEMS[i].h*p.k/2;
+  if(p.x<-hw*.4||p.x>W()+hw*.4){p.vx*=-.4;p.x=clamp(p.x,-hw*.4,W()+hw*.4)}
+  if(p.y<-hh*.3||p.y>H()+hh*.3){p.vy*=-.4;p.y=clamp(p.y,-hh*.3,H()+hh*.3)}
+  put(i);more=true});
+ if(more)raf=requestAnimationFrame(glide);
+}
+els.forEach((el,i)=>{
+ el.addEventListener('pointerdown',e=>{
+  if(up!=null||e.button>0)return;el.setPointerCapture(e.pointerId);el.style.zIndex=++Z;el.classList.remove('go');
+  drag={i,x:e.clientX,y:e.clientY,ox:P[i].x-e.clientX,oy:P[i].y-e.clientY,t:performance.now(),moved:false,last:[e.clientX,e.clientY,performance.now()],vx:0,vy:0};P[i].vx=P[i].vy=0;
+ });
+ el.addEventListener('pointermove',e=>{
+  if(!drag||drag.i!==i)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
+  if(!drag.moved)return;
+  const now=performance.now(),[lx,ly,lt]=drag.last,dt=Math.max(8,now-lt);
+  drag.vx=drag.vx*.6+(e.clientX-lx)/dt*.4;drag.vy=drag.vy*.6+(e.clientY-ly)/dt*.4;drag.last=[e.clientX,e.clientY,now];
+  P[i].x=e.clientX+drag.ox;P[i].y=e.clientY+drag.oy;put(i);
+ });
+ el.addEventListener('pointerup',e=>{
+  if(!drag||drag.i!==i)return;const d=drag;drag=null;
+  if(!d.moved&&performance.now()-d.t<450){skip=true;lift(i);return}
+  P[i].vx=clamp(d.vx,-2.2,2.2);P[i].vy=clamp(d.vy,-2.2,2.2);if(!raf&&!reduced)raf=requestAnimationFrame(glide);
+ });
+ el.addEventListener('pointercancel',()=>{drag=null});
+ el.addEventListener('click',e=>{if(skip){skip=false;return}if(up===i){e.preventDefault();location.href=DOORS[ITEMS[i].door].href}});
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up===i?location.href=DOORS[ITEMS[i].door].href:lift(i)}});
+});
+
+// Picking one up to look at it: it comes to the light, the rest of the table goes dark, and it says where it leads.
+const dim=document.querySelector('.dim'),look=document.querySelector('.look');
+let up=null,before=null;
+function lift(i){
+ if(up!=null)return;up=i;const it=ITEMS[i],el=els[i],d=DOORS[it.door];before={...P[i]};
+ dim.style.zIndex=++Z;el.style.zIndex=++Z;el.classList.add('go','up');
+ const N=narrow(),x=N?W()/2:W()*.08+it.w/2,y=N?H()*.08+it.h/2:H()/2;
+ el.style.transform=`translate3d(${x-it.w/2}px,${y-it.h/2}px,0) rotate(0deg) scale(1)`;
+ if(it.im&&!it.big){it.big=true;it.im.sizes=Math.round(it.w)+'px'}
+ const more=it.kind==='film'?`<p>${it.title}</p>`:it.kind==='mar'?`<p>${WORDS.bio}</p>${it.credit?`<small>${it.credit}</small>`:''}`:
+  it.kind==='photo'?`<p>Photograph by Mar</p>`:it.kind==='sheet'?`<p>${WORDS.stage}.</p>`:`<p>${WORDS.email}</p>`;
+ look.innerHTML=`<a class="door" href="${d.href}">${d.label}</a>${more}<button type="button">Put it back</button>`;
+ Object.assign(look.style,N?{left:'var(--m)',right:'var(--m)',top:(H()*.08+it.h+24)+'px',bottom:'auto',width:'auto'}:{left:(W()*.08+it.w+W()*.05)+'px',right:'var(--m)',top:'auto',bottom:'calc(var(--m) + 8vh)',width:'auto'});
+ look.style.zIndex=++Z;dim.classList.add('on');look.classList.add('on');
+ look.querySelector('button').onclick=drop;
+ setTimeout(()=>look.querySelector('a.door').focus({preventScroll:true}),450);
+}
+function drop(){
+ if(up==null)return;const i=up;up=null;P[i]={...before,vx:0,vy:0};els[i].classList.remove('up');put(i);
+ dim.classList.remove('on');look.classList.remove('on');setTimeout(()=>els[i].classList.remove('go'),650);els[i].focus({preventScroll:true});
+}
+dim.addEventListener('click',drop);
+addEventListener('keydown',e=>{if(e.key==='Escape')drop()});
+addEventListener('resize',()=>{if(up!=null)drop();measure();lay();P.forEach((_,i)=>put(i))});
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frágiles — A feature film by Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* Frágiles. The film has not been shot and it happens over a single summer night, so this is the one page
+   that is night: black, with no photographs. The film is told in words only, and set as a sober dossier. */
+html,body{background:#000;color:#fff}
+.open{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:var(--m)}
+.open .tag{display:flex;gap:1.6em;flex-wrap:wrap}
+.open .tag h1{margin:0;font:800 13px/1.5 Syne,sans-serif;letter-spacing:.01em}
+.logline{align-self:center;font:400 clamp(32px,5vw,92px)/1.06 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em;max-width:17ch;text-wrap:balance;margin:12vh 0 8vh}
+.open .by{display:flex;justify-content:space-between;gap:1em;padding-bottom:calc(var(--m) * 3.2)}
+
+/* The three of them, in the voice of names. */
+.three{padding:clamp(100px,18vh,200px) var(--m) 0;display:grid;grid-template-columns:var(--axis) 1fr;column-gap:var(--gap)}
+.three ol{grid-column:2;list-style:none;margin:0;padding:0}
+.three li{margin:0 0 1.3em}
+.three b{display:block;font:800 clamp(30px,3.6vw,64px)/1 Syne,sans-serif;letter-spacing:-.02em}
+.three span{display:block;margin-top:.45em;font:400 clamp(17px,1.25vw,20px)/1.4 'Libre Caslon Text',Georgia,serif}
+.three .read{grid-column:2;max-width:30rem;margin-top:3em}
+.three h2{grid-column:1;grid-row:1;margin:0;text-align:right;font:400 13px/1.5 Syne,sans-serif;opacity:.55;padding-top:.9em}
+
+/* The director's notes, side by side, as in a dossier. */
+.notes{padding:clamp(140px,24vh,260px) var(--m) 0;display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--gap) * 1.6)}
+.notes h2{margin:0 0 1.4em;font:800 13px/1.5 Syne,sans-serif;letter-spacing:.01em}
+.notes h2 span{font-weight:400;opacity:.55;margin-left:1.2em}
+.notes .read{max-width:32rem}
+.notes>div:nth-child(2){margin-top:22vh}
+
+.dev{padding:clamp(140px,24vh,260px) var(--m) clamp(120px,20vh,220px);display:grid;grid-template-columns:var(--axis) 1fr;column-gap:var(--gap)}
+.dev .facts{grid-column:1;text-align:right}
+.dev .facts p{margin:0 0 .3em}
+.dev .facts a{display:block;margin-top:1.4em;opacity:.55}
+.dev .facts a+a{margin-top:.3em}
+.dev .facts a:hover{opacity:1}
+.dev .ask{grid-column:2}
+.dev .ask p{max-width:26rem}
+.dev .mail{display:inline-block;margin-top:.5em;font:italic 400 clamp(26px,2.8vw,48px)/1.1 Caslon,Georgia,serif;letter-spacing:-.012em}
+@media (max-width:760px){
+ .open .tag{margin-top:34px}
+ .logline{margin:18vh 0 10vh}
+ .three,.dev{grid-template-columns:1fr}
+ .three ol,.three .read,.three h2,.dev .facts,.dev .ask{grid-column:1;grid-row:auto;text-align:left}
+ .three h2{padding:0 0 1.6em}
+ .notes{grid-template-columns:1fr;row-gap:72px}
+ .notes>div:nth-child(2){margin-top:0}
+ .dev{row-gap:64px}
+}
+</style></head>
+<body>
+<main>
+ <section class="open" data-hero>
+  <div class="tag"><h1>Frágiles</h1><p class="quiet">Feature film in development</p></div>
+  <p class="logline">One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl.</p>
+  <div class="by"><p>Written and directed by Mar del Corral</p><p class="quiet">Spain, fiction</p></div>
+ </section>
+
+ <section class="three" aria-labelledby="enc">
+  <h2 id="enc">The encounter</h2>
+  <ol>
+   <li><b>Léonie</b><span>An undocumented Ivorian woman.</span></li>
+   <li><b>Javi</b><span>A fishmonger who dreams of becoming an actor.</span></li>
+   <li><b>A little girl</b><span>In their care for the night.</span></li>
+  </ol>
+  <div class="read"><p>Over the course of a single night, an unexpected intimacy emerges between three people whose lives might otherwise never have crossed.</p></div>
+ </section>
+
+ <section class="notes" aria-label="Director’s notes">
+  <div>
+   <h2>Care<span>Director’s note</span></h2>
+   <div class="read">
+    <p>I am interested in care as both an intimate gesture and a political act. In who is expected to care for others, who can afford to be cared for, and how these responsibilities are shaped by class, gender and circumstance.</p>
+    <p>With Frágiles, I want to observe the ways in which people become necessary to one another, even briefly, without overlooking the inequalities that exist between them. I am drawn to the contradictions of these relationships, where tenderness can coexist with prejudice, generosity with selfishness, and vulnerability with violence.</p>
+   </div>
+  </div>
+  <div>
+   <h2>The camera<span>Director’s note</span></h2>
+   <div class="read">
+    <p>My background as an actor informs the way I approach these characters. I want to work from physicality, instinct and the accumulation of small gestures, allowing emotional meaning to emerge from behaviour rather than exposition.</p>
+    <p>The film is conceived through a close, observational camera, attentive to bodies, domestic spaces and the particular rhythm of a summer night in Madrid.</p>
+    <p>I want Frágiles to inhabit the complexity of its characters without judging them, finding intimacy in the ordinary and allowing the political dimension of their lives to emerge through the everyday.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="dev" aria-label="Development and enquiries">
+  <div class="facts">
+   <p>In development with producer Maite Miqueo.</p>
+   <p>Selected for CIMA Impulsa, 7th edition, 2026–2027.</p>
+   <p class="quiet">A development programme led by CIMA, with the support of Netflix<br>and the Spanish Institute of Cinematography and Audiovisual Arts (ICAA).</p>
+   <a href="https://cimaimpulsa.com/cima-impulsa-anuncia-los-proyectos-seleccionados-para-su-vii-edicion" rel="noopener noreferrer" target="_blank">The selection, on CIMA’s site</a>
+   <a href="https://about.netflix.com/en/news/cima-impulsa-announces-the-projects-selected-for-its-vii-edition" rel="noopener noreferrer" target="_blank">The announcement, on Netflix’s site</a>
+  </div>
+  <div class="ask">
+   <p>For development, co-production and industry enquiries. Further project materials available upon request.</p>
+   <a class="mail" href="mailto:hello@mardelcorral.com?subject=Fr%C3%A1giles%20%E2%80%94%20Feature%20Film%20Enquiry">hello@mardelcorral.com</a>
+  </div>
+ </section>
+</main>
+<script type="module">
+import {chrome,links,arrive} from '../site.js';
+chrome('fragiles/');
+// There is no picture here: the dark opens from the middle of the page and closes into it.
+links(()=>null);
+arrive(null);
+</script>
+</body></html>

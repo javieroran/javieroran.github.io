@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the Film 02, Night — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="../../purple/purple.css">
+<link rel="stylesheet" href="../film.css">
+<style>
+/* 02 — Night. We never leave the cinema. Once the film fills the room the lights stay down, and the scroll works
+   on the projection itself: the picture closes to a slit from edge to edge, opens past the edges of the room,
+   narrows to a column, shrinks to a small window in the dark. Mar's words are cut in and out like subtitles,
+   never faded. Three frames of the film flash past in the dark. The credits crawl up and pass behind the film,
+   as at the end of a screening; then the picture opens to the room again and goes home into the wheel. */
+.j{color:#fff}
+.sub{font:italic 400 clamp(20px,1.6vw,28px)/1.3 Caslon,Georgia,serif;text-align:center;text-wrap:balance;text-shadow:0 0 2px rgba(0,0,0,.5),0 0 14px rgba(0,0,0,.45)}
+.big{font:italic 400 clamp(28px,3.1vw,54px)/1.08 Caslon,Georgia,serif;letter-spacing:-.012em;text-wrap:balance}
+.mid{font:italic 400 clamp(24px,2.3vw,40px)/1.14 Caslon,Georgia,serif;letter-spacing:-.008em;text-wrap:pretty}
+.small{font:400 clamp(16px,1.2vw,19px)/1.5 'Libre Caslon Text',Georgia,serif;text-wrap:pretty}
+.cut{visibility:hidden}.cut.on{visibility:visible}
+.cut .moment{display:inline-block;margin-top:1.3em}
+.crawl{width:100%}
+.crawl .cr{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:baseline;margin:0 0 22px}
+.crawl .cr span{text-align:right;font:400 12px/1.4 Syne,sans-serif;letter-spacing:.01em;opacity:.6}
+.crawl .cr p{margin:0;font:800 clamp(20px,1.75vw,30px)/1.14 Syne,sans-serif;letter-spacing:-.008em;white-space:pre-line}
+.crawl .cr.first{margin-bottom:12vh}
+.crawl .cr.first p{font-size:clamp(40px,4.6vw,84px);line-height:.95;letter-spacing:-.02em}
+.crawl .end{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;margin-top:14vh}
+.crawl .end .t{grid-column:2;font:italic 400 clamp(36px,4vw,72px)/.9 Caslon,Georgia,serif;letter-spacing:-.018em}
+.crawl .end .c{grid-column:2;margin-top:.9em;font:500 13px/1.5 Syne,sans-serif}
+@media (max-width:760px){
+ .sub{font-size:19px}.mid{font-size:23px}.big{font-size:26px}.mid{font:italic 400 clamp(24px,2.3vw,40px)/1.14 Caslon,Georgia,serif;letter-spacing:-.008em;text-wrap:pretty}
+.small{font-size:16px}
+ .crawl .cr{column-gap:14px;margin-bottom:16px}.crawl .cr span{font-size:10px}.crawl .cr p{font-size:16px}
+ .crawl .cr.first p{font-size:10vw}
+}
+</style></head>
+<body>
+<main class="lab" id="lab"></main>
+<script type="module">
+import {insideFilm,track,step} from '../film.js';
+const root=document.getElementById('lab');
+await insideFilm(root,{build(c){
+ const {W,H,narrow,F,ratio,content:{beats,credits,title,client},el,still}=c;
+ const m=narrow?16:Math.max(20,W*.02);
+ const R=(x,y,w,h)=>({x:x*W,y:y*H,w:w*W,h:h==null?w*W/ratio:h*H});
+ // The projection, from one shape to the next.
+ const K=narrow?[
+  {s:0,R:F},{s:1,R:R(0,.4,1,.12),f:[.5,.42]},{s:2,R:R(0,0,1,1),f:[.5,.4]},{s:3,R:R(.56,0,.44,.62),f:[.5,.4]},{s:4,R:R(.25,.3,.5)},{s:5,R:R(0,0,1,.18),f:[.5,.42]}]:[
+  {s:0,R:F},{s:1,R:R(0,.2,1,.15),f:[.5,.42]},{s:2,R:R(0,0,1,1),f:[.5,.4]},{s:3,R:R(.6,0,.2,1),f:[.5,.4]},{s:4,R:R(.39,.4,.22)},{s:5,R:R(0,0,1,.26),f:[.5,.42]}];
+ // Words cut in for a stretch of the scroll, and out again: [from, to].
+ const cuts=[];
+ const cut=(cls,t,x,y,w,from,to,moment)=>{const d=el('div','cut',c.over);Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px'});el('p',cls,d,t);if(moment)c.moment(moment,d);cuts.push({d,from,to});return d};
+ const [b1,b2,b3,b4]=beats;
+ // 1 — Under the slit, her first words.
+ narrow?cut('mid',b1.text,m,.56*H,W-2*m,.72,1.45,b1.moment):cut('mid',b1.text,.08*W,.45*H,.62*W,.72,1.45,b1.moment);
+ // 2 — The picture past the edges of the room; the words as subtitles, one sentence at a time.
+ const sentences=b2.text.match(/[^.!?]+[.!?]+/g)||[b2.text];
+ sentences.forEach((t,k)=>{const a=1.62+k*.42;const d=cut('sub',t.trim(),narrow?m:.2*W,narrow?.72*H:.8*H,narrow?W-2*m:.6*W,a,a+.42,k===sentences.length-1?b2.moment:null);d.style.textAlign='center'});
+ // 3 — A column of film; her sentence in the dark beside it.
+ narrow?cut('big',b3.text,m,.66*H,W-2*m,2.72,3.45,b3.moment):cut('big',b3.text,.07*W,.2*H,.46*W,2.72,3.45,b3.moment);
+ // 4 — A small window in the dark, and the Staff Pick under it, small.
+ const tw=narrow?.5*W:.22*W,tx=narrow?.25*W:.39*W,ty=(narrow?.3*H:.4*H)+tw/ratio+52;
+ cut('small',b4.text,tx,ty,narrow?.5*W:.3*W,3.72,4.32);
+ // Three frames of the film, flashing past to the edges of the room.
+ const flash=['8','47','53'].map((n,k)=>{const d=still(n,c.over);d.place({x:0,y:0,w:W,h:H},[.5,.45]);d.style.visibility='hidden';return {d,from:4.38+k*.12,to:4.5+k*.12}});
+ // 5 — The credits crawl up from the bottom of the room and pass behind the film.
+ const crawl=el('div','crawl');
+ credits.flat().forEach((cr,k)=>{const b=el('div','cr'+(k?'':' first'),crawl);el('span','',b,cr.role);el('p','',b,cr.names.join('\n'))});
+ const end=el('div','end',crawl);el('span','t',end,title);el('span','c',end,client);
+ Object.assign(crawl.style,{left:m+'px',width:W-2*m+'px'});
+ const top=(narrow?.18:.26)*H,hb=crawl.offsetHeight;
+ // The crawl moves at the pace of reading: one screen of scroll for every screen of names.
+ const s5=4.9,sEnd=s5+(.42*H+hb)/H,S=sEnd+.9;
+ K.push({s:sEnd,R:K[K.length-1].R,f:[.5,.42]},{s:S,R:F});
+ const path=track(K,.24);
+
+ return {length:S,stops:[1,1.83,2.25,3,4],pull:.2,marks:{note:1,credits:5},
+  draw(s){
+   const {R,f}=path(s);c.screen(R,f);c.mask('room');
+   for(const x of cuts)x.d.classList.toggle('on',s>=x.from&&s<x.to);
+   for(const x of flash)x.d.style.visibility=s>=x.from&&s<x.to?'visible':'hidden';
+   const y=H-(s-s5)*H;crawl.style.transform=`translate3d(0,${y}px,0)`;crawl.style.visibility=s>s5&&s<sEnd+.4?'visible':'hidden';
+   // The controls: under the picture where there is room in the dark, otherwise on the picture itself.
+   const below=R.y+R.h+44<H&&!(s>4.9&&s<sEnd);
+   below?c.controls(R.x+(R.x<1?m:0),R.y+R.h+12,'white'):c.controls(R.x+(narrow?12:m),R.y+R.h-(narrow?30:36),'white');
+  }};
+}});
+</script>
+</body></html>

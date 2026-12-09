@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home D, Photographic Montage — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="../stage.css">
+</head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="screen" id="screen"></div>
+<div class="who light"><div class="sig" aria-hidden="true"></div></div>
+<p class="role light">Director &amp; Writer</p>
+<div class="ctl light"><button id="pause" type="button">Pause</button></div>
+<script type="module">
+// D — Photographic Montage. Twenty of Mar's photographs, cut by hand. The page never animates: the cuts make the
+// compositions. Each shot is written below with what is on the page, where, how large and for how long, and why.
+// Positions: [x vw, y vh, width vw]; the height is always the photograph's own proportion.
+import {stage} from '../stage.js';
+const P=(p,d,m)=>({k:'p'+p,src:{p},d,m});
+const at=(k,p,d,m)=>({k,src:{p},d,m});
+export const SHOTS=[
+ // 1. The opening of the original Home: the passenger on the subway, to the edges. The signature is written over him.
+ {ms:5200,els:[P(0,'full')]},
+ // 2. Underground. A large carriage and, lower on the right, a small platform cut on the diagonal.
+ {ms:2300,els:[at('A',13,[6,12,46],[4,12,80]),at('B',5,[60,50,22],[40,52,52])]},
+ // 3. The small platform stays. The carriage is cut for the elevated line: the same steel, seen from outside.
+ {ms:1300,els:[at('A',1,[6,12,46],[4,12,80]),at('B',5,[60,50,22],[40,52,52])]},
+ // 4. People. Three photographs, three scales: the man in the blue coat looking at us, the two buildings either
+ //    side of the sun standing tall at the left, the two men in the doorway small at the right.
+ {ms:3000,els:[P(2,[33,20,30],[8,14,62]),P(27,[10,38,12.5],[62,36,32]),P(6,[68,58,17],[10,62,44])]},
+ // 5. Two go. He takes the page.
+ {ms:2600,els:[P(2,[22,8,60],[4,22,92])]},
+ // 6–7. A burst of colour to the edges: the yellow cab, then the red of the food stall.
+ {ms:900,els:[P(3,'full')]},
+ {ms:800,els:[P(4,'full')]},
+ // 8. Back on the paper, in green: the shop front with its men, and very small, low on the left, the fruit.
+ {ms:2800,els:[P(9,[40,14,44],[14,14,82]),P(10,[9,58,18],[4,58,40])]},
+ // 9. The fruit stays where it is; everything around it changes. The rooftops and a sky as wide as the page.
+ {ms:2600,els:[P(10,[9,58,18],[4,58,40]),at('C',7,[30,6,60],[14,14,82])]},
+ // 10. Still the fruit. The sky becomes open water.
+ {ms:2400,els:[P(10,[9,58,18],[4,58,40]),at('C',12,[52,30,40],[30,30,66])]},
+ // 11. Stillness: a whole beach, the size of a postcard, alone in the white.
+ {ms:3800,els:[P(11,[44,58,20],[30,54,44])]},
+ // 12–14. Night. The runner's three exposures, as Mar edited them, to the edges and fast.
+ {ms:700,els:[P(28,'full')]},
+ {ms:700,els:[P(29,'full')]},
+ {ms:1500,els:[P(30,'full')]},
+ // 15. Daylight again: the sun under the elevated road, and a man in a hat facing the blue.
+ {ms:2600,els:[at('D',57,[8,10,50],[4,12,84]),P(43,[66,48,24],[44,56,50])]},
+ // 16. The man in the hat stays. The road is cut for two figures reaching for each other against the same blue.
+ {ms:2400,els:[at('D',44,[8,10,50],[4,12,84]),P(43,[66,48,24],[44,56,50])]},
+ // 17. Their hands, to the edges. Then the edit begins again.
+ {ms:4200,els:[P(44,'full')]},
+];
+stage(SHOTS);
+</script>
+</body></html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home E.3, Raw Intimacy — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../home.css">
+<style>
+/* E.3 — Raw Intimacy. Six still compositions, chosen for the force of each image before anything else: faces,
+   skin, gazes, eyes closed, people with presence. Three families: one image to the edges; one monumental image
+   against a large field of paper; two images side by side only where the pair is stronger than either alone.
+   A film is always seen moving. Syne 800 appears once, as the title of the film it belongs to. */
+.page{position:fixed;inset:0;overflow:hidden;background:var(--paper)}
+.page[data-bg=dark]{background:#000}
+.f{position:absolute;overflow:hidden}
+.f img,.f video{position:absolute;display:block;max-width:none}
+.title{position:absolute;z-index:5;left:var(--m);top:calc(var(--m) - .08em);margin:0;color:#fff;font-weight:800;letter-spacing:-.03em;line-height:.86;font-size:clamp(40px,5.2vw,96px);white-space:nowrap;pointer-events:none}
+.mark{position:fixed;z-index:200;left:var(--m);bottom:var(--m);display:flex;align-items:flex-end;gap:18px;pointer-events:none}
+.mark .sig{width:clamp(170px,17vw,280px)}
+.mark p{margin-bottom:2px;white-space:nowrap}
+.ctl{position:fixed;z-index:210;right:var(--m);bottom:var(--m);display:flex;gap:.9em;align-items:baseline}
+.ctl button{min-height:28px;min-width:20px}
+.ctl button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+@media (max-width:760px){
+ .mark{flex-direction:column;align-items:flex-start;gap:6px}
+ .mark .sig{width:150px}
+ .title{font-size:15vw;top:52px;white-space:normal;right:var(--m)}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="page" id="page"></div>
+<div class="mark light"><div class="sig" aria-hidden="true"><img src="/assets/MAR-DEL.png" alt=""><img src="/assets/CORRAL.png" alt=""></div><p>Director &amp; Writer</p></div>
+<div class="ctl light"><button id="prev" type="button" aria-label="Previous composition">&lsaquo;</button><p class="tab" id="count"></p><button id="next" type="button" aria-label="Next composition">&rsaquo;</button></div>
+<script type="module">
+import {photo,nav,still} from '../manifesto.js';
+nav();
+const cat=await fetch('/media/archive/catalog.json').then(r=>r.json());
+
+// Materials. P: one of Mar's photographs. S: a still from one of her films. V: one uncut shot of a film, played from
+// `a` to `b` seconds and round again. crop: the picture inside the frame, where the file carries black bars
+// (fractions of the file: left, top, right, bottom).
+const FILMS='/media/films/';
+const P=p=>{const a=cat['home-'+String(p).padStart(2,'0')];return{p,ratio:a.width/a.height}};
+const S=(s,ratio,crop)=>({s,ratio,crop});
+const V=(src,ratio,a,b,crop)=>({src:FILMS+src,ratio,a,b,crop});
+const NO_EYE=V('no-es-un-lugar/film-720.mp4',16/9,.05,1.62,[.104,0,.897,1]);
+const WD_CHEEK=V('where-dreams-find-their-way/film-720.mp4',16/9,31.36,33.12,[.099,0,.902,1]);
+const FH_WINDOW=V('for-hemma/clip-1080.mp4',1920/816,.1,3.9);
+const FH_HEADS=V('for-hemma/film-720.mp4',16/9,.04,2.04,[0,.124,1,.876]);
+const MC_CLOSED=V('meet-cycle/clip-1080.mp4',16/9,4.46,5.86);
+const NO_GAZE=S('no-es-un-lugar/10',16/9,[.115,0,.898,1]);
+
+// The compositions. Each returns its frames for a page W×H (n: a phone): the material, the frame [x, y, w, h] in
+// pixels, and f=[fx, fy, bx, by], which puts the point (fx, fy) of the picture at the point (bx, by) of the frame.
+const C=[
+ // 01. To the edges. The eye in No es un lugar, close enough to see the skin, lifting to look. Its title in Syne 800,
+ //     the one time the type speaks.
+ {bg:'dark',title:'No es un lugar',lay:(W,H,n)=>[{m:NO_EYE,b:[0,0,W,H],f:n?[.62,.62,.5,.5]:[.5,.66,.5,.55]}]},
+ // 02. To the edges, a photograph and nothing else: two young men walking straight at the camera, wires from
+ //     their ears, the street behind them.
+ {bg:'dark',lay:(W,H,n)=>[{m:P(16),b:[0,0,W,H],f:n?[.34,.3,.5,.36]:[.5,.3,.5,.3]}]},
+ // 03. Monumental against the paper. A cheek, an eyelash and an earring from Where Dreams Find Their Way, filling a
+ //     tall block cut by the top, right and bottom of the page. Hanging from the top edge, against it, the car at
+ //     dusk: red hair, a profile, the sun on the windscreen. The rest is paper.
+ {bg:'paper',lay:(W,H,n)=>{
+  if(n){const h=H*.6,w=W*.62;return[{m:WD_CHEEK,b:[0,0,W,h],f:[.72,.36,.5,.45]},{m:P(50),b:[W-w,h,w,w/1.5]}]}
+  const x=W*.45,w=W*.27;return[{m:WD_CHEEK,b:[x,0,W-x,H],f:[.74,.36,.5,.4]},{m:P(50),b:[x-w,0,w,w/1.5]}]}},
+ // 04. The other side. The dancer in For Hemma in the window light, head falling back, a tall block cut by the
+ //     left edge of the page. Across the empty paper, in the opposite corner, the man in the blue coat looks back.
+ {bg:'paper',lay:(W,H,n)=>{
+  if(n){const w=W*.54;return[{m:FH_WINDOW,b:[0,0,W,H*.56],f:[.5,.32,.5,.42]},{m:P(2),b:[W-w,H-w/1.5,w,w/1.5]}]}
+  const a=W*.43,w=W*.25;return[{m:FH_WINDOW,b:[0,0,a,H],f:[.5,.32,.5,.42]},{m:P(2),b:[W-w,H-w/1.5,w,w/1.5]}]}},
+ // 05. A pair, edge to edge. The woman in No es un lugar holds our gaze; beside her, the bodies of For Hemma fall
+ //     back with their eyes shut. One holds still, the others let go.
+ {bg:'dark',lay:(W,H,n)=>n?[
+  {m:NO_GAZE,b:[0,0,W,H/2],f:[.5,.3,.5,.42]},{m:FH_HEADS,b:[0,H/2,W,H/2],f:[.42,.42,.5,.5]}]:[
+  {m:NO_GAZE,b:[0,0,W/2,H],f:[.5,.34,.5,.4]},{m:FH_HEADS,b:[W/2,0,W/2,H],f:[.4,.42,.5,.45]}]},
+ // 06. To the edges. The man in Meet Cycle, eyes closed, the earring, the beard, the grey window behind.
+ {bg:'dark',lay:(W,H,n)=>[{m:MC_CLOSED,b:[0,0,W,H],f:n?[.6,.42,.5,.42]:[.58,.42,.6,.45]}]},
+];
+
+// Hold a picture inside its frame, cropping away any black bars burned into the file.
+function hold(el,m,[x,y,w,h],f=[.5,.5,.5,.5]){
+ const [x0,y0,x1,y1]=m.crop||[0,0,1,1],ra=m.ratio*(x1-x0)/(y1-y0);
+ const ah=Math.max(h,w/ra),aw=ah*ra;
+ const l=Math.min(0,Math.max(w-aw,f[2]*w-f[0]*aw)),t=Math.min(0,Math.max(h-ah,f[3]*h-f[1]*ah));
+ const iw=aw/(x1-x0),ih=ah/(y1-y0);
+ Object.assign(el.parentNode.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ Object.assign(el.style,{left:l-x0*iw+'px',top:t-y0*ih+'px',width:iw+'px',height:ih+'px'});
+}
+// A film is cut in only once it is moving.
+const blobs={};
+const blob=src=>blobs[src]??=fetch(src).then(r=>r.blob()).then(b=>URL.createObjectURL(b));
+[NO_EYE,WD_CHEEK,FH_WINDOW,FH_HEADS,MC_CLOSED].forEach(m=>blob(m.src));
+function film(m){
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('aria-hidden','true');
+ const ready=blob(m.src).then(url=>new Promise(res=>{
+  v.src=url;v.onloadeddata=()=>{v.currentTime=m.a;v.onseeked=()=>{v.onseeked=null;if(still)return res();v.play().catch(()=>{});v.addEventListener('playing',()=>res(),{once:true})}}}));
+ v.addEventListener('timeupdate',()=>{if(v.currentTime>=m.b){v.currentTime=m.a;v.play().catch(()=>{})}});
+ return {el:v,ready};
+}
+function media(m,w){
+ if(m.src)return film(m);
+ const im=m.p!=null?photo(cat,m.p,Math.ceil(w)+'px'):Object.assign(new Image(),{alt:'',src:FILMS+m.s+'.webp'});
+ return {el:im,ready:im.decode().catch(()=>{})};
+}
+const page=document.getElementById('page'),count=document.getElementById('count');
+let at=-1,serial=0,live=[];
+async function show(i){
+ i=(i+C.length)%C.length;const t=++serial;
+ const W=innerWidth,H=innerHeight,n=W<=760,frames=C[i].lay(W,H,n);
+ const made=frames.map(fr=>{const d=document.createElement('div');d.className='f';const x=media(fr.m,fr.b[2]);d.append(x.el);hold(x.el,fr.m,fr.b,fr.f);return{...x,d,fr}});
+ await Promise.all(made.map(x=>x.ready));
+ if(t!==serial){made.forEach(x=>x.el.pause?.());return}
+ live.forEach(x=>x.el.pause?.());
+ const els=made.map(x=>x.d);
+ if(C[i].title){const h=document.createElement('p');h.className='title';h.textContent=C[i].title;els.push(h)}
+ page.dataset.bg=C[i].bg;page.replaceChildren(...els);
+ live=made;at=i;count.textContent=String(i+1).padStart(2,'0')+' / '+String(C.length).padStart(2,'0');
+ history.replaceState(null,'','#'+(i+1));
+}
+addEventListener('resize',()=>{const W=innerWidth,H=innerHeight,fr=C[at].lay(W,H,W<=760);live.forEach((x,k)=>hold(x.el,x.fr.m,fr[k].b,fr[k].f))});
+document.getElementById('prev').onclick=()=>show(at-1);
+document.getElementById('next').onclick=()=>show(at+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1))}});
+let wheelAt=-Infinity,touchX,touchY;
+addEventListener('wheel',e=>{const now=performance.now();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(e.ctrlKey||Math.abs(d)<14||now-wheelAt<600)return;wheelAt=now;show(at+Math.sign(d))},{passive:true});
+addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const dx=touchX-e.changedTouches[0].clientX,dy=touchY-e.changedTouches[0].clientY,d=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(d)>45)show(at+Math.sign(d))},{passive:true});
+window.intimacy={show,get at(){return at}};
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>

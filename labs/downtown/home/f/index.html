@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home F, The Artist's Eye — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../home.css">
+<style>
+/* F — The Artist's Eye. The Photographic Manifesto of Home A, hung again as Mar's own show: her photographs first,
+   to the edges, alone on the paper, monumental beside something small, paired with intent; a film of hers now and
+   then, as part of the same world; twice, a line of her own. Cut, never animated, and never at an even pace. */
+.page{position:fixed;inset:0;overflow:hidden;background:var(--paper)}
+.page[data-bg=dark]{background:#000}
+.f{position:absolute;overflow:hidden}
+.f img,.f video{position:absolute;display:block;max-width:none}
+.words{position:absolute;margin:0;font-family:Caslon,Georgia,serif;font-style:italic;letter-spacing:-.005em;line-height:1.18;font-size:clamp(19px,1.75vw,28px);max-width:17ch;text-wrap:balance;color:#000}
+/* Ink that reads on whatever is beneath it: black on the paper and on light pictures, white on dark ones.
+   No blend modes, so it never turns grey over a grey photograph. */
+.ink-ui{color:#000;transition:color .12s linear}
+.ink-ui.on-dark{color:#fff;text-shadow:0 0 14px rgba(0,0,0,.28)}
+.ink-ui:not(.on-dark){text-shadow:0 0 14px rgba(255,255,255,.22)}
+.ink-ui .sig img{transition:filter .12s linear}
+.ink-ui.on-dark .sig img{filter:brightness(0) invert(1) drop-shadow(0 0 10px rgba(0,0,0,.25))}
+.ink-ui:not(.on-dark) .sig img{filter:brightness(0)}
+.switch{mix-blend-mode:normal}
+.switch a{opacity:.72}.switch a:hover{opacity:1}
+.who{position:fixed;inset:0;z-index:200;pointer-events:none}
+.who .sig{position:absolute;left:50%;top:50%;width:min(79vw,1150px);transform:translate(-50%,-56%)}
+.who .sig.docked{left:var(--m);top:auto;bottom:var(--m);width:clamp(170px,17vw,280px);transform:none;transition:none}
+.who.writing{color:#fff;mix-blend-mode:difference}
+.who.writing .sig{filter:brightness(0) invert(1)}
+.role{position:fixed;z-index:200;left:calc(var(--m) + clamp(170px,17vw,280px) + 18px);bottom:calc(var(--m) + 2px);margin:0;white-space:nowrap;font-weight:800;font-size:12px;letter-spacing:.015em;pointer-events:none}
+.ctl{position:fixed;z-index:210;right:var(--m);bottom:var(--m)}
+.ctl button{min-height:28px}
+.ctl button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+@media (max-width:760px){
+ .who .sig.docked{width:150px}
+ .role{left:var(--m);bottom:calc(var(--m) + 150px * .38 + 10px)}
+ .words{font-size:21px}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="page" id="page" aria-live="off"></div>
+<div class="who ink-ui"><div class="sig" aria-hidden="true"></div></div>
+<p class="role ink-ui">Director &amp; Writer</p>
+<div class="ctl ink-ui"><button id="pause" type="button">Pause</button></div>
+<script type="module">
+import {photo,write,nav,still,montage} from '../manifesto.js';
+const navEl=nav();navEl.classList.add('ink-ui');
+const cat=await fetch('/media/archive/catalog.json').then(r=>r.json());
+
+// Materials: Mar's photographs at their own proportions, and two films of hers, each one uncut shot.
+// crop: the picture inside a film file that carries black bars (left, top, right, bottom, as fractions).
+const P=p=>{const a=cat['home-'+String(p).padStart(2,'0')];return{p,ratio:a.width/a.height}};
+const BODIES={src:'/media/films/for-hemma/film-720.mp4',ratio:16/9,a:.04,b:2.04,crop:[0,.124,1,.876]};
+const CHEEK={src:'/media/films/where-dreams-find-their-way/film-720.mp4',ratio:16/9,a:31.36,b:33.12,crop:[.099,0,.902,1]};
+const ar=m=>{const [x0,y0,x1,y1]=m.crop||[0,0,1,1];return m.ratio*(x1-x0)/(y1-y0)};
+
+// The scenes. Each hangs its pictures for a page W×H (n: a phone). A frame is [x, y, w, h] in pixels;
+// f=[fx, fy, bx, by] puts the point (fx, fy) of the picture at the point (bx, by) of the frame.
+// nat() hangs a picture whole, at its own proportions: x, y and width as fractions of the page.
+const SCENES={
+ // The two of them walking at us, wires from their ears. The signature is written across them.
+ open:{bg:'dark',lay:(W,H,n,{full})=>[full(P(16),n?[.34,.3,.5,.36]:[.5,.3,.5,.3])]},
+ // The passenger, alone on the paper, with room around him.
+ passenger:{bg:'paper',lay:(W,H,n,{nat})=>[nat(P(0),...(n?[.08,.2,.84]:[.55,.13,.26]))]},
+ stall:{bg:'dark',lay:(W,H,n,{full})=>[full(P(4),n?[.3,.4,.5,.45]:[.3,.4,.4,.45])]},
+ // Monumental, cut by the top, right and bottom of the page; hanging from the top edge, against it, the two men
+ // in the doorway.
+ coat:{bg:'paper',lay:(W,H,n,{nat,bx})=>n?[
+  {m:P(2),b:bx(0,0,1,.6),f:[.4,.3,.5,.4]},{m:P(6),b:[W*.4,H*.6,W*.6,W*.6/1.5]}]:[
+  {m:P(2),b:bx(.46,0,.54,1),f:[.4,.32,.5,.38]},nat(P(6),.19,0,.27)]},
+ // A breath: the beach, very small.
+ beach:{bg:'paper',lay:(W,H,n,{nat})=>[nat(P(11),...(n?[.56,.52,.3]:[.63,.57,.085]))]},
+ car:{bg:'dark',lay:(W,H,n,{full})=>[full(P(50),n?[.22,.5,.5,.5]:[.5,.5,.5,.5])]},
+ // A hood on the night bus; a body stretched out in the sun at the water's edge.
+ bus:{bg:'dark',lay:(W,H,n,{bx})=>n?[
+  {m:P(26),b:bx(0,0,1,.5),f:[.45,.3,.5,.4]},{m:P(46),b:bx(0,.5,1,.5),f:[.5,.72,.5,.6]}]:[
+  {m:P(26),b:bx(0,0,.5,1),f:[.45,.3,.5,.35]},{m:P(46),b:bx(.5,0,.5,1),f:[.5,.72,.5,.6]}]},
+ // The runner, three times, as Mar cut him.
+ run1:{bg:'dark',lay:(W,H,n,{full})=>[full(P(28),[.42,.6,.5,.55])]},
+ run2:{bg:'dark',lay:(W,H,n,{full})=>[full(P(29),[.5,.5,.5,.5])]},
+ run3:{bg:'dark',lay:(W,H,n,{full})=>[full(P(30),[.52,.45,.5,.5])]},
+ lights:{bg:'dark',lay:(W,H,n,{full})=>[full(P(31),[.75,.4,.6,.45])]},
+ // Her words, small, on the axis of the photograph's top edge: a woman in black, a man asleep on the bench.
+ lived:{bg:'paper',words:'I’m drawn to images that feel lived in.',lay:(W,H,n,{nat})=>n?
+  [nat(P(34),.07,.36,.86),{words:[W*.07,H*.17]}]:[nat(P(34),.44,.34,.44),{words:[W*.08,H*.34]}]},
+ carriage:{bg:'dark',lay:(W,H,n,{full})=>[full(P(13),n?[.45,.6,.5,.5]:[.5,.6,.5,.55])]},
+ // The park, monumental and cut by the right and bottom edges; up in the far corner of the paper, the white horse.
+ park:{bg:'paper',lay:(W,H,n,{nat,bx})=>n?[
+  {m:P(36),b:bx(0,.44,1,.56),f:[.55,.65,.5,.5]},nat(P(51),.52,.12,.4)]:[
+  {m:P(36),b:bx(.34,.3,.66,.7),f:[.55,.65,.5,.55]},nat(P(51),.08,.1,.13)]},
+ // A woman walking alone through the city; beside her, the bodies of For Hemma falling back.
+ bodies:{bg:'paper',lay:(W,H,n,{nat,bx})=>n?[
+  {m:P(21),b:bx(0,0,.62,.6),f:[.38,.5,.5,.5]},nat(BODIES,.1,.64,.9)]:[
+  {m:P(21),b:bx(.31,0,.26,1),f:[.38,.55,.5,.5]},nat(BODIES,.62,.6,.32)]},
+ underpass:{bg:'dark',lay:(W,H,n,{full})=>[full(P(57),[.55,.5,.5,.5])]},
+ // A wall, hung by hand: three pictures, three sizes, three heights.
+ wall:{bg:'paper',lay:(W,H,n,{nat})=>n?
+  [nat(P(25),.06,.1,.3),nat(P(37),.2,.38,.74),nat(P(27),.72,.66,.18)]:
+  [nat(P(25),.08,.16,.12),nat(P(37),.29,.42,.3),nat(P(27),.8,.1,.07)]},
+ cart:{bg:'dark',lay:(W,H,n,{full})=>[full(P(17),[.75,.5,.6,.5])]},
+ // A pair, unequal: the woman at the counter, the man with his line in the blue.
+ counter:{bg:'dark',lay:(W,H,n,{bx})=>n?[
+  {m:P(22),b:bx(0,0,1,.56),f:[.4,.45,.5,.5]},{m:P(43),b:bx(0,.56,1,.44),f:[.48,.4,.5,.5]}]:[
+  {m:P(22),b:bx(0,0,.62,1),f:[.4,.45,.45,.5]},{m:P(43),b:bx(.62,0,.38,1),f:[.48,.45,.5,.5]}]},
+ reach:{bg:'paper',lay:(W,H,n,{nat})=>[nat(P(44),...(n?[.2,.4,.5]:[.42,.38,.16]))]},
+ shop:{bg:'dark',lay:(W,H,n,{full})=>[full(P(9),n?[.55,.45,.5,.5]:[.45,.45,.5,.5])]},
+ // The end of a lap: open water, almost nothing.
+ water:{bg:'paper',lay:(W,H,n,{nat})=>[nat(P(12),...(n?[.4,.6,.2]:[.47,.66,.06]))]},
+ // A cheek, an eyelash, from Where Dreams Find Their Way, cut by the page; hanging against it, the windscreen.
+ cheek:{bg:'paper',lay:(W,H,n,{nat,bx})=>n?[
+  {m:CHEEK,b:bx(0,0,1,.6),f:[.72,.36,.5,.45]},{m:P(49),b:[W*.38,H*.6,W*.62,W*.62/1.5]}]:[
+  {m:CHEEK,b:bx(.45,0,.55,1),f:[.74,.36,.5,.4]},nat(P(49),.18,0,.27)]},
+ // Her words again, the other way round: the photograph on the left, the line on the right, on the same axis.
+ attention:{bg:'paper',words:'For me, directing is ultimately a way of paying attention.',lay:(W,H,n,{nat})=>n?
+  [nat(P(38),.07,.36,.86),{words:[W*.07,H*.17]}]:[nat(P(38),.1,.18,.4),{words:[W*.58,H*.18]}]},
+};
+// The montage: two laps, as the original Home has, hung in a different order. Durations in milliseconds.
+const LAPS=[
+ [['open',6400],['passenger',3000],['stall',1300],['coat',4200],['beach',2200],['car',3400],['bus',3600],
+  ['run1',600],['run2',450],['run3',1300],['lights',900],['lived',5200],['carriage',2400],['park',3800],['bodies',3400],
+  ['underpass',1900],['wall',4600],['cart',2300],['counter',3600],['reach',2400],['shop',2200],['water',2600]],
+ [['open',3400],['counter',3200],['beach',2000],['stall',1100],['carriage',1100],['wall',4200],['cheek',3600],
+  ['lights',800],['run1',500],['run2',450],['run3',1200],['reach',2600],['park',3400],['passenger',2600],['underpass',1700],
+  ['attention',5200],['car',3000],['coat',3800],['shop',1800],['bus',3400],['cart',2000],['water',2400]],
+].map(lap=>lap.map(([k,ms])=>({k,ms,...SCENES[k]})));
+
+// Hang a picture inside its frame.
+function hold(el,m,[x,y,w,h],f=[.5,.5,.5,.5]){
+ const [x0,y0,x1,y1]=m.crop||[0,0,1,1],ra=ar(m),ah=Math.max(h,w/ra),aw=ah*ra;
+ const l=Math.min(0,Math.max(w-aw,f[2]*w-f[0]*aw)),t=Math.min(0,Math.max(h-ah,f[3]*h-f[1]*ah)),iw=aw/(x1-x0),ih=ah/(y1-y0);
+ Object.assign(el.parentNode.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ Object.assign(el.style,{left:l-x0*iw+'px',top:t-y0*ih+'px',width:iw+'px',height:ih+'px'});
+ return iw;
+}
+const tools=(W,H)=>({
+ full:(m,f)=>({m,b:[0,0,W,H],f}),
+ bx:(x,y,w,h)=>[x*W,y*H,w*W,h*H],
+ nat:(m,x,y,w)=>({m,b:[x*W,y*H,w*W,w*W/ar(m)]}),
+});
+const blobs={};
+const blob=src=>blobs[src]??=fetch(src).then(r=>r.blob()).then(b=>URL.createObjectURL(b));
+[BODIES,CHEEK].forEach(m=>blob(m.src));
+function media(m,need){
+ if(m.src){
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('aria-hidden','true');v._m=m;
+  v.addEventListener('timeupdate',()=>{if(v.currentTime>=m.b){v.currentTime=m.a;v.play().catch(()=>{})}});
+  // A film is cut in only once it is already moving.
+  return {el:v,ready:blob(m.src).then(url=>new Promise(res=>{v.src=url;v.onloadeddata=()=>{v.currentTime=m.a;v.onseeked=()=>{v.onseeked=null;if(still)return res();v.addEventListener('playing',()=>res(),{once:true});v.play().catch(res)}}}))};
+ }
+ const im=photo(cat,m.p,Math.ceil(need)+'px');return {el:im,ready:im.decode().catch(()=>{})};
+}
+function build(scene){
+ const W=innerWidth,H=innerHeight,n=W<=760,frames=scene.lay(W,H,n,tools(W,H)),out=[];
+ for(const fr of frames){
+  if(fr.words){const p=document.createElement('p');p.className='words';p.textContent=scene.words;Object.assign(p.style,{left:fr.words[0]+'px',top:fr.words[1]+'px'});out.push({d:p,fr});continue}
+  const d=document.createElement('div');d.className='f';
+  const [x0,y0,x1,y1]=fr.m.crop||[0,0,1,1],ra=ar(fr.m),need=Math.max(fr.b[3],fr.b[2]/ra)*ra/(x1-x0);
+  const x=media(fr.m,need);d.append(x.el);hold(x.el,fr.m,fr.b,fr.f);out.push({...x,d,fr});
+ }
+ return out;
+}
+const page=document.getElementById('page');
+let live=[],current=null;
+const m=window.montage=montage({laps:LAPS,length:s=>s.ms,
+ prepare(scene){const made=build(scene);return {scene,made,ready:Promise.all(made.map(x=>x.ready))}},
+ render({scene,made}){
+  live.forEach(x=>x.el?.pause?.());
+  page.dataset.bg=scene.bg;page.replaceChildren(...made.map(x=>x.d));
+  for(const x of made)if(x.el?.tagName==='VIDEO')m.paused?x.el.pause():x.el.play().catch(()=>{});
+  live=made;current=scene;tone();
+ }});
+// Re-hang the scene on screen when the window changes.
+addEventListener('resize',()=>{if(!current)return;const W=innerWidth,H=innerHeight,fr=current.lay(W,H,W<=760,tools(W,H));
+ live.forEach((x,k)=>{if(x.fr.words)Object.assign(x.d.style,{left:fr[k].words[0]+'px',top:fr[k].words[1]+'px'});else hold(x.el,x.fr.m,fr[k].b,fr[k].f)});tone()});
+
+// Read what lies beneath each piece of ink, so it is always black or white enough to read.
+const cv=document.createElement('canvas');cv.width=cv.height=6;const cx=cv.getContext('2d',{willReadFrequently:true});
+function lumAt(px,py){
+ for(const d of [...page.querySelectorAll('.f')].reverse()){
+  const r=d.getBoundingClientRect();if(px<r.left||px>r.right||py<r.top||py>r.bottom)continue;
+  const el=d.firstChild,er=el.getBoundingClientRect(),nw=el.naturalWidth||el.videoWidth,nh=el.naturalHeight||el.videoHeight;if(!nw)return .3;
+  const sx=(px-er.left)/er.width*nw,sy=(py-er.top)/er.height*nh,s=Math.max(6,nw*.025);
+  try{cx.clearRect(0,0,6,6);cx.drawImage(el,sx-s,sy-s,2*s,2*s,0,0,6,6);const p=cx.getImageData(0,0,6,6).data;let L=0;for(let i=0;i<p.length;i+=4)L+=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];return L/36/255}catch{return .3}
+ }
+ return page.dataset.bg==='dark'?.05:.97;
+}
+function toneOf(el,target=el){
+ const r=target.getBoundingClientRect();if(!r.width)return;
+ // A grid over the piece of ink; black reads better above about .46 of the way to white, white below it.
+ const pts=[];for(let i=0;i<5;i++)for(let j=0;j<3;j++)pts.push([r.left+r.width*i/4,r.top+r.height*j/2]);
+ el.classList.toggle('on-dark',pts.reduce((s,[x,y])=>s+lumAt(x,y),0)/pts.length<.46);
+}
+function tone(){navEl.querySelectorAll('a').forEach(a=>{a.classList.add('ink-ui');toneOf(a)});toneOf(document.querySelector('.ctl'));toneOf(document.querySelector('.role'));
+ const who=document.querySelector('.who'),sig=who.querySelector('.sig');if(sig.classList.contains('docked'))toneOf(who,sig)}
+
+const pause=document.getElementById('pause');
+m.listeners.add(()=>{pause.textContent=m.paused?'Play':'Pause'});
+pause.onclick=()=>{m.toggle();for(const x of live)if(x.el?.tagName==='VIDEO')m.paused?x.el.pause():x.el.play().catch(()=>{})};
+
+// The first photograph, the signature written across it, then settling where Selected Work keeps it.
+const who=document.querySelector('.who'),sig=who.querySelector('.sig'),role=document.querySelector('.role');
+role.style.opacity=0;who.classList.add('writing');
+await m.show(0);
+await write(sig);
+await new Promise(r=>setTimeout(r,still?0:450));
+const r=sig.getBoundingClientRect(),W=innerWidth,H=innerHeight,narrow=W<=760,g=narrow?16:Math.max(20,W*.02);
+const w=narrow?150:Math.min(280,Math.max(170,W*.17)),h=w*r.height/r.width;
+Object.assign(sig.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',transform:'none',transformOrigin:'0 0'});
+void sig.offsetWidth;
+sig.style.transition=still?'none':'transform 1.25s cubic-bezier(.65,0,.35,1)';
+sig.style.transform=`translate(${g-r.left}px,${H-g-h-r.top}px) scale(${w/r.width})`;
+await new Promise(r=>setTimeout(r,still?0:1250));
+sig.style.cssText='';sig.classList.add('docked');who.classList.remove('writing');
+role.style.transition='opacity .5s ease';role.style.opacity=1;tone();
+</script>
+</body></html>

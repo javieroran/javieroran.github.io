@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home E.2, Collision — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../home.css">
+<style>
+/* E.2 — Collision. Eight still compositions, to agree the visual language before any montage. The raccords of Lab E
+   stay; the way they meet changes: images touch, share edges and axes, overlap, bleed off the page, or are reduced
+   to almost nothing. White and black are used only where the emptiness says something. A film is always in motion. */
+.page{position:fixed;inset:0;overflow:hidden;background:var(--paper)}
+.page[data-bg=black]{background:#000}
+.f{position:absolute;overflow:hidden}
+.f img,.f video{position:absolute;display:block;max-width:none}
+.mark{position:fixed;z-index:200;left:var(--m);bottom:var(--m);display:flex;align-items:flex-end;gap:18px;pointer-events:none}
+.mark .sig{width:clamp(170px,17vw,280px)}
+.mark p{margin-bottom:2px;white-space:nowrap}
+.ctl{position:fixed;z-index:210;right:var(--m);bottom:var(--m);display:flex;gap:.9em;align-items:baseline}
+.ctl button{min-height:28px;min-width:20px}
+.ctl button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+@media (max-width:760px){
+ .mark{flex-direction:column;align-items:flex-start;gap:6px}
+ .mark .sig{width:150px}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="page" id="page"></div>
+<div class="mark light"><div class="sig" aria-hidden="true"><img src="/assets/MAR-DEL.png" alt=""><img src="/assets/CORRAL.png" alt=""></div><p>Director &amp; Writer</p></div>
+<div class="ctl light"><button id="prev" type="button" aria-label="Previous composition">&lsaquo;</button><p class="tab" id="count"></p><button id="next" type="button" aria-label="Next composition">&rsaquo;</button></div>
+<script type="module">
+import {photo,nav,still} from '../manifesto.js';
+nav();
+const cat=await fetch('/media/archive/catalog.json').then(r=>r.json());
+
+// Materials. P: a photograph from Mar's Home edit. S: a still from one of her films. V: a fragment of a film,
+// [in, out] seconds of its clip-1080.mp4, never over four seconds, always seen moving.
+const CLIP={jb:['just-ball',1572/1080],mc:['meet-cycle',1920/1080],no:['no-es-un-lugar',1528/1080],fh:['for-hemma',1920/816],wd:['where-dreams-find-their-way',1550/1080]};
+const blobs={};
+const blob=k=>blobs[k]??=fetch(`/media/films/${CLIP[k][0]}/clip-1080.mp4`).then(r=>r.blob()).then(b=>URL.createObjectURL(b));
+Object.keys(CLIP).forEach(blob);
+const P=p=>({p,ratio:cat['home-'+String(p).padStart(2,'0')].width/cat['home-'+String(p).padStart(2,'0')].height});
+const S=(s,ratio)=>({s,ratio});
+const V=(v,a,b)=>({v,a,b,ratio:CLIP[v][1]});
+
+// The compositions. Each one returns its frames for a page W×H: the material, the frame [x, y, w, h] in pixels,
+// and where to hold the picture inside the frame: f=[fx, fy, bx, by] puts the point (fx, fy) of the image at the
+// point (bx, by) of the frame, z enlarges it. A frame drawn at the material's own proportions shows it whole.
+const C=[
+ // 01. Monumental and minute. The passenger on the subway, to the edges. Small as a ticket, flush with the right
+ //     edge of the page at the height of the seat, the girl at her desk in Just Ball: the same seated, frontal weight.
+ {bg:'full',lay:(W,H,n)=>{const w=n?W*.3:W*.085,h=w/CLIP.jb[1];return[
+  {m:P(0),b:[0,0,W,H],f:n?[.42,.6,.5,.6]:[.5,.5,.5,.5]},
+  {m:V('jb',.3,3.5),b:[W-w,H*(n?.62:.64),w,h]}]}},
+ // 02. Gaze, a diptych to the edges. Colour and black and white, photograph and film, the two men looking at us
+ //     with their eyes on one line across the seam.
+ {bg:'full',lay:(W,H,n)=>n?[
+  {m:P(2),b:[0,0,W,H/2],f:[.47,.18,.5,.42],z:1.1},
+  {m:V('mc',6.05,7.35),b:[0,H/2,W,H/2],f:[.46,.29,.5,.42]}]:[
+  {m:P(2),b:[0,0,W/2,H],f:[.47,.18,.5,.29],z:1.6},
+  {m:V('mc',6.05,7.35),b:[W/2,0,W/2,H],f:[.46,.29,.5,.29]}]},
+ // 03. Warm light over a counter, one block. The restaurant in No es un lugar and two of Mar's counters, the red
+ //     of the food stall below, set edge to edge at their own proportions; the block hangs from the top and right
+ //     edges of the page and leaves the paper empty underneath.
+ {bg:'paper',lay:(W,H,n)=>{
+  if(n){const h=W/CLIP.no[1];return[
+   {m:V('no',4.55,6.85),b:[0,0,W,h]},{m:P(22),b:[0,h,W/2,W/3]},{m:P(4),b:[W/2,h,W/2,W/3]}]}
+  const h=Math.min(H*.62,W*.86/(CLIP.no[1]+.75)),a=h*CLIP.no[1],c=h*.75,x=W-a-c;return[
+   {m:V('no',4.55,6.85),b:[x,0,a,h]},{m:P(22),b:[x+a,0,c,h/2]},{m:P(4),b:[x+a,h/2,c,h/2]}]}},
+ // 04. Eyes closed, head back. For Hemma in its whole scope frame, a band resting on the bottom of the page; on it,
+ //     flush with the right edge, the man in Meet Cycle with his eyes closed. Both move.
+ {bg:'paper',lay:(W,H,n)=>{
+  if(n){const t=H*.42,w=W*.52,h=w/CLIP.mc[1];return[
+   {m:V('fh',.1,3.6),b:[0,t,W,H-t],f:[.5,.42,.5,.4]},{m:V('mc',4.5,5.85),b:[W-w,t-h,w,h]}]}
+  const bh=Math.min(W/CLIP.fh[1],H*.8),t=H-bh,h=H*.2,w=h*CLIP.mc[1];return[
+   {m:V('fh',.1,3.6),b:[0,t,W,bh]},{m:V('mc',4.5,5.85),b:[W-w,t-h,w,h]}]}},
+ // 05. Roofs, a horizontal diptych to the edges. Mar's sky and rooftops above, the dancers on the roof in For Hemma
+ //     below, the two horizons meeting at the seam. On the seam, tiny, on the axis of a pillar of the roof: the sun between two towers.
+ {bg:'full',lay:(W,H,n)=>{const w=n?W*.15:W*.045,h=w/P(27).ratio;return[
+  {m:P(7),b:[0,0,W,H/2],f:[.5,1,.5,1]},
+  {m:V('fh',9.7,11.9),b:[0,H/2,W,H/2],f:[.5,.5,.5,.5]},
+  {m:P(27),b:[W*(n?.3:.335)-w/2,H/2-h/2,w,h]}]}},
+ // 06. Hands, a frieze. Meet Cycle's hands behind the head, Mar's two figures reaching for each other, the hand
+ //     with the ring in Where Dreams: one height, edge to edge across the page and hanging from its top edge, each at its own proportions.
+ {bg:'paper',lay:(W,H,n)=>{const r=[CLIP.mc[1],P(44).ratio,CLIP.wd[1]],m=[S('meet-cycle/p1',r[0]),P(44),V('wd',.6,2.4)];
+  if(n){const w=W*.66;let y=H*.09;return m.map((x,i)=>{const b=[W-w,y,w,w/r[i]];y+=w/r[i];return{m:x,b}})}
+  const h=W/(r[0]+r[1]+r[2]);let x=0;return m.map((s,i)=>{const b=[x,0,h*r[i],h];x+=h*r[i];return{m:s,b}})}},
+ // 07. Night. Four pools of light, a block to the edges on black: Mar's runner, Just Ball's training pitch under
+ //     the lights, the coach, the runner again.
+ {bg:'black',lay:(W,H,n)=>{const M=[[P(28),[.42,.62]],[S('just-ball/6',1576/1080),[.5,.5]],[S('just-ball/entrenador_01',1576/1080),[.48,.5]],[P(30),[.5,.42]]];
+  return M.map(([m,[fx,fy]],i)=>({m,f:[fx,fy,.5,.5],b:n?[0,i*H/4,W,H/4]:[(i%2)*W/2,Math.floor(i/2)*H/2,W/2,H/2]}))}},
+ // 08. The close. The extreme close-up of Where Dreams, his profile and then her lips and the flower, a tall block bleeding off the top, right and bottom; on the
+ //     line of the lips, touching it, almost nothing: people at rest on the grass. The rest is paper.
+ {bg:'paper',lay:(W,H,n)=>{const x=W*(n?.38:.46),w=n?W*.17:W*.06,h=w/1.5;return[
+  {m:V('wd',8.6,11.6),b:[x,0,W-x,H],f:[.52,.55,.5,.55]},
+  {m:P(36),b:[x-w,H*.55-h/2,w,h]}]}},
+];
+
+// Hold a picture inside its frame.
+function hold(el,ratio,[x,y,w,h],f=[.5,.5,.5,.5],z=1){
+ const ih=Math.max(h,w/ratio)*z,iw=ih*ratio;
+ const l=Math.min(0,Math.max(w-iw,f[2]*w-f[0]*iw)),t=Math.min(0,Math.max(h-ih,f[3]*h-f[1]*ih));
+ Object.assign(el.parentNode.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ Object.assign(el.style,{left:l+'px',top:t+'px',width:iw+'px',height:ih+'px'});
+}
+// A film fragment plays from its in point, loops at its out point, and is only cut in once it is moving.
+function film(m){
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('aria-hidden','true');
+ const ready=blob(m.v).then(url=>new Promise(res=>{
+  v.src=url;v.onloadeddata=()=>{v.currentTime=m.a;v.onseeked=()=>{v.onseeked=null;if(still)return res();v.play().catch(()=>{});v.addEventListener('playing',()=>res(),{once:true})}}}));
+ v.addEventListener('timeupdate',()=>{if(v.currentTime>=m.b){v.currentTime=m.a;v.play().catch(()=>{})}});
+ return {el:v,ready};
+}
+function media(m,w){
+ if(m.v)return film(m);
+ const im=m.p!=null?photo(cat,m.p,Math.ceil(w)+'px'):Object.assign(new Image(),{alt:'',src:`/media/films/${m.s}.webp`});
+ return {el:im,ready:im.decode().catch(()=>{})};
+}
+const page=document.getElementById('page'),count=document.getElementById('count');
+let at=-1,serial=0,live=[];
+async function show(i){
+ i=(i+C.length)%C.length;const t=++serial;
+ const W=innerWidth,H=innerHeight,n=W<=760,frames=C[i].lay(W,H,n);
+ const made=frames.map(fr=>{const d=document.createElement('div');d.className='f';const x=media(fr.m,fr.b[2]);d.append(x.el);hold(x.el,fr.m.ratio,fr.b,fr.f,fr.z);return{...x,d,fr}});
+ await Promise.all(made.map(x=>x.ready));
+ if(t!==serial){made.forEach(x=>x.el.pause?.());return}
+ // A hard cut: the old composition goes and the new one is there, in the same frame.
+ live.forEach(x=>x.el.pause?.());
+ page.dataset.bg=C[i].bg;page.replaceChildren(...made.map(x=>x.d));
+ live=made;at=i;count.textContent=String(i+1).padStart(2,'0')+' / '+String(C.length).padStart(2,'0');
+ history.replaceState(null,'','#'+(i+1));
+}
+addEventListener('resize',()=>{const W=innerWidth,H=innerHeight,fr=C[at].lay(W,H,W<=760);live.forEach((x,k)=>hold(x.el,x.fr.m.ratio,fr[k].b,fr[k].f,fr[k].z))});
+document.getElementById('prev').onclick=()=>show(at-1);
+document.getElementById('next').onclick=()=>show(at+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(at+(e.key==='ArrowRight'?1:-1))}});
+let wheelAt=-Infinity,touchX,touchY;
+addEventListener('wheel',e=>{const now=performance.now();const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(e.ctrlKey||Math.abs(d)<14||now-wheelAt<600)return;wheelAt=now;show(at+Math.sign(d))},{passive:true});
+addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const dx=touchX-e.changedTouches[0].clientX,dy=touchY-e.changedTouches[0].clientY,d=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(d)>45)show(at+Math.sign(d))},{passive:true});
+window.collision={show,get at(){return at}};
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>

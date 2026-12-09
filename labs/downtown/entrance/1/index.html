@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Home 01, Página llena — Mar del Corral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Caslon;src:url('/assets/librecaslontext.woff2') format('woff2');font-display:block}
+:root{--m:max(18px,2.2vw);--paper:#fdfdfb;--ink:#111;--grey:#8b8b86;--mute:#c9c9c3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);overscroll-behavior:none}
+body{font:400 14px/1.4 Syne,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* The page is one block of words and pictures, set as large as the screen allows: it always fills it. */
+.block{position:fixed;left:var(--m);right:var(--m);top:var(--m);font:800 100px/.92 Syne,sans-serif;letter-spacing:-.035em;text-align:left;hyphens:none;word-spacing:-.02em}
+.it{display:inline-block;vertical-align:baseline;transform-origin:0 0}
+.it.f{transition:transform .7s cubic-bezier(.2,.78,.16,1)}
+.w{transition:color .45s}
+.w .it{white-space:nowrap}
+.cas{font-family:'Libre Caslon Text',Caslon,Georgia,serif;font-weight:400;letter-spacing:-.025em}
+.cas.i{font-style:italic}
+img.it{height:var(--p);width:auto;object-fit:cover;background:#e8e8e3;margin:0 .04em;vertical-align:baseline;cursor:pointer}
+.sig{height:calc(var(--s) * .214 * 4.7);width:calc(var(--s) * 4.7);display:inline-flex;align-items:flex-end;gap:2%;margin-right:.06em}
+.sig img,.sig svg{width:49%;height:auto;display:block}
+/* The small words: her own, set at a tenth of the doors, in a narrow column beside them. */
+small.it{font:400 var(--t)/1.38 Syne,sans-serif;letter-spacing:0;color:var(--grey);width:12.5em;text-align:left;vertical-align:text-top;margin:0 .1em;white-space:normal;word-spacing:0}
+small.it.cas{font:italic 400 calc(var(--t) * 1.1)/1.32 'Libre Caslon Text',Caslon,Georgia,serif}
+small.it b{color:var(--ink);font-weight:800}
+small.it a{color:var(--ink)}
+/* Which group has the space. The others keep their place, quieter. */
+.g{--p:.86em;--t:.15em;--s:1em}
+.block.on .g:not(.on) .w{color:var(--mute)}
+.block.on .g:not(.on){--p:.5em;--t:.11em}
+.block.on .g.on{--p:2.35em;--t:.22em;--s:1.5em}
+.block.on .g.on[data-g=about]{--p:3.3em}
+.w:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.1em}
+.hint{position:fixed;right:var(--m);bottom:var(--m);color:var(--grey);font-size:12px}
+@media (max-width:760px){:root{--m:16px}small.it{width:14em}.g{--t:.2em}.block.on .g.on{--p:2em;--t:.3em}.block.on .g:not(.on){--t:.17em}}
+@media (prefers-reduced-motion:reduce){.it.f{transition:none}}
+</style>
+</head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<main class="block" aria-label="Mar del Corral"></main>
+<p class="hint"></p>
+<script type="module">
+import {DOORS,WORDS,TITLES,still,photo,mar,catalog,img,write,reduced} from '../doors.js';
+import {A} from '/labs/downtown/about/content.js';
+await catalog();
+const block=document.querySelector('.block'),hint=document.querySelector('.hint');
+const touch=matchMedia('(hover:none)').matches;
+hint.textContent=touch?'Tap a word to give it the page. Tap it again to go in.':'Point at a word to give it the page.';
+
+const words=(d,cls='')=>`<a class="w ${cls}" href="${DOORS[d].href}" data-g="${d}">${DOORS[d].label.split(' ').map(p=>`<span class="it">${p}</span>`).join(' ')}</a>`;
+const pics=(list,sizes)=>list.map(m=>{const i=img(m,sizes,'it');i.dataset.r=m.r;return i.outerHTML}).join(' ');
+const G={
+ name:`<span class="it sig" role="img" aria-label="Mar del Corral"></span> <small class="it" style="white-space:nowrap"><b>${WORDS.role}</b><br>${WORDS.place}</small>`,
+ work:`${words('work')} ${pics([still('no-es-un-lugar',10),still('just-ball',4),still('for-hemma',47)],'40vw')} <small class="it">${Object.values(TITLES).join(', ')}</small>`,
+ about:`${words('about','cas')} ${pics([mar('img_8613')],'30vw')} <small class="it cas">${WORDS.bio}</small>`,
+ archive:`${words('archive')} ${pics([photo(16),photo(13),photo(44)],'40vw')} <small class="it cas">${A.statement[4].split('. ')[0]}.</small>`,
+ fragiles:`${words('fragiles','cas i')} <small class="it cas">${WORDS.logline}<br><span style="font-family:Syne;font-style:normal;color:var(--grey)">${WORDS.stage}</span></small>`,
+ contact:`${words('contact')} <small class="it"><a href="mailto:${WORDS.email}">${WORDS.email}</a><br>${WORDS.reps.map(([a,b])=>`${a}, ${b}`).join('<br>')}</small>`,
+};
+block.innerHTML=Object.entries(G).map(([k,h])=>`<span class="g" data-g="${k}">${h}</span>`).join(' ');
+// A picture is cut to the proportion of its film or print: no letterbox inside the line.
+for(const i of block.querySelectorAll('img.it'))i.style.aspectRatio=i.dataset.r;
+const groups=[...block.querySelectorAll('.g')];
+const items=[...block.querySelectorAll('.it')];
+
+// Set the block as large as the page can hold it.
+const m=()=>innerWidth>760?Math.max(18,innerWidth*.022):16;
+function fit(){
+ const aw=innerWidth-2*m(),ah=innerHeight-2*m()-(innerWidth>760?26:34);
+ let lo=8,hi=420;
+ for(let n=0;n<14;n++){const mid=(lo+hi)/2;block.style.fontSize=mid+'px';
+  const ok=block.scrollHeight<=ah&&block.scrollWidth<=aw+1&&items.every(e=>e.offsetLeft+e.offsetWidth<=aw+1);ok?lo=mid:hi=mid}
+ block.style.fontSize=lo+'px';
+}
+
+// Giving one group the page. Everything moves from where it was to where it now is, in one motion.
+let cur=null;
+function give(g){
+ if(g===cur)return;cur=g;
+ const before=items.map(e=>e.getBoundingClientRect());
+ block.classList.toggle('on',!!g);groups.forEach(x=>x.classList.toggle('on',x.dataset.g===g));
+ fit();
+ if(reduced)return;
+ const after=items.map(e=>e.getBoundingClientRect());
+ items.forEach((e,i)=>{const a=before[i],b=after[i];if(!b.width||!b.height)return;
+  const sx=a.width/b.width,sy=e.tagName==='IMG'||e.classList.contains('sig')?a.height/b.height:sx;
+  e.classList.remove('f');e.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${sx},${sy})`});
+ block.getBoundingClientRect();
+ items.forEach(e=>{e.classList.add('f');e.style.transform=''});
+}
+
+// Pointing: a word, or one of its pictures, asks for the page. The page waits for the hand to have moved on purpose,
+// so that what moves under it does not ask in its place.
+let lock=0,last=null,idle=0;
+block.addEventListener('pointerover',e=>{
+ if(e.pointerType!=='mouse')return;const g=e.target.closest('.w,img.it')?.closest('.g')?.dataset.g;if(!g||g==='name')return;
+ const now=performance.now();if(now<lock)return;
+ if(last&&Math.hypot(e.clientX-last[0],e.clientY-last[1])<24&&g!==cur)return;
+ lock=now+520;last=[e.clientX,e.clientY];stopAuto();give(g);
+});
+block.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&last&&Math.hypot(e.clientX-last[0],e.clientY-last[1])>24)last=null});
+document.addEventListener('mouseleave',()=>{last=null;resumeAuto()});
+// Touch: the first tap gives the group the page, the second goes in.
+block.addEventListener('click',e=>{
+ const t=e.target.closest('.w,img.it');if(!t)return;const g=t.closest('.g').dataset.g;
+ if(e.target.closest('small a'))return;
+ if(touch&&g!==cur){e.preventDefault();stopAuto();give(g);return}
+ if(t.tagName==='IMG')location.href=DOORS[g].href;
+});
+block.addEventListener('focusin',e=>{const g=e.target.closest('.g')?.dataset.g;if(g&&g!=='name'){stopAuto();give(g)}});
+
+// Left alone, the page passes from one door to the next, slowly.
+const CYCLE=['work','about','archive','fragiles','contact',null];
+let ci=-1,auto=0;
+function stopAuto(){clearTimeout(auto);auto=0;clearTimeout(idle)}
+function resumeAuto(){if(reduced)return;clearTimeout(idle);idle=setTimeout(step,5000)}
+function step(){ci=(ci+1)%CYCLE.length;give(CYCLE[ci]);auto=setTimeout(step,CYCLE[ci]?3400:5200)}
+
+
+await document.fonts.load("800 100px Syne");await document.fonts.load("italic 400 100px 'Libre Caslon Text'");
+fit();
+addEventListener('resize',()=>{for(const e of items){e.classList.remove('f');e.style.transform=''}fit()});
+document.fonts.addEventListener?.('loadingdone',fit);
+for(const i of block.querySelectorAll('img.it'))i.addEventListener('load',()=>{},{once:true});
+write(block.querySelector('.sig'),{speed:.9}).then(()=>{if(!reduced)idle=setTimeout(step,3600)});
+</script>
+</body>
+</html>

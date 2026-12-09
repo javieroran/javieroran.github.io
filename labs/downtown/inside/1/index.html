@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the Film 01, Treatment — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="../../purple/purple.css">
+<link rel="stylesheet" href="../film.css">
+<style>
+/* 01 — Treatment. Behind the Film as Mar's treatment, printed: the black of the cinema goes back into the edges
+   of the picture and leaves paper. Page after page the film is placed like a photograph in a magazine, at a
+   different scale each time: a small print beside her words, a monumental crop cut by three edges of the page,
+   a band from edge to edge, a print in a corner. The pages turn with the scroll, as far as it goes and no further; the film
+   travels between them without ever stopping. The credits are the masthead, in Syne, all at one size. At the end the black comes
+   back out of the picture's edges, and the film goes home into the wheel. */
+.spread{position:absolute;inset:0;will-change:transform}
+.spread>*{position:absolute;margin:0}
+.lead{font:400 clamp(22px,2vw,34px)/1.22 'Libre Caslon Text',Georgia,serif;letter-spacing:-.005em;text-wrap:pretty}
+.aside{font:italic 400 clamp(18px,1.45vw,24px)/1.3 Caslon,Georgia,serif;text-wrap:pretty}
+.pull{font:italic 400 clamp(30px,3.4vw,60px)/1.06 Caslon,Georgia,serif;letter-spacing:-.015em;text-wrap:balance}
+.spread .moment{position:static;display:inline-block;margin-top:1.4em}
+.mast{columns:3;column-gap:28px}
+.mast .cr{break-inside:avoid;margin:0 0 18px}
+.cr span{display:block;font:400 11px/1.4 Syne,sans-serif;letter-spacing:.01em;opacity:.55}
+.cr p{margin:2px 0 0;font:800 15px/1.22 Syne,sans-serif;letter-spacing:-.005em;white-space:pre-line}
+.endtitle{position:absolute;margin:0}
+.endtitle .t{display:block;font:italic 400 clamp(34px,3.6vw,64px)/.9 Caslon,Georgia,serif;letter-spacing:-.018em}
+.endtitle .c{display:block;margin-top:.9em;font:500 13px/1.5 Syne,sans-serif;letter-spacing:.01em}
+@media (max-width:760px){
+ .lead{font-size:21px}.aside{font-size:18px}.pull{font-size:27px}
+ .mast{columns:2;column-gap:18px}.cr p{font-size:14px}
+}
+/* The other six films share Treatment's language (paper, the reverse masking, Caslon for Mar's words, Syne for the
+   names) but not its pages: each one has its own sequence, composed from what the film is and what Mar says of it. */
+.lite{color:#fff}
+.sleeve{columns:3;column-gap:22px}.sleeve .cr{break-inside:avoid;margin:0 0 12px}.sleeve .cr p{font-size:13px;line-height:1.2}
+.sheet{columns:4;column-gap:32px}.sheet .cr{break-inside:avoid;margin:0 0 22px}.sheet .cr p{font-size:17px;line-height:1.2}
+.quiet{text-align:center}.quiet .cr{margin:0 0 26px}.quiet .cr p{font-size:17px}
+.run .cr{display:inline}.run .cr span{display:inline;font-size:12px;margin-right:.45em}
+.run .cr p{display:inline;font-size:clamp(18px,1.55vw,26px);line-height:1.34;margin:0 .85em 0 0;white-space:normal}
+.lineup .cr{display:grid;grid-template-columns:1fr 1.25fr;column-gap:22px;align-items:baseline;margin:0 0 11px}.lineup .cr span{text-align:right}.lineup .cr p{font-size:18px;line-height:1.2}
+.list{columns:2;column-gap:28px}.list .cr{break-inside:avoid;margin:0 0 20px}.list .cr p{font-size:20px;line-height:1.14}
+@media (max-width:760px){
+ .sleeve,.sheet,.list{columns:2;column-gap:18px}.sleeve .cr p{font-size:13px}.sheet .cr p{font-size:14px}.list .cr p{font-size:16px}
+ .quiet .cr p{font-size:15px}.run .cr p{font-size:16px}.lineup .cr p{font-size:14px}.lineup .cr{column-gap:14px}
+}
+/* Credits: the names step back, so they read as credits and not as titles. Syne regular is the one chosen;
+   the prototype (?credits=web|syne|caslon|now) keeps the others to compare.
+   web: the original site's credits, Inter Tight 500 with the role in small tracked capitals above. syne: Syne at
+   its regular weight. caslon: the names in Caslon roman, the roles in small Syne capitals. Everyone at one size. */
+@font-face{font-family:Tight;src:url('/assets/intertight.woff2') format('woff2');font-weight:100 900;font-display:block}
+html.cr-web .j .cr p,html.cr-syne .j .cr p,html.cr-caslon .j .cr p{font-size:14px;line-height:1.3;letter-spacing:0}
+html.cr-web .j .cr span,html.cr-syne .j .cr span,html.cr-caslon .j .cr span{font-size:9px;line-height:1.4;opacity:.5;margin-bottom:1px}
+html.cr-web .j .cr p{font-family:Tight,sans-serif;font-weight:500;letter-spacing:-.01em}
+html.cr-web .j .cr span,html.cr-caslon .j .cr span{text-transform:uppercase;letter-spacing:.14em}
+html.cr-web .j .cr span{font-family:Tight,sans-serif;font-weight:500}
+html.cr-syne .j .cr p{font-family:Syne,sans-serif;font-weight:400}
+html.cr-syne .j .cr span{font-family:Syne,sans-serif;font-size:10px;letter-spacing:.01em}
+html.cr-caslon .j .cr p{font:400 15px/1.3 'Libre Caslon Text',Georgia,serif}
+html.cr-caslon .j .cr span{font-family:Syne,sans-serif;font-weight:500}
+html.cr-web .j .run .cr p,html.cr-syne .j .run .cr p,html.cr-caslon .j .run .cr p{font-size:16px;line-height:1.6}
+html.cr-web .j .run .cr span,html.cr-syne .j .run .cr span,html.cr-caslon .j .run .cr span{margin-bottom:0}
+html.cr-web .j .quiet .cr,html.cr-syne .j .quiet .cr,html.cr-caslon .j .quiet .cr{margin-bottom:18px}
+html.cr-web .j .lineup .cr,html.cr-syne .j .lineup .cr,html.cr-caslon .j .lineup .cr{margin-bottom:8px}
+.crpick{position:fixed;z-index:400;right:16px;bottom:14px;display:flex;gap:4px;font:500 11px/1 Syne,sans-serif;background:#fdfdfb;padding:6px;box-shadow:0 0 0 1px #0002}
+.crpick button{font:inherit;color:#111;background:none;border:0;padding:6px 8px;cursor:pointer;opacity:.5}
+.crpick button[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:.3em}
+/* Prototype (?roll): at the credits the film grows to fill the room and the names roll up over it, as at the end of
+   a screening. Syne regular, on one axis: the role to the left of it, the names to the right. */
+.rolled{display:none!important}
+.roll{color:#f4f1ea;text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.4);will-change:transform}
+.roll .cr{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:baseline;margin:0 0 20px}
+.roll .cr span{text-align:right;font:400 11px/1.4 Syne,sans-serif;letter-spacing:.01em;opacity:.75}
+.roll .cr p{margin:0;font:400 18px/1.3 Syne,sans-serif;white-space:pre-line}
+.roll .end{margin-top:22vh;text-align:center}
+.roll .end .t{display:block;font:italic 400 clamp(40px,4.4vw,80px)/.9 Caslon,Georgia,serif;letter-spacing:-.018em}
+.roll .end .c{display:block;margin-top:1em;font:500 12px/1.5 Syne,sans-serif;letter-spacing:.01em}
+@media (max-width:760px){.roll .cr{column-gap:14px;margin-bottom:16px}.roll .cr span{font-size:10px}.roll .cr p{font-size:15px}}
+</style></head>
+<body>
+<main class="lab" id="lab"></main>
+<script type="module">
+import {insideFilm,track,step,ease,lerpRect} from '../film.js';
+
+// ---------- For Hemma: the approved Treatment, unchanged ----------
+function forHemma(c){
+ const {W,H,narrow,F,ratio,content:{beats,credits,title,client},el,still}=c;
+ const m=narrow?16:Math.max(20,W*.02);
+ // A rectangle in fractions of the page; without a height, the film's whole picture at that width.
+ const R=(x,y,w,h)=>({x:x*W,y:y*H,w:w*W,h:h==null?w*W/ratio:h*H});
+ const spreads=[];
+ const spread=i=>{const d=el('div','spread');d.i=i;spreads.push(d);return d};
+ const at=(e,x,y,w)=>{Object.assign(e.style,{left:x+'px',top:y+'px'});if(w)e.style.width=w+'px';return e};
+ const text=(d,cls,t,x,y,w)=>at(el('p',cls,d,t),x,y,w);
+ const words=(d,b,cls,x,y,w)=>{const box=at(el('div','',d),x,y,w);el('p',cls,box,b.text);if(b.moment)c.moment(b.moment,box);return box};
+
+ // The spreads. Where the film rests on each, and what is printed around it.
+ const K=narrow?[
+  {s:0,R:F},{s:1,R:R(.36,.09,.58)},{s:2,R:R(0,0,1,.5),f:[.45,.42]},{s:3,R:R(0,.07,1,.28),f:[.5,.42]},{s:4,R:R(.3,.6,.64)},{s:5,R:R(0,0,1)}]:[
+  {s:0,R:F},{s:1,R:R(.06,.16,.27)},{s:2,R:R(.36,0,.64,1),f:[.45,.42]},{s:3,R:R(0,.07,1,.45),f:[.5,.42]},{s:4,R:R(.58,.56,.36)},{s:5,R:R(.06,.14,.36)}];
+ const [b1,b2,b3,b4]=beats;
+ // 1 — A small print beside her first words.
+ let d=spread(1);
+ narrow?words(d,b1,'lead',m,.09*H+.58*W/ratio+.05*H,W-2*m):words(d,b1,'lead',.47*W,.16*H,.4*W);
+ // 2 — The film monumental, cut by the top, the right and the bottom of the page; a still hanging against it.
+ d=spread(2);
+ if(narrow){still('47',d).place({x:.42*W,y:.5*H,w:.58*W,h:.58*W/2.353});words(d,b2,'aside',m,.5*H+.58*W/2.353+.035*H,W-2*m)}
+ else{still('47',d).place({x:.16*W,y:0,w:.2*W,h:.2*W/2.353});words(d,b2,'aside',.06*W,.6*H,.25*W)}
+ // 3 — A band from edge to edge, and her sentence at the size of a headline.
+ d=spread(3);
+ if(narrow){words(d,b3,'pull',m,.4*H,W-2*m);still('review-2',d).place({x:.46*W,y:.83*H,w:.48*W,h:.48*W/2.353})}
+ else{words(d,b3,'pull',.06*W,.58*H,.6*W);still('review-2',d).place({x:.72*W,y:.62*H,w:.22*W,h:.22*W/2.353})}
+ // 4 — The film back to a print, in the corner; the Staff Pick, and two more frames of it.
+ d=spread(4);
+ if(narrow){words(d,b4,'lead',m,.1*H,W-2*m);still('53',d).place({x:m,y:.6*H,w:.24*W,h:.24*W/2.353})}
+ else{words(d,b4,'lead',.06*W,.16*H,.44*W);still('53',d).place({x:.06*W,y:.62*H,w:.3*W,h:.3*W/2.353});still('8',d).place({x:.38*W,y:.8*H,w:.12*W,h:.12*W/2.353})}
+ // 5 — The masthead: whoever made it, in Syne, everyone at the same size, the director first.
+ d=spread(5);
+ const cx=narrow?m:.47*W,cy=narrow?W/ratio+.06*H:.14*H,cw=narrow?W-2*m:.47*W;
+ const mast=at(el('div','mast',d),cx,cy,cw);
+ for(const cr of credits.flat()){const b=el('div','cr',mast);el('span','',b,cr.role);el('p','',b,cr.names.join('\n'))}
+ const tall=mast.offsetTop+mast.offsetHeight;
+ // The credits keep turning until the last name has passed; then the film fills the room again.
+ const sEnd=5+Math.max(0,(tall-H*.82)/H),S=sEnd+.9;
+ K.push({s:sEnd,R:K[K.length-1].R},{s:S,R:F});
+ // Under the film, while the masthead turns, its title again, as on the last page.
+ const end=el('p','endtitle');el('span','t',end,title);el('span','c',end,client);
+ const path=track(K,.28);
+
+ // No resting points: the page goes exactly as far as it is scrolled, at a calm pace.
+ return {length:S,speed:1.9,marks:{note:1,credits:5},
+  draw(s){
+   const {R,f}=path(s);c.screen(R,f);
+   // The black goes back into the picture's edges as the film leaves the room, and comes out of them at the end.
+   const mf=s<1?1-step(0,.6,s):s>sEnd?step(sEnd+.05,S-.08,s):0;c.masking(R,mf);
+   for(const d of spreads){const y=(d.i-s)*H;d.style.transform=`translate3d(0,${y}px,0)`;d.style.visibility=Math.abs(d.i-s)<1.3||d.i===5&&s>4&&s<sEnd+.3?'visible':'hidden';if(d.i===5)d.style.opacity=1-step(sEnd,sEnd+.25,s)}
+   const eo=narrow?0:step(4.6,5,s)*(1-step(sEnd,sEnd+.2,s));
+   end.style.opacity=eo;end.style.visibility=eo?'visible':'hidden';
+   if(eo)Object.assign(end.style,{left:R.x+'px',top:R.y+R.h+28+'px'});
+   // The controls under the picture, on the paper; inside it when it reaches the bottom of the page.
+   const below=R.y+R.h+40<H&&mf<.4&&!eo;
+   below?c.controls(R.x,R.y+R.h+10,'black'):c.controls(R.x+(narrow?12:16),R.y+R.h-(narrow?30:36),'white');
+  }};
+}
+
+// ---------- What the six other films share: the paper, the pages turning with the scroll, the reverse masking ----------
+const SPEED=1.9;
+function kit(c){
+ const {W,H,narrow,F,ratio,el,still}=c;
+ // Rectangles in fractions of the page; without a height, the film's whole picture at that width. Sq: a square.
+ const R=(x,y,w,h)=>({x:x*W,y:y*H,w:w*W,h:h==null?w*W/ratio:h*H});
+ const Sq=(x,y,w)=>({x:x*W,y:y*H,w:w*W,h:w*W});
+ const yb=r=>(r.y+r.h)/H;
+ const spreads=[];
+ const spread=(i,layer=c.under)=>{const d=el('div','spread',layer);d.i=i;spreads.push(d);return d};
+ const at=(e,x,y,w)=>{Object.assign(e.style,{left:x*W+'px',top:y*H+'px',width:w*W+'px'});return e};
+ // Mar's words (nothing when a beat of hers is a picture only), with the moment she points to.
+ const words=(d,b,cls,x,y,w,box='')=>{if(!b?.text)return null;const e=at(el('div',box,d),x,y,w);el('p',cls,e,b.text);if(b.moment)c.moment(b.moment,e);return e};
+ // A still of the film at its own proportions, unless a height is given.
+ const print=(d,n,x,y,w,h,f)=>{const s=still(n,d),pw=w*W;s.place({x:x*W,y:y*H,w:pw,h:h==null?pw/s.ratio:h*H},f);return s};
+ // Everyone who made it, in the site's order, all at one size.
+ const credits=(d,cls,x,y,w,sep='\n')=>{const e=at(el('div',cls,d),x,y,w);for(const cr of c.content.credits.flat()){const b=el('div','cr',e);el('span','',b,cr.role);el('p','',b,cr.names.join(sep))}return e};
+ function finish({K,mast,end,inside,hold=.28}){
+  // The credits keep turning until the last name has passed; then the film fills the room again.
+  const tall=mast?mast.offsetTop+mast.offsetHeight:H*.8;
+  const sEnd=5+Math.max(0,(tall-H*.82)/H),S=sEnd+.9,last=K[K.length-1];
+  K.push({s:sEnd,R:last.R,f:last.f},{s:S,R:F});
+  const path=track(K,hold);
+  let et=null;if(end&&!narrow){et=el('p','endtitle');el('span','t',et,c.content.title);el('span','c',et,c.content.client)}
+  return {length:S,speed:SPEED,marks:{note:1,credits:5},
+   draw(s){
+    const {R,f}=path(s);c.screen(R,f);
+    const mf=s<1?1-step(0,.6,s):s>sEnd?step(sEnd+.05,S-.08,s):0;c.masking(R,mf);
+    for(const d of spreads){d.style.transform=`translate3d(0,${(d.i-s)*H}px,0)`;d.style.visibility=Math.abs(d.i-s)<1.3||d.i===5&&s>4&&s<sEnd+.3?'visible':'hidden';if(d.i===5)d.style.opacity=1-step(sEnd,sEnd+.25,s)}
+    let eo=0;
+    if(et){eo=step(4.6,5,s)*(1-step(sEnd,sEnd+.2,s));et.style.opacity=eo;et.style.visibility=eo?'visible':'hidden';if(eo){const p=end(R);Object.assign(et.style,{left:p.x+'px',top:p.y+'px'})}}
+    const below=!inside?.(s)&&R.y+R.h+40<H&&mf<.4&&!eo;
+    below?c.controls(R.x,R.y+R.h+10,'black'):c.controls(R.x+(narrow?12:16),R.y+R.h-(narrow?30:36),'white');
+   }};
+ }
+ return {W,H,narrow,R,Sq,yb,spread,words,print,credits,finish};
+}
+
+// ---------- Altius. Two ways of being present: Idris in black and white against white, and the blue of the music.
+// A portrait column; the film and a portrait facing each other across the page, as in the interview; the island as a
+// thin horizon; the two registers side by side, touching. The credits as the back of a record sleeve, beside the
+// film cropped square.
+function altius(c){
+ const {narrow,R,Sq,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3,b4]=c.content.beats;
+ let d,mast,K;
+ if(!narrow){
+  K=[{s:0,R:c.F},{s:1,R:R(.58,0,.42,1),f:[.5,.38]},{s:2,R:R(.06,.1,.3)},{s:3,R:R(0,.3,1,.34)},{s:4,R:R(.5,0,.5,.74),f:[.5,.45]},{s:5,R:Sq(.64,.1,.3)}];
+  d=spread(1);words(d,b1,'lead',.06,.5,.4);
+  d=spread(2);print(d,'1',.66,.1,.28);words(d,b2,'pull',.06,.5,.62);
+  d=spread(3);print(d,'fist',.74,.07,.14);words(d,b3,'lead',.06,.7,.52);
+  d=spread(4);print(d,'blue-face',0,0,.5,.74,[.5,.4]);words(d,b4,'aside',.06,.8,.42);
+  d=spread(5);mast=credits(d,'sleeve',.06,.1,.52);
+ }else{
+  K=[{s:0,R:c.F},{s:1,R:R(.32,0,.68,.56),f:[.5,.38]},{s:2,R:R(.04,.06,.52)},{s:3,R:R(0,.12,1,.26)},{s:4,R:R(.5,0,.5,.6),f:[.5,.45]},{s:5,R:Sq(.04,.05,.44)}];
+  d=spread(1);words(d,b1,'lead',.04,.6,.92);
+  d=spread(2);print(d,'1',.5,.2,.46);words(d,b2,'pull',.04,.42,.92);
+  d=spread(3);print(d,'fist',.56,.42,.38);words(d,b3,'lead',.04,.54,.92);
+  d=spread(4);print(d,'blue-face',0,0,.5,.6,[.5,.4]);words(d,b4,'aside',.04,.66,.92);
+  d=spread(5);mast=credits(d,'sleeve',.04,yb(Sq(.04,.05,.44))+.04,.92);
+ }
+ return finish({K,mast,end:R=>({x:R.x,y:R.y+R.h+28})});
+}
+
+// ---------- Just Ball. Energy and play: the film is never still in one place. Beside her first words, then cut by
+// two edges of the page as the Steadicam follows the children; the ground of the pitch along the bottom under her
+// sentence as a headline; Mar's two picture-only beats as a spread of play at very different scales. The credits
+// are the team sheet, passing under the film as a band across the top.
+function justBall(c){
+ const {narrow,R,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3]=c.content.beats;
+ let d,mast,K;
+ if(!narrow){
+  K=[{s:0,R:c.F},{s:1,R:R(.5,.12,.44)},{s:2,R:R(0,.2,.6,.8),f:[.5,.45]},{s:3,R:R(0,.56,1,.44),f:[.5,.6]},{s:4,R:R(.42,.3,.26)},{s:5,R:R(0,0,1,.3),f:[.5,.55]}];
+  d=spread(1);words(d,b1,'lead',.06,.14,.36);print(d,'1',.06,.62,.2);
+  d=spread(2);words(d,b2,'aside',.66,.12,.28);print(d,'3',.66,.58,.22);
+  d=spread(3);words(d,b3,'pull',.06,.1,.66);print(d,'entrenador_01',.76,.1,.18);
+  d=spread(4);print(d,'5',0,0,.36,1,[.5,.4]);print(d,'8',.74,.08,.2);
+  d=spread(5);mast=credits(d,'sheet',.06,.36,.88);
+ }else{
+  K=[{s:0,R:c.F},{s:1,R:R(.2,.07,.8)},{s:2,R:R(0,0,.84,.5),f:[.5,.45]},{s:3,R:R(0,.66,1,.34),f:[.5,.6]},{s:4,R:R(.38,.5,.56)},{s:5,R:R(0,0,1,.22),f:[.5,.55]}];
+  d=spread(1);words(d,b1,'lead',.04,yb(R(.2,.07,.8))+.04,.92);print(d,'1',.04,.72,.44);
+  d=spread(2);words(d,b2,'aside',.04,.53,.92);print(d,'3',.5,.83,.44);
+  d=spread(3);words(d,b3,'pull',.04,.08,.92);print(d,'entrenador_01',.58,.44,.36);
+  d=spread(4);print(d,'5',0,0,.62,.55,[.5,.4]);print(d,'8',.04,.8,.34);
+  d=spread(5);mast=credits(d,'sheet',.04,.26,.92);
+ }
+ return finish({K,mast});
+}
+
+// ---------- Meet Cycle. Care, listening, faces and words, in black and white. The film's own changing apertures
+// (squares inside the black) become the page's: a small square in a great deal of white, leaving room; a face as
+// a square as tall as the page beside her words; the film and Hong Kong far apart across the page, close in her
+// sentence; listening, the shortest of her texts, at the size of a headline. The credits as a quiet column.
+function meetCycle(c){
+ const {W,H,narrow,R,Sq,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3,b4]=c.content.beats;
+ let d,mast,K;
+ if(!narrow){
+  const side=Math.min(H,.6*W),x2=(.06*W+side)/W+.04;
+  K=[{s:0,R:c.F},{s:1,R:Sq(.42,.28,.16)},{s:2,R:{x:.06*W,y:0,w:side,h:H},f:[.5,.45]},{s:3,R:R(.04,.06,.14)},{s:4,R:R(.5,.42,.44)},{s:5,R:Sq(.4,.08,.2)}];
+  d=spread(1);words(d,b1,'aside',.06,.66,.36);
+  d=spread(2);words(d,b2,'lead',x2,.14,Math.min(.3,.94-x2));
+  d=spread(3);print(d,'36',.62,.46,.3);words(d,b3,'pull',.06,.4,.46);
+  d=spread(4);words(d,b4,'pull',.06,.1,.56);print(d,'p9',.06,.62,.16);
+  d=spread(5);mast=credits(d,'quiet',.32,yb(Sq(.4,.08,.2))+.06,.36);
+ }else{
+  K=[{s:0,R:c.F},{s:1,R:Sq(.3,.24,.4)},{s:2,R:Sq(0,.06,1),f:[.5,.45]},{s:3,R:R(.04,.05,.36)},{s:4,R:R(0,.34,1)},{s:5,R:Sq(.25,.05,.5)}];
+  d=spread(1);words(d,b1,'aside',.04,.56,.92);
+  d=spread(2);words(d,b2,'lead',.04,yb(Sq(0,.06,1))+.04,.92);
+  d=spread(3);print(d,'36',.46,.62,.48);words(d,b3,'pull',.04,.3,.92);
+  d=spread(4);words(d,b4,'pull',.04,.08,.92);print(d,'p9',.04,.7,.3);
+  d=spread(5);mast=credits(d,'quiet',.04,yb(Sq(.25,.05,.5))+.05,.92);
+ }
+ return finish({K,mast});
+}
+
+// ---------- No es un lugar. How much space she is allowed. A modest print, never a spectacle; her journey across the
+// café as a panorama; then the room closes in: the film narrows to a slit and the stills press against its edges.
+// For her last words the film takes the whole page, and her sentence sits inside it: she should be able to be
+// there. The credits run on as one paragraph.
+function noEsUnLugar(c){
+ const {narrow,R,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3,b4]=c.content.beats;
+ let d,mast,K;
+ if(!narrow){
+  K=[{s:0,R:c.F},{s:1,R:R(.06,.2,.34)},{s:2,R:R(0,.1,1,.44),f:[.5,.5]},{s:3,R:R(.44,0,.12,1),f:[.52,.45]},{s:4,R:R(0,0,1,1),f:[.5,.45]},{s:5,R:R(.06,.08,.22)}];
+  d=spread(1);words(d,b1,'lead',.5,.2,.4);print(d,'15',.76,.66,.18);
+  d=spread(2);words(d,b2,'lead',.06,.62,.44);print(d,'2',.62,.62,.2);
+  d=spread(3);words(d,b3,'lead',.06,.14,.32);print(d,'10',.56,.56,.26);print(d,'21',.24,.68,.2);
+  d=spread(4,c.over);words(d,b4,'lead',.06,.64,.4,'lite');
+  d=spread(5);mast=credits(d,'run',.32,.08,.62,', ');
+ }else{
+  K=[{s:0,R:c.F},{s:1,R:R(.04,.08,.6)},{s:2,R:R(0,.08,1,.4),f:[.5,.5]},{s:3,R:R(0,.4,1,.09),f:[.5,.45]},{s:4,R:R(0,0,1,1),f:[.45,.45]},{s:5,R:R(.04,.05,.5)}];
+  d=spread(1);words(d,b1,'lead',.04,yb(R(.04,.08,.6))+.04,.92);print(d,'15',.5,.66,.44);
+  d=spread(2);words(d,b2,'lead',.04,.54,.92);print(d,'2',.56,.84,.38);
+  d=spread(3);words(d,b3,'aside',.04,.05,.92);print(d,'21',0,.4-.42*c.W/1.42/c.H,.42);print(d,'10',.5,.49,.5);
+  d=spread(4,c.over);words(d,b4,'lead',.04,.62,.92,'lite');
+  d=spread(5);mast=credits(d,'run',.04,yb(R(.04,.05,.5))+.04,.92,', ');
+ }
+ return finish({K,mast,end:R=>({x:R.x,y:R.y+R.h+28})});
+}
+
+// ---------- The Del Pieros. A father who has always been filmed, a daughter filmed for the first time. Her small and
+// him large; the looks between them as a monumental crop; the day as a triptych, house, car, stadium, with the film
+// as the drive in the middle; then the team, and room for her game. The credits as a line-up on one axis.
+function delPieros(c){
+ const {narrow,R,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3,b4]=c.content.beats;
+ let d,mast,K;
+ if(!narrow){
+  K=[{s:0,R:c.F},{s:1,R:R(.62,.08,.32)},{s:2,R:R(0,0,.62,1),f:[.45,.42]},{s:3,R:R(1/3,.14,1/3,.5),f:[.5,.45]},{s:4,R:R(.06,.5,.38)},{s:5,R:R(.06,.1,.26)}];
+  d=spread(1);print(d,'2',.06,.1,.16);words(d,b1,'pull',.06,.58,.52);
+  d=spread(2);words(d,b2,'lead',.68,.12,.27);print(d,'17',.68,.68,.2);
+  d=spread(3);print(d,'5',0,.14,1/3,.5);print(d,'25',2/3,.14,1/3,.5);words(d,b3,'lead',.06,.7,.5);
+  d=spread(4);print(d,'embrace',.5,.08,.44);words(d,b4,'aside',.06,.12,.34);
+  d=spread(5);mast=credits(d,'lineup',.36,.1,.58);
+ }else{
+  K=[{s:0,R:c.F},{s:1,R:R(.3,.06,.64)},{s:2,R:R(0,0,1,.46),f:[.45,.42]},{s:3,R:R(1/3,.1,1/3,.28),f:[.5,.45]},{s:4,R:R(.04,.56,.6)},{s:5,R:R(.04,.05,.5)}];
+  d=spread(1);print(d,'2',.04,.36,.3);words(d,b1,'pull',.04,.56,.92);
+  d=spread(2);words(d,b2,'aside',.04,.5,.92);print(d,'17',.52,.82,.42);
+  d=spread(3);print(d,'5',0,.1,1/3,.28);print(d,'25',2/3,.1,1/3,.28);words(d,b3,'lead',.04,.44,.92);
+  d=spread(4);print(d,'embrace',.3,.06,.64);words(d,b4,'aside',.04,.32,.92);
+  d=spread(5);mast=credits(d,'lineup',.04,yb(R(.04,.05,.5))+.04,.92);
+ }
+ return finish({K,mast,end:R=>({x:R.x,y:R.y+R.h+28})});
+}
+
+// ---------- Simple. More. Joy. Lives already under way, told through gestures and touch. The film in the middle of the
+// page as a life is in the middle; two hands, small, beside the film; the workshop large for the hand on the
+// headlamp; Mar's picture-only beat as a landscape across the whole page with the film resting on it. The credits
+// in two columns beside the film as a portrait.
+function simpleMoreJoy(c){
+ const {narrow,R,spread,words,print,credits,finish}=kit(c),[b1,b2,b3]=c.content.beats;
+ let d,mast,K;
+ const inside=s=>s>3.5&&s<4.6;
+ if(!narrow){
+  K=[{s:0,R:c.F},{s:1,R:R(.32,.3,.36)},{s:2,R:R(.42,.1,.52)},{s:3,R:R(0,0,.58,1),f:[.5,.5]},{s:4,R:R(.6,.56,.32)},{s:5,R:R(.6,.08,.34,.84),f:[.5,.45]}];
+  d=spread(1);words(d,b1,'lead',.06,.08,.24);print(d,'car31',.72,.64,.22);
+  d=spread(2);print(d,'18',.06,.1,.16);print(d,'26',.23,.1,.16);words(d,b2,'aside',.06,.56,.32);
+  d=spread(3);words(d,b3,'lead',.64,.12,.3);print(d,'mechanic',.64,.64,.2);
+  d=spread(4);print(d,'35',0,0,1,1,[.5,.5]);
+  d=spread(5);mast=credits(d,'list',.06,.1,.46);
+ }else{
+  K=[{s:0,R:c.F},{s:1,R:R(.2,.34,.6)},{s:2,R:R(0,.26,1)},{s:3,R:R(0,0,1,.5),f:[.5,.5]},{s:4,R:R(.3,.62,.64)},{s:5,R:R(0,0,1,.3),f:[.5,.45]}];
+  d=spread(1);words(d,b1,'lead',.04,.06,.92);print(d,'car31',.5,.64,.44);
+  d=spread(2);print(d,'18',.04,.06,.44);print(d,'26',.52,.06,.44);words(d,b2,'aside',.04,.62,.92);
+  d=spread(3);words(d,b3,'aside',.04,.54,.92);print(d,'mechanic',.56,.86,.38);
+  d=spread(4);print(d,'35',0,0,1,1,[.5,.5]);
+  d=spread(5);mast=credits(d,'list',.04,.34,.92);
+ }
+ return finish({K,mast,inside});
+}
+
+// ---------- Prototype: the credits roll over the film (?roll) ----------
+// The film's own journey is kept up to the last spread; there, instead of its credits page, the picture grows to fill
+// the room and everyone who made it rolls up over it at the pace of reading; then it goes home as always.
+function rolling(c,make){
+ const {W,H,F,narrow}=c;let cap=null,mute=false;
+ const c2={...c,screen:(R,f)=>{cap={R,f};if(!mute)c.screen(R,f)},masking:(R,m)=>{if(!mute)c.masking(R,m)},controls:(...a)=>{if(!mute)c.controls(...a)}};
+ const J=make(c2);if(!J?.length)return J;
+ for(const e of c.under.children)if(e.i===5||e.classList.contains('endtitle'))e.classList.add('rolled');
+ const roll=c.el('div','roll',c.over),m=narrow?16:Math.max(20,W*.02),rw=Math.min(W-2*m,620);
+ Object.assign(roll.style,{left:(W-rw)/2+'px',width:rw+'px'});
+ for(const cr of c.content.credits.flat()){const b=c.el('div','cr',roll);c.el('span','',b,cr.role);c.el('p','',b,cr.names.join('\n'))}
+ const end=c.el('div','end',roll);c.el('span','t',end,c.content.title);c.el('span','c',end,c.content.client);
+ const rh=roll.offsetHeight,pages=[...c.under.children,...c.over.children].filter(e=>e.i!=null);
+ // Full: the picture covering the whole room. One screen of scroll moves the names one screen.
+ const full={x:0,y:0,w:W,h:H},r0=5.1,rEnd=r0+(H+rh)/H,S=rEnd+.9;
+ return {length:S,speed:J.speed,marks:{...J.marks,credits:5.2},
+  draw(s){
+   if(s<5){mute=s>4;J.draw(s);mute=false;
+    if(s>4){const e=ease(step(4.15,4.95,s)),R=lerpRect(cap.R,full,e),f=cap.f;c.screen(R,f);c.masking(R,0);
+     R.y+R.h+40<H&&e<.5?c.controls(R.x,R.y+R.h+10,'black'):c.controls(R.x+(narrow?12:16),R.y+R.h-(narrow?30:36),'white')}
+    roll.style.visibility='hidden';return}
+   // Past the last spread, no page of the journey stays behind or over the names.
+   for(const e of pages)e.style.visibility='hidden';
+   let R=full;
+   if(s>rEnd){const e=ease(step(rEnd,rEnd+.6,s));R=lerpRect(full,F,e);c.masking(R,step(rEnd+.05,S-.08,s))}else c.masking(R,0);
+   c.screen(R,[.5,.5]);
+   const y=H-(s-r0)*H;roll.style.transform=`translate3d(0,${y}px,0)`;roll.style.visibility=y<H&&y>-rh?'visible':'hidden';
+   c.controls(narrow?12:16,R.y+R.h-(narrow?30:36),'white');
+  }};
+}
+
+const FILMS={'altius':altius,'just-ball':justBall,'meet-cycle':meetCycle,'no-es-un-lugar':noEsUnLugar,'the-del-pieros':delPieros,'where-dreams-find-their-way':simpleMoreJoy};
+const root=document.getElementById('lab');
+// The credits are set in Syne regular (chosen from the prototype). ?credits=web, syne, caslon or now brings back
+// the prototype's picker to compare them.
+const CR={web:'Web original',syne:'Syne regular',caslon:'Caslon',now:'Como estaba'};
+let cr=new URLSearchParams(location.search).get('credits');
+if(cr&&!CR[cr])cr='syne';
+if(!cr)document.documentElement.classList.add('cr-syne');
+else{
+ const set=k=>{cr=k;for(const x of Object.keys(CR))document.documentElement.classList.toggle('cr-'+x,x===k);
+  for(const b of pick.children)b.setAttribute('aria-pressed',b.dataset.k===k);
+  const u=new URL(location.href);u.searchParams.set('credits',k);history.replaceState(history.state,'',u);
+  // The credits change length with the type: the page measures them again.
+  dispatchEvent(new Event('resize'))};
+ const pick=document.createElement('div');pick.className='crpick';pick.setAttribute('aria-label','Tipografía de los créditos');
+ for(const [k,t] of Object.entries(CR)){const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=t;b.onclick=()=>set(k);pick.append(b)}
+ document.body.append(pick);set(cr);
+}
+const make=c=>c.slug==='for-hemma'?forHemma(c):FILMS[c.slug]?.(c)||{length:0,draw(){}};
+const ROLL=new URLSearchParams(location.search).has('roll');
+await insideFilm(root,{all:true,build:c=>ROLL?rolling(c,make):make(c)});
+</script>
+</body></html>

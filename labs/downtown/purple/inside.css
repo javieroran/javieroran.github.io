@@ -1,0 +1,49 @@
+/* Transition 04 — Into the masking. The push-in of Into the picture, unchanged; only the way the room goes dark
+   is different. There is no fade: the dark is the film's own masking, a hard black edge born on the edge of the
+   frame that grows outward with the picture until it is the room. Wherever it passes, the title turns white.
+   Then the clip goes down to black and the film begins from its first frame, under its own title. */
+.mask{position:fixed;left:0;top:0;z-index:250;background:#000;pointer-events:none;display:none;will-change:transform}
+.lab.inside .mask{display:block}
+/* The client follows the title's rule: a white copy is shown wherever the masking or the picture is behind it. */
+.cw{position:fixed;inset:0;z-index:330;pointer-events:none;display:none;color:#fff}
+.lab.inside .cw{display:block}
+.cw .client{position:absolute;z-index:auto}
+/* Opening titles: they stay over the first seconds of the film, then leave; pausing brings them back. */
+.title,.client,.cw{transition:opacity 1.2s ease}
+.lab.rolling .title,.lab.rolling .client,.lab.rolling .cw{opacity:0}
+/* Over the film's own pictures, which may open bright, the white title gets the same soft shade as a subtitle. */
+.lab.onfilm .title.light .t{text-shadow:0 0 24px rgba(0,0,0,.28),0 0 3px rgba(0,0,0,.18)}
+.lab.onfilm .cw{text-shadow:0 0 2px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4)}
+
+/* The film. Its frame is the master's whole frame, so its picture lands exactly where the clip's picture was. */
+/* The whole room goes down, not just the picture's rectangle: no edge of the clip can show around it. */
+.dip{position:fixed;inset:0;z-index:301;background:#000;opacity:0;pointer-events:none;transition:opacity .55s ease-in}
+.lab.cue .dip,.lab.onfilm .dip{opacity:1}
+iframe.film{position:fixed;left:0;top:0;z-index:302;border:0;background:#000;opacity:0;pointer-events:none;transition:opacity .7s ease-out}
+.lab.onfilm iframe.film{opacity:1}
+.lab.hard .dip,.lab.hard iframe.film{transition:none}
+.hit{position:fixed;z-index:305;display:none;cursor:pointer;background:none;border:0;padding:0}
+.lab.there .hit{display:block}
+
+/* The controls belong to the title block: on the client's line, flush with the title's right end. */
+.ctl{position:fixed;left:0;top:0;z-index:340;opacity:0;pointer-events:none;color:#fff;font-size:13px;line-height:1.5;letter-spacing:.01em;white-space:nowrap;text-shadow:0 0 2px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4)}
+.ctl .row{display:flex;gap:1.4em;transition:opacity .6s ease}
+.ctl button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-shadow:inherit;letter-spacing:inherit}
+.ctl button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.ctl .play{font-weight:500}
+.ctl .time{opacity:.62;font-variant-numeric:tabular-nums lining-nums}
+.ctl [hidden]{display:none}
+.lab.cue .ctl .play{animation:cue .8s ease-in-out infinite alternate}
+@keyframes cue{to{opacity:.35}}
+/* The film's length, drawn on the lower edge of the picture, where it meets the masking. */
+.bar{position:fixed;left:0;top:0;z-index:310;height:15px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.bar::before,.bar .done{content:'';position:absolute;left:0;bottom:0;height:1px}
+.bar::before{right:0;background:rgba(255,255,255,.35)}
+.bar .done{background:#fff;width:0}
+/* It only shows once the titles have left, so it never runs through them. */
+.lab.onfilm.rolling.awake.there .bar{opacity:1;pointer-events:auto}
+/* While the film plays and the titles are gone, the controls only come back when the pointer moves. */
+.lab.rolling:not(.awake) .ctl .row{opacity:0}
+.lab.rolling:not(.awake){cursor:none}
+.ctl :focus-visible,.bar:focus-visible,.hit:focus-visible{outline:1px solid #fff;outline-offset:4px}
+@media (max-width:760px){.ctl{font-size:11px}}

@@ -1,0 +1,16 @@
+/* The page of Labs D and E: paper, the score's screen, the signature and Director & Writer, the pause. */
+.screen{position:fixed;inset:0;overflow:hidden;background:var(--paper)}
+.screen[data-bg=black]{background:#000}
+.screen img,.screen video{position:absolute;display:block}
+.who{position:fixed;inset:0;z-index:200;pointer-events:none}
+.who .sig{position:absolute;left:50%;top:50%;width:min(79vw,1150px);transform:translate(-50%,-56%)}
+.who .sig.docked{left:var(--m);top:auto;bottom:var(--m);width:clamp(170px,17vw,280px);transform:none}
+/* Director & Writer is there from the first frame, where it stays: beside the signature's place. */
+.role{position:fixed;z-index:200;left:calc(var(--m) + clamp(170px,17vw,280px) + 18px);bottom:calc(var(--m) + 2px);white-space:nowrap}
+.ctl{position:fixed;z-index:210;right:var(--m);bottom:var(--m)}
+.ctl button{min-height:28px}
+.ctl button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+@media (max-width:760px){
+ .who .sig.docked{width:150px}
+ .role{left:var(--m);bottom:calc(var(--m) + 150px * .38 + 10px)}
+}

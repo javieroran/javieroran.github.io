@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transition 02 Through the title — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../purple/purple.css">
+<style>
+/* Transition 02 — Through the title. A graphic match: the film drains out of its frame and into the
+   letters of its own title; then the camera travels into the thickest stroke until the stroke is the screen.
+   The window is the film seen through white paper with the title cut out of it. */
+.window{position:fixed;inset:0;z-index:250;isolation:isolate;mix-blend-mode:multiply;background:#000;opacity:0;pointer-events:none;display:none}
+.lab.inside .window{display:block}
+.window video,.window img{position:absolute;left:0;top:0;object-fit:cover;display:block}
+.window .paper{position:absolute;inset:0;background:#fff;mix-blend-mode:screen;transform-origin:0 0}
+.window .cut{position:absolute;display:block;color:#000;font:italic 400 10px/0.9 Caslon,Georgia,serif;letter-spacing:-.018em;text-wrap:balance}
+</style></head>
+<body>
+<main class="lab" id="lab">
+ <div class="window" aria-hidden="true"><img alt=""><video muted playsinline loop preload="auto"></video><div class="paper"><span class="cut"></span></div></div>
+ <nav class="switch" aria-label="Labs"><a href="../lab-02-v02/">Purple Cinema V02</a><a href="../tr-01-into/">Into the picture</a><a href="../tr-02-through/" aria-current="page">Through the title</a><a href="../tr-03-masking/">Masking</a></nav>
+</main>
+<script type="module">
+import {purple} from '../purple/purple.js';
+import {cinema,lerp,step,inset} from '../purple/open.js';
+const root=document.getElementById('lab'),win=root.querySelector('.window'),wv=win.querySelector('video'),wi=win.querySelector('img'),paper=win.querySelector('.paper'),cut=win.querySelector('.cut');
+let c,P,K,others=[],ui=[];
+const view=await purple(root,{onOpen:j=>c.go(j),blocked:()=>c?.open});
+const L=view.L;
+
+// The deepest point inside the letters: the title is drawn on a canvas and a distance transform finds
+// the spot furthest from any edge. The camera travels into the title there.
+function deepest(el){
+ const box=el.getBoundingClientRect(),cs=getComputedStyle(el),node=el.firstChild;
+ const W=Math.ceil(box.width)+4,H=Math.ceil(box.height)+4,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;ctx.letterSpacing=cs.letterSpacing;ctx.fillStyle='#000';
+ const ascent=ctx.measureText('H').fontBoundingBoxAscent;
+ const lines=[];let cur=null;
+ for(let i=0;i<node.length;i++){const r=document.createRange();r.setStart(node,i);r.setEnd(node,i+1);const b=r.getBoundingClientRect();if(!b.width)continue;
+  if(!cur||Math.abs(b.top-cur.top)>2){cur={top:b.top,left:b.left,text:''};lines.push(cur)}cur.text+=node.data[i]}
+ for(const l of lines)ctx.fillText(l.text.trimEnd(),l.left-box.left,l.top-box.top+ascent);
+ const a=ctx.getImageData(0,0,W,H).data,d=new Float32Array(W*H),INF=1e9;
+ for(let i=0;i<W*H;i++)d[i]=a[i*4+3]>127?INF:0;
+ const at=(x,y)=>x<0||y<0||x>=W||y>=H?0:d[y*W+x];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(d[i])d[i]=Math.min(d[i],at(x-1,y)+3,at(x,y-1)+3,at(x-1,y-1)+4,at(x+1,y-1)+4)}
+ let best=0,bx=0,by=0;
+ for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(d[i]){d[i]=Math.min(d[i],at(x+1,y)+3,at(x,y+1)+3,at(x+1,y+1)+4,at(x-1,y+1)+4);if(d[i]>best){best=d[i];bx=x;by=y}}}
+ return {x:box.left+bx,y:box.top+by,r:Math.max(1.5,best/3)};
+}
+
+c=cinema(view,{
+ stiffness:22,
+ enter(g){
+  const {F,W,H,film}=g;
+  // The cut-out title is an exact copy of the title on the page.
+  cut.textContent=view.ink.textContent;
+  for(const p of ['left','top','width','fontSize'])cut.style[p]=view.ink.style[p];
+  for(const el of [wv,wi])Object.assign(el.style,{transform:`translate(${F.x}px,${F.y}px)`,width:F.w+'px',height:F.h+'px'});
+  wi.src=film.poster;
+  if(wv.getAttribute('src')!==film.video)wv.src=film.video;
+  const fv=g.frame.querySelector('video');try{if(fv.currentTime)wv.currentTime=fv.currentTime}catch{}
+  wv.play().catch(()=>{});
+  const p=deepest(view.ink);P=p;
+  K=Math.max(...[[0,0],[W,0],[0,H],[W,H]].map(([x,y])=>Math.hypot(x-p.x,y-p.y)))/(p.r*.8)*1.1;
+  others=L.frames.filter(el=>el!==g.frame).map(el=>({el,o:parseFloat(el.style.opacity)||0}));
+  ui=['.index','.sign','.switch'].map(s=>root.querySelector(s)).filter(Boolean);
+ },
+ render(q,g){
+  const {A,W,H,frame}=g;
+  // 1. The film leaves its frame and appears inside the letters.
+  const a=step(0,.3,q);
+  win.style.opacity=a;
+  view.ink.style.opacity=1-a;
+  for(const o of others)o.el.style.opacity=o.o*(1-step(0,.24,q));
+  for(const el of ui)el.style.opacity=1-step(0,.24,q);
+  frame.style.opacity=1-step(.12,.36,q);
+  // 2. The camera travels into the deepest stroke until it fills the screen.
+  const z=step(.32,1,q),k=Math.exp(Math.log(K)*z*z*(1.6-.6*z));
+  paper.style.transform=`translate(${P.x}px,${P.y}px) scale(${k}) translate(${-P.x}px,${-P.y}px)`;
+  paper.style.opacity=1-step(.96,1,q);
+  // 3. The title comes back as the film's own opening title, over the picture.
+  const inside=q>.5;
+  view.move(inside?1:0);
+  view.lightBox.style.zIndex=inside?320:'';
+  view.lightBox.style.clipPath=inside?'none':inset(A,W,H);
+  view.light.style.opacity=inside?step(.84,1,q):1;
+  for(const el of view.fmts)el.style.opacity=inside?(el.closest('.light')?step(.86,1,q):0):(el.closest('.light')?1-a:.5*(1-a));
+  view.client.style.zIndex=inside?330:'';view.client.style.color=inside?'#fff':'';
+  view.client.style.opacity=inside?step(.86,1,q):1-a;
+ },
+ leave(){win.style.opacity=0;wv.pause();for(const el of [view.ink,view.light,...view.fmts,view.client,...ui])el.style.opacity=''},
+});
+</script>
+</body></html>

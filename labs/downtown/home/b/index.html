@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home B, Intertitles — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../home.css">
+<style>
+/* B — Intertitles. Mar's edit, intact, with type cut into it as shots of their own, as a silent film cuts in its
+   title cards: black on the paper, white on black, or set straight across a photograph. The film opens on the
+   paper with her signature written in its own black ink; then it takes its place and the edit begins.
+   Every word is the site's own: her role, her city, her films, her words. */
+.screen{position:fixed;inset:0;overflow:hidden;background:var(--paper)}
+.screen img,.screen video{position:absolute;object-fit:cover}
+.screen.full img,.screen video,.screen .bleed{inset:0;width:100%;height:100%}
+.screen.black{background:#000;color:#fff}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 var(--m)}
+.card .t{margin:0;white-space:nowrap;line-height:.86}
+.card .syne{font-weight:800;letter-spacing:-.025em}
+.card .cas{font-family:'Libre Caslon Text',Georgia,serif;letter-spacing:-.02em;white-space:normal;line-height:1.02;text-wrap:balance}
+.card .cas.it{font-family:Caslon,Georgia,serif;font-style:italic}
+.card .s{margin-top:1.6em}
+.card a{position:absolute;inset:0;z-index:2}
+.card a:hover{text-decoration:none}
+.card a:hover~.t{text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.1em}
+.card.over{color:#fff;mix-blend-mode:difference}
+.screen.black .card,.screen.paper .card:not(.over){mix-blend-mode:normal}
+.opening{position:fixed;inset:0;z-index:250;background:var(--paper);display:grid;place-items:center;transition:opacity .01s linear}
+.opening .sig{width:min(79vw,1150px);transform:translateY(-4%)}
+.opening.gone{opacity:0;pointer-events:none}
+.mark{position:fixed;z-index:200;left:var(--m);bottom:var(--m);display:flex;align-items:flex-end;gap:18px;pointer-events:none;opacity:0}
+.mark.on{opacity:1}
+.mark .sig{width:clamp(170px,17vw,280px)}
+.mark p{margin-bottom:2px;white-space:nowrap}
+.ctl{position:fixed;z-index:210;right:var(--m);bottom:var(--m);display:flex;gap:1.4em;align-items:baseline}
+.ctl button{min-height:28px}
+@media (max-width:760px){
+ .mark{flex-direction:column;align-items:flex-start;gap:6px}
+ .mark .sig{width:150px}
+ .card .cas{font-size:clamp(30px,9vw,44px)!important}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="screen" id="screen"></div>
+<div class="mark light"><div class="sig" aria-hidden="true"><img src="/assets/MAR-DEL.png" alt=""><img src="/assets/CORRAL.png" alt=""></div><p>Director &amp; Writer</p></div>
+<div class="ctl light"><button id="pause" type="button">Pause</button></div>
+<div class="opening"><div class="sig" aria-hidden="true"></div></div>
+<script type="module">
+import {data,photo,film,decoded,montage,write,nav,still,NAV} from '../manifesto.js';
+nav();
+const screen=document.getElementById('screen'),pause=document.getElementById('pause'),mark=document.querySelector('.mark'),opening=document.querySelector('.opening');
+const {cat,laps}=await data();
+const films=await fetch('/data/films.json').then(r=>r.json()).catch(()=>[]);
+const mobile=matchMedia('(max-width:760px)');
+// The title cards, and where they cut into each lap (after that many shots of Mar's edit).
+const CARDS=[
+ {at:2,ms:1500,bg:'paper',lines:[['syne','Director & Writer']]},
+ {at:6,ms:1700,bg:'over',photo:3,lines:[['syne','Madrid / Worldwide']]},
+ {at:11,ms:1900,bg:'black',href:NAV[0][0],lines:[['syne','Selected Work'],['s',films.length?`${films.length} films`:'']]},
+ {at:17,ms:2300,bg:'black',href:NAV[1][0],lines:[['cas it big','Frágiles'],['s','Her debut feature film, in development']]},
+ {at:24,ms:2600,bg:'paper',lines:[['cas mid','I came to directing through acting.'],['s quiet','Mar del Corral']]},
+ {at:31,ms:2600,bg:'over',photo:38,lines:[['cas it mid','For me, directing is ultimately a way of paying attention.']]},
+];
+const cut=lap=>{const out=[];lap.forEach((s,i)=>{out.push(s);for(const c of CARDS)if(c.at===i+1)out.push([c.ms,[],'card',null,c])});return out};
+const reels=laps.map(cut);
+const ctx=document.createElement('canvas').getContext('2d');
+const fit=(text,font,room,track=0)=>{ctx.font=font.replace('S','100px');return room/(ctx.measureText(text).width+track*100*(text.length-1))*100};
+function typeset(card,el){
+ const W=innerWidth,H=innerHeight,room=W-2*(W<=760?16:Math.max(20,W*.02));
+ for(const p of el.querySelectorAll('.t')){
+  const t=p.textContent;
+  if(p.classList.contains('syne'))p.style.fontSize=Math.min(H*.42,fit(t,'800 S Syne',room,-.025)*.99)+'px';
+  else if(p.classList.contains('big'))p.style.fontSize=Math.min(H*.6,fit(t,'italic 400 S Caslon',room,-.02)*.97)+'px';
+  else if(p.classList.contains('mid'))Object.assign(p.style,{fontSize:Math.min(W*.075,H*.13)+'px',maxWidth:'14ch'});
+ }
+}
+function prepare(scene){
+ const [,boxes,type,moving,card]=scene;
+ if(type==='card'){
+  const els=[];const box=document.createElement('div');box.className='card'+(card.bg==='over'?' over':'');
+  box.innerHTML=(card.href?`<a href="${card.href}" aria-label="${card.lines[0][1]}"></a>`:'')+card.lines.filter(l=>l[1]).map(([k,t])=>(k==='s'||k.startsWith('s '))?`<p class="${k}">${t}</p>`:`<p class="t ${k}">${t}</p>`).join('');
+  if(card.bg==='over'){const im=photo(cat,card.photo,'100vw');im.classList.add('bleed');els.push(im)}
+  els.push(box);return {els,type:card.bg==='over'?'full':card.bg,card,box,ready:decoded(els)};
+ }
+ const els=boxes.map(([id,x,y,w,h,pos],j)=>{
+  if(mobile.matches&&type==='paper')[x,y,w,h]=boxes.length===2?(j?[33,57,60,28]:[5,17,83,36]):[7,21,86,56];
+  const im=photo(cat,id,type==='full'?'100vw':w+'vw');
+  if(type==='paper')Object.assign(im.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+  im.style.objectPosition=pos;if(id===20)im.style.objectFit='contain';return im});
+ if(moving&&!still)els.push(film(cat));
+ return {els,type,ready:decoded(els)};
+}
+const m=window.montage=montage({laps:reels,prepare,render(shot){
+ screen.querySelector('video')?.pause();screen.className='screen '+shot.type;screen.replaceChildren(...shot.els);
+ if(shot.box)typeset(shot.card,shot.box);
+ const v=screen.querySelector('video');if(v&&!m.paused)v.play().catch(()=>{});
+}});
+addEventListener('resize',()=>{const b=screen.querySelector('.card');if(b)typeset(null,b)});
+m.listeners.add(()=>{pause.textContent=m.paused?'Play':'Pause'});
+pause.onclick=()=>{m.toggle();const v=screen.querySelector('video');if(v)m.paused?v.pause():v.play().catch(()=>{})};
+// The opening title: the signature written in black on the paper. Then a cut to the first photograph.
+await document.fonts.ready;
+const first=prepare(m.scene(0));await first.ready;
+await write(opening.querySelector('.sig'),{speed:1.1});
+await new Promise(r=>setTimeout(r,still?0:650));
+await m.show(0);opening.classList.add('gone');mark.classList.add('on');
+</script>
+</body></html>

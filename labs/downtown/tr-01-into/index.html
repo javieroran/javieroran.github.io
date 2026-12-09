@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transition 01 Into the picture — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../purple/purple.css">
+<style>
+/* Transition 01 — Into the picture. A push-in: the camera moves toward the chosen film.
+   The frame grows into the screen, the rest of the page passes beside the lens and out of frame,
+   the house lights go down, and the title is swallowed by the picture until it is all white. */
+.dark{position:fixed;inset:0;z-index:250;background:#000;opacity:0;pointer-events:none;display:none}
+.lab.inside .dark{display:block}
+</style></head>
+<body>
+<main class="lab" id="lab">
+ <div class="dark"></div>
+ <nav class="switch" aria-label="Labs"><a href="../lab-02-v02/">Purple Cinema V02</a><a href="../tr-01-into/" aria-current="page">Into the picture</a><a href="../tr-02-through/">Through the title</a><a href="../tr-03-masking/">Masking</a></nav>
+</main>
+<script type="module">
+import {purple} from '../purple/purple.js';
+import {cinema,lerp,lerpRect,step,inset} from '../purple/open.js';
+const root=document.getElementById('lab'),dark=root.querySelector('.dark');
+let c,others=[],ui=[],P;
+const view=await purple(root,{onOpen:j=>c.go(j),blocked:()=>c?.open});
+const L=view.L;
+c=cinema(view,{
+ enter(g){
+  P={x:g.A.x+g.A.w/2,y:g.A.y+g.A.h/2};
+  others=L.frames.map((el,j)=>({el,j,r:{...L.rects[j]},o:parseFloat(el.style.opacity)||0})).filter(o=>o.el!==g.frame);
+  ui=['.index','.sign','.switch'].map(s=>root.querySelector(s)).filter(Boolean).map(el=>{el.style.transform='';return {el,b:el.getBoundingClientRect()}});
+ },
+ render(q,g){
+  const {A,F,W,H,frame}=g,e=step(0,1,q);
+  // The chosen film: from its place on the wheel to the whole screen, at its own proportions all the way.
+  const R=lerpRect(A,F,e),rot=(A.rot||0)*(1-e);
+  frame.style.cssText=`left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0) rotate(${rot}deg);opacity:1;z-index:300`;
+  // Everything else is in the same plane: it grows away from the point we are pushing into.
+  const k=1+e*1.9,fade=1-step(0,.5,q);
+  for(const o of others){const r=o.r,cx=P.x+(r.x+r.w/2-P.x)*k,cy=P.y+(r.y+r.h/2-P.y)*k,w=r.w*k,h=r.h*k;
+   o.el.style.cssText=`left:0;top:0;width:${w}px;height:${h}px;transform:translate3d(${cx-w/2}px,${cy-h/2}px,0) rotate(${r.rot||0}deg);opacity:${o.o*fade};z-index:${o.el.style.zIndex||50}`}
+  for(const u of ui){u.el.style.transformOrigin=`${P.x-u.b.left}px ${P.y-u.b.top}px`;u.el.style.transform=`scale(${k})`;u.el.style.opacity=1-step(0,.4,q)}
+  // House lights down.
+  dark.style.opacity=step(.06,.72,q);
+  // The title travels with the picture; the white of the picture spreads over all of it once the room is dark.
+  view.move(e);
+  view.lightBox.style.zIndex=320;
+  view.lightBox.style.clipPath=inset(lerpRect(R,{x:0,y:0,w:W,h:H},step(.5,.86,q)),W,H);
+  const white=Math.round(255*step(.32,.74,q));
+  view.client.style.zIndex=330;view.client.style.color=`rgb(${white},${white},${white})`;
+ },
+});
+</script>
+</body></html>

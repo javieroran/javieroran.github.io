@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home A, Manifesto — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../home.css">
+<style>
+/* A — Manifesto. The original Home, precisely: Mar's edit as she made it (a photograph to the edges, one or two
+   on the paper), the same cuts and timings, the signature written over the first photograph. What changes is
+   the voice: the signature settles where Selected Work keeps it, everything else speaks in Syne, quietly. */
+.screen{position:fixed;inset:0;overflow:hidden;background:var(--paper)}
+.screen img,.screen video{position:absolute;object-fit:cover}
+.screen.full img,.screen video{inset:0;width:100%;height:100%}
+.who{position:fixed;inset:0;z-index:200;pointer-events:none}
+.who .sig{position:absolute;left:50%;top:50%;width:min(79vw,1150px);transform:translate(-50%,-56%)}
+.who .sig.docked{left:var(--m);top:auto;bottom:var(--m);width:clamp(170px,17vw,280px);transform:none;transition:none}
+.role{position:absolute;left:50%;top:calc(50% + min(79vw,1150px) * .17);transform:translateX(-50%);white-space:nowrap;transition:opacity .5s ease}
+.role.docked{left:calc(var(--m) + clamp(170px,17vw,280px) + 18px);top:auto;bottom:calc(var(--m) + 2px);transform:none}
+.role.away{opacity:0}
+.ctl{position:fixed;z-index:210;right:var(--m);bottom:var(--m);display:flex;gap:1.4em;align-items:baseline}
+.ctl button{min-height:28px}
+.ctl button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+@media (max-width:760px){
+ .who .sig.docked{width:150px}
+ .role{top:calc(50% + 90vw * .17)}
+ .role.docked{left:var(--m);bottom:calc(var(--m) + 150px * .38 + 10px)}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="screen" id="screen" aria-live="off"></div>
+<div class="who light"><div class="sig" aria-hidden="true"></div><p class="role away">Director &amp; Writer</p></div>
+<div class="ctl light"><p class="tab quiet" id="count"></p><button id="pause" type="button">Pause</button></div>
+<script type="module">
+import {data,photo,film,decoded,montage,write,nav,still} from '../manifesto.js';
+nav();
+const screen=document.getElementById('screen'),sig=document.querySelector('.sig'),role=document.querySelector('.role');
+const count=document.getElementById('count'),pause=document.getElementById('pause');
+const {cat,laps}=await data();
+const mobile=matchMedia('(max-width:760px)');
+function prepare([,boxes,type,moving]){
+ const els=boxes.map(([id,x,y,w,h,pos],j)=>{
+  // On a phone the paper keeps the original's own phone layout.
+  if(mobile.matches&&type==='paper')[x,y,w,h]=boxes.length===2?(j?[33,57,60,28]:[5,17,83,36]):[7,21,86,56];
+  const im=photo(cat,id,type==='full'?'100vw':w+'vw');
+  if(type==='paper')Object.assign(im.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+  im.style.objectPosition=pos;if(id===20)im.style.objectFit='contain';return im});
+ if(moving&&!still)els.push(film(cat));
+ return {els,ready:decoded(els)};
+}
+const m=window.montage=montage({laps,prepare,render({els},[,,type]){
+ screen.querySelector('video')?.pause();screen.className='screen '+type;screen.replaceChildren(...els);
+ const v=screen.querySelector('video');if(v&&!m.paused)v.play().catch(()=>{});
+}});
+m.listeners.add(i=>{count.textContent=String((i%m.total+m.total)%m.total+1).padStart(2,'0')+' / '+m.total;pause.textContent=m.paused?'Play':'Pause'});
+pause.onclick=()=>{m.toggle();const v=screen.querySelector('video');if(v)m.paused?v.pause():v.play().catch(()=>{})};
+// The first photograph, then the signature written over it, then it settles where Selected Work keeps it.
+await m.show(0);
+await write(sig);
+role.classList.remove('away');
+await new Promise(r=>setTimeout(r,still?0:500));
+role.classList.add('away');
+// From where it was written to where Selected Work keeps it, in one move.
+const r=sig.getBoundingClientRect(),W=innerWidth,H=innerHeight,narrow=W<=760,g=narrow?16:Math.max(20,W*.02);
+const w=narrow?150:Math.min(280,Math.max(170,W*.17)),h=w*r.height/r.width;
+Object.assign(sig.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',transform:'none',transformOrigin:'0 0'});
+void sig.offsetWidth;
+sig.style.transition=still?'none':'transform 1.25s cubic-bezier(.65,0,.35,1)';
+sig.style.transform=`translate(${g-r.left}px,${H-g-h-r.top}px) scale(${w/r.width})`;
+await new Promise(r=>setTimeout(r,still?0:1250));
+sig.style.cssText='';sig.classList.add('docked');role.classList.add('docked');role.classList.remove('away');
+</script>
+</body></html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* About. Her own first sentence crosses her portrait; her last one crosses the last photograph.
+   In between, the photographs hang from the axis on the left and the words read on the right. */
+.hero{height:100svh}
+.hero .note{font-weight:500}
+.row{display:grid;grid-template-columns:var(--axis) 1fr;align-items:start;margin:0 0 clamp(90px,14vh,180px)}
+.row figure{grid-column:1;margin:0 var(--gap) 0 0;justify-self:end}
+.row figure img{width:100%;height:auto;background:#e9e9e6}
+.row .read{grid-column:2;padding:0 var(--m) 0 var(--gap);max-width:calc(var(--col) + var(--gap) + var(--m))}
+.row .read .lead{font-size:1.3em;line-height:1.35}
+.close{margin-bottom:clamp(90px,14vh,180px)}
+.records{margin:0 0 clamp(90px,14vh,180px)}
+.records h2{grid-column:2;font:500 13px/1.5 Syne,sans-serif;margin:0 0 1.6em;padding-left:var(--gap)}
+.records .head{display:grid;grid-template-columns:var(--axis) 1fr}
+.credits b{font-weight:500}
+.foot{height:clamp(140px,22vh,240px)}
+@media (max-width:760px){
+ .row{grid-template-columns:1fr;row-gap:22px}
+ .row figure,.row .read{grid-column:1}
+ .row figure{justify-self:start;margin:0 0 0 var(--m);width:calc(100vw - 2 * var(--m))!important}
+ .row figure.tall{width:62vw!important}
+ .row .read{padding:0 var(--m)}
+ .records .head{grid-template-columns:30% 1fr}
+}
+</style></head>
+<body>
+<main>
+ <h1 class="sr">About Mar del Corral</h1>
+ <section class="cross hero">
+  <span class="pic" data-hero><img alt="Mar del Corral, portrait by Nuria Rius" src="/media/archive/about-01-1440.webp" srcset="/media/archive/about-01-768.webp 768w, /media/archive/about-01-1440.webp 1440w, /media/archive/about-01-2686.webp 2686w" sizes="(max-width:760px) 84vw, 36vw"></span>
+  <p class="say">I came to directing through acting.</p>
+  <p class="note">Mar del Corral</p>
+  <p class="fmt">Photo by Nuria Rius</p>
+ </section>
+
+ <section class="row" aria-label="Biography">
+  <figure style="width:min(30vw,520px)"><img alt="Mar del Corral on set" src="/media/archive/about-03-1440.webp" srcset="/media/archive/about-03-768.webp 768w, /media/archive/about-03-1440.webp 1440w" sizes="(max-width:760px) 84vw, 30vw" width="1440" height="959" loading="lazy"></figure>
+  <div class="read">
+   <p class="lead">Mar del Corral is a Spanish-Dominican director and writer.</p>
+   <p>Born in Santo Domingo and raised in Spain, she began her artistic career as an actor before studying Fine Art, specialising in Video and Performance, at London Metropolitan University. Her background in acting and her experience as an acting coach remain fundamental to her practice as a director.</p>
+   <p>Her filmmaking sits at the intersection of performance, visual composition and an ongoing curiosity about human behaviour. She is drawn to the contradictions within people, the complexity of intimacy and the invisible forces that shape the way we relate to one another.</p>
+  </div>
+ </section>
+
+ <section class="row" aria-label="Her work">
+  <figure class="tall" style="width:min(22vw,380px)"><img alt="Behind the scenes" src="/media/archive/about-06-1440.webp" srcset="/media/archive/about-06-768.webp 768w, /media/archive/about-06-1440.webp 1440w" sizes="(max-width:760px) 60vw, 22vw" width="1440" height="1920" loading="lazy"></figure>
+  <div class="read">
+   <p>Working internationally across commissioned films and music videos, her work has been recognised at Cannes Lions, CICLOPE and the Gerety Awards, alongside a Vimeo Staff Pick.</p>
+   <p>She is currently developing her debut feature film, <a class="it" href="../fragiles/">Frágiles</a>, selected for CIMA Impulsa VII.</p>
+   <p>Based in Madrid. Working worldwide.</p>
+  </div>
+ </section>
+
+ <section class="row" aria-label="Statement">
+  <figure class="tall" style="width:min(24vw,420px)"><img alt="Black-and-white portrait of Mar" src="/media/statement/img_8613-960.webp" srcset="/media/statement/img_8613-480.webp 480w, /media/statement/img_8613-960.webp 960w, /media/statement/img_8613-1571.webp 1571w" sizes="(max-width:760px) 70vw, 24vw" width="960" height="1251" loading="lazy"></figure>
+  <div class="read">
+   <p class="lead">I came to directing through acting. Before learning how to construct an image, I learnt what it meant to inhabit one.</p>
+   <p>I’m fascinated by the things people reveal without meaning to. The way a body occupies a room, the hesitation before a gesture, the distance between what someone says and what they actually feel.</p>
+  </div>
+ </section>
+
+ <section class="row">
+  <figure style="width:min(36vw,620px)"><img alt="Mar in the sea wearing a cap" src="/media/statement/img_5274-960.webp" srcset="/media/statement/img_5274-480.webp 480w, /media/statement/img_5274-960.webp 960w, /media/statement/img_5274-1600.webp 1600w" sizes="(max-width:760px) 84vw, 36vw" width="960" height="636" loading="lazy"></figure>
+  <div class="read">
+   <p>When I direct, I try to create the conditions for something unexpected to happen. I’m interested in working with actors beyond the dialogue, in allowing them to inhabit a situation rather than simply execute it. I want there to be room for instinct, contradiction and imperfection.</p>
+   <p>The relationship between the camera and the person in front of it is central to my work. Where we place it, how close we allow ourselves to get, when we choose to look away. These are emotional decisions as much as visual ones.</p>
+  </div>
+ </section>
+
+ <section class="row">
+  <figure style="width:min(28vw,480px)"><img alt="Mar at a viewpoint above the river" src="/media/statement/do01061759-960.webp" srcset="/media/statement/do01061759-480.webp 480w, /media/statement/do01061759-960.webp 960w, /media/statement/do01061759-1600.webp 1600w" sizes="(max-width:760px) 84vw, 28vw" width="960" height="639" loading="lazy"></figure>
+  <div class="read">
+   <p>I’m drawn to images that feel lived in. To beauty that exists alongside discomfort, tenderness alongside brutality. I’m less interested in perfection than in the peculiar, often contradictory experience of being human.</p>
+  </div>
+ </section>
+
+ <section class="cross close" aria-label="Closing">
+  <span class="pic"><img alt="Closing photograph" src="/media/archive/about-11-1440.webp" srcset="/media/archive/about-11-768.webp 768w, /media/archive/about-11-1440.webp 1440w, /media/archive/about-11-2560.webp 2560w" sizes="(max-width:760px) 100vw, 70vw" loading="lazy"></span>
+  <p class="say">For me, directing is ultimately a way of paying attention.</p>
+ </section>
+
+ <section class="records" aria-labelledby="rec">
+  <div class="head"><h2 id="rec">Selected recognition</h2></div>
+  <dl class="credits">
+   <dt>2026</dt><dd><b>CIMA Impulsa VII</b><span class="sub">Official Selection · Fiction Feature Film</span><a class="it" href="../fragiles/">Frágiles</a></dd>
+   <dt>2022</dt><dd><b>Cannes Lions</b><span class="sub">Silver Lion · Sustainable Development Goals</span><span class="it">Cycle by Freda</span></dd>
+   <dt>2021</dt><dd><b>Gerety Awards</b><span class="sub">Gold · Health Cut</span><span class="it">Cycle by Freda</span></dd>
+   <dt>2021</dt><dd><b>Cannes Lions</b><span class="sub">Shortlist · Creative Strategy</span><span class="it">Cycle by Freda</span></dd>
+   <dt>2021</dt><dd><b>Shiny Awards</b><span class="sub">New Director Winner</span><span class="it">Cycle by Freda</span></dd>
+   <dt>2019</dt><dd><b>CICLOPE Festival</b><span class="sub">Bronze · Production / Choreography</span><span class="it">For Hemma</span></dd>
+   <dt>2019</dt><dd><b>Vimeo</b><span class="sub">Staff Pick</span><span class="it">For Hemma</span></dd>
+  </dl>
+ </section>
+
+ <section class="records" aria-labelledby="press">
+  <div class="head"><h2 id="press">Selected press</h2></div>
+  <dl class="credits">
+   <dt>PRODU</dt><dd><a class="it" href="https://www.produ.com/perfiles/mar-del-corral-de-heaven-la-inclusion-en-la-industria-comienza-por-reconocer-el-poder-de-nuestra-voz/" rel="noopener noreferrer" target="_blank">La inclusión en la industria comienza por reconocer el poder de nuestra voz</a><span class="sub">Director Interview · 2024</span></dd>
+   <dt>NÜEBO</dt><dd><a class="it" href="https://nuebo.es/cine/mar-del-corral-entrevista-de-portada/" rel="noopener noreferrer" target="_blank">Mar del Corral — Entrevista de portada</a><span class="sub">Cover Interview · 2026</span></dd>
+   <dt>LITTLE BLACK BOOK</dt><dd><a class="it" href="https://lbbonline.com/news/the-directors-mar-del-corral" rel="noopener noreferrer" target="_blank">The Directors: Mar del Corral</a><span class="sub">The Directors · 2024</span></dd>
+   <dt>SHOTS</dt><dd><a class="it" href="https://shots.net/news/view/mar-del-corral-joins-spindle" rel="noopener noreferrer" target="_blank">Mar del Corral Joins Spindle</a><span class="sub">Industry Profile · 2024</span></dd>
+   <dt>SHOTS</dt><dd><a class="it" href="https://shots.net/news/view/freda-offers-empathetic-inclusivity" rel="noopener noreferrer" target="_blank">Freda Offers Empathetic Inclusivity</a><span class="sub">Campaign Feature · 2021</span></dd>
+   <dt>LITTLE BLACK BOOK</dt><dd><a class="it" href="https://lbbonline.com/news/intimate-new-campaign-from-freda-showcases-the-importance-of-period-inclusivity" rel="noopener noreferrer" target="_blank">Intimate New Campaign from Freda Showcases the Importance of Period Inclusivity</a><span class="sub">Campaign Feature · 2021</span></dd>
+  </dl>
+ </section>
+ <div class="foot"></div>
+</main>
+<script type="module">
+import {chrome,cross,links,arrive} from '../site.js';
+chrome('about/');
+const [hero,close]=document.querySelectorAll('section.cross');
+// The portrait hangs from the axis; her first sentence starts on it and runs out onto the paper.
+cross(hero,(W,H,narrow)=>{
+ const r=1440/1877;
+ if(!narrow){const h=H*.8,w=h*r,x=W*.53-w,y=H*.1,size=Math.min(W*.062,H*.11),sx=x+w*.62;
+  return {pic:{x,y,w,h},say:{x:sx,y:y+h*.6,size,w:W-sx-W*.04},note:{x:W*.55}}}
+ const w=W*.72,h=w/r,x=W*.84-w,y=64,size=Math.min(W*.11,52),sx=x+w*.42;
+ // The picture's lower edge falls just under the second line's baseline, so it never strikes through a word.
+ return {pic:{x,y,w,h},say:{x:sx,y:y+h-size*1.66,size,w:W-sx-16},height:Math.max(H,y+h+size*2.6+80)};
+});
+// The last photograph, wide, hanging from the axis and running off the left edge; her last sentence crosses it.
+cross(close,(W,H,narrow)=>{
+ const r=1440/979;
+ if(!narrow){const w=W*.7,h=w/r,x=W*.53-w,size=Math.min(W*.056,H*.1),sx=x+w*.66,y=0;
+  return {pic:{x,y,w,h},say:{x:sx,y:h*.58,size,w:W-sx-W*.06},height:h+size*1.4}}
+ const w=W,h=w/r,size=Math.min(W*.1,46),sx=W*.2;
+ return {pic:{x:0,y:0,w,h},say:{x:sx,y:h-size*1.1,size,w:W-sx-16},height:h+size*2.4};
+});
+const pic=hero.querySelector('.pic');
+links(()=>[...document.querySelectorAll('.pic,figure')].find(el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight})||pic);
+arrive(pic);
+</script>
+</body></html>

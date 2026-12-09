@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mar del Corral — Director &amp; Writer</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Home: the cover. Mar's own edit of her photographs, played as she laid it out (a photograph to the edges,
+   or one or two on the paper), and under it her name, set once, as wide as the page. */
+body{overflow:hidden}
+.cover{position:relative;height:100svh}
+.edit{position:absolute;left:0;top:0;width:100%;display:block;overflow:hidden;cursor:pointer}
+.edit .ph{position:absolute;display:block;overflow:hidden;background:#e9e9e6}
+.edit .ph img{width:100%;height:100%;object-fit:cover}
+.name{position:absolute;left:var(--m);margin:0;white-space:nowrap;font:800 10px/1 Syne,sans-serif;letter-spacing:-.02em}
+.line{position:absolute;left:var(--m);right:var(--m);display:flex;justify-content:space-between;gap:1em}
+</style></head>
+<body>
+<main class="cover" id="cover">
+ <a class="edit" href="work/" aria-label="Selected Work"></a>
+ <div class="line"><p>Director &amp; Writer</p><p class="quiet">Madrid / Worldwide</p></div>
+ <h1 class="name">Mar del Corral</h1>
+</main>
+<script type="module">
+import {chrome,fit,links,arrive} from './site.js';
+chrome('',{sign:false});
+const [cat,edit]=await Promise.all([fetch('/media/archive/catalog.json').then(r=>r.json()),fetch('/data/edit.json').then(r=>r.json())]);
+// Mar's edit: [duration, frames [[photo, x%, y%, w%, h%, focus]], 'full' | 'paper']. The film shot is left to Selected Work.
+const shots=edit.filter(s=>s[1].length&&s[3]!=='video').map(([ms,frames,mode])=>({ms,mode,frames:frames.map(([id,x,y,w,h,pos])=>({c:cat['home-'+String(id).padStart(2,'0')],x,y,w,h,pos})).filter(f=>f.c)})).filter(s=>s.frames.length);
+const box=document.querySelector('.edit'),name=document.querySelector('.name'),line=document.querySelector('.line');
+let i=0,shot=shots[0],nodes=[];
+function build(s){
+ return s.frames.map(f=>{const n=document.createElement('span');n.className='ph';const im=new Image();im.alt='';im.sizes=s.mode==='full'?'100vw':'(max-width:760px) 84vw, 50vw';im.srcset=f.c.srcset;im.src=f.c.src;im.style.objectPosition=f.pos;n.append(im);return n});
+}
+function lay(){
+ const W=innerWidth,H=innerHeight,narrow=W<=760,m=narrow?16:Math.max(20,W*.02);
+ // The name is as wide as the page; the edit takes the rest of the height above it.
+ const size=fit('Mar del Corral','800 SIZE Syne',W-2*m,-.02)*.995;
+ name.style.fontSize=size+'px';
+ const nh=size*.74,bottom=H-m,top=bottom-nh;
+ name.style.top=(bottom-size*.86)+'px';
+ const lh=line.offsetHeight,ly=top-lh-size*.16;line.style.top=ly+'px';
+ const fh=ly-m*.9;Object.assign(box.style,{height:fh+'px'});
+ const full=shot.mode==='full';
+ box.style.background=full?'#000':'transparent';
+ nodes.forEach((n,k)=>{const f=shot.frames[k],r=f.c.width/f.c.height;
+  if(full){Object.assign(n.style,{left:0,top:0,width:W+'px',height:fh+'px'});return}
+  // On the paper, each photograph keeps its proportions inside the place Mar gave it; on a phone, the first one alone.
+  if(narrow){if(k){n.style.display='none';return}const w=Math.min(W*.84,fh*.86*r),h=w/r;Object.assign(n.style,{display:'block',left:(W-w)/2+'px',top:(fh-h)/2+'px',width:w+'px',height:h+'px'});return}
+  const bx=f.x/100*W,by=f.y/100*fh,bw=f.w/100*W,bh=f.h/100*fh,w=Math.min(bw,bh*r),h=w/r;
+  Object.assign(n.style,{left:bx+(bw-w)/2+'px',top:by+(bh-h)/2+'px',width:w+'px',height:h+'px'});
+ });
+}
+function show(s,made){shot=s;nodes=made||build(s);box.replaceChildren(...nodes);lay()}
+show(shot);
+addEventListener('resize',lay);document.fonts.ready.then(lay);
+const hero=()=>nodes.reduce((a,b)=>a.offsetWidth*a.offsetHeight>=b.offsetWidth*b.offsetHeight?a:b);
+links(hero);
+arrive(hero());
+// The cut: the next shot's photographs are decoded first, then they replace these in a single frame.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async function next(){
+ await new Promise(r=>setTimeout(r,shot.ms));
+ i=(i+1)%shots.length;const n=shots[i],made=build(n);
+ await Promise.all(made.map(x=>x.firstChild.decode().catch(()=>{})));
+ show(n,made);next();
+})();
+</script>
+</body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* Contact: the end of the film. The one centred page of the site: a last frame (the photograph is 1.85 : 1,
+   a cinema frame), then the end credits on the centre line, roles to its left and names to its right. */
+main{padding:clamp(110px,17vh,180px) var(--m) clamp(140px,24vh,260px)}
+.frame{width:min(50vw,820px);margin:0 auto;aspect-ratio:1440/778;background:#e9e9e6;overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:cover}
+.fmt{text-align:center;margin-top:.8em;font-variant-numeric:tabular-nums lining-nums}
+.mail{display:block;width:max-content;max-width:100%;margin:clamp(90px,15vh,160px) auto 0;font:800 clamp(24px,3.4vw,62px)/1 Syne,sans-serif;letter-spacing:-.02em}
+.direct{text-align:center;margin-top:1em}
+.roll{margin:clamp(100px,17vh,180px) 0 0;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gap);row-gap:2.6em}
+.roll dt{grid-column:1;text-align:right;padding-top:.25em}
+.roll dd{grid-column:2;margin:0}
+.roll dd>*{display:block}
+.roll .it{font-size:clamp(22px,1.8vw,30px);line-height:1.1;margin-bottom:.3em}
+.roll .who a{opacity:.5;margin-left:.6em}
+.roll .who a:hover{opacity:1}
+.end{text-align:center;margin-top:clamp(120px,20vh,220px)}
+@media (max-width:760px){
+ .frame{width:100%}
+ .mail{font-size:calc((100vw - 2 * var(--m)) / 19.5)}
+ .roll{grid-template-columns:34% 1fr;column-gap:16px}
+ .roll .who a{display:block;margin:0}
+}
+</style></head>
+<body>
+<main>
+ <h1 class="sr">Contact</h1>
+ <figure class="frame" data-hero><img alt="A boy aims a finger gun at the camera, from the photographic archive" src="/media/archive/contact-1440.webp" srcset="/media/archive/contact-768.webp 768w, /media/archive/contact-1440.webp 1440w" sizes="(max-width:760px) 92vw, 50vw"></figure>
+ <p class="fmt quiet">1.85 : 1</p>
+
+ <a class="mail" href="mailto:hello@mardelcorral.com">hello@mardelcorral.com</a>
+ <p class="direct quiet">Direct contact</p>
+
+ <dl class="roll" aria-label="Representation">
+  <dt class="quiet">Spain</dt><dd><a class="it" href="https://www.salveroma.tv/director/mar-del-corral/" rel="noopener noreferrer" target="_blank">ROMA</a><span class="who">Pablo García Acón<a href="mailto:pablo@salveroma.tv">pablo@salveroma.tv</a></span><span class="who">Albert Soler<a href="mailto:albert@salveroma.tv">albert@salveroma.tv</a></span></dd>
+  <dt class="quiet">International</dt><dd><span class="it">ROMA</span><span class="who">Oscar Romagosa<a href="mailto:oscar@salveroma.tv">oscar@salveroma.tv</a></span></dd>
+  <dt class="quiet">Fiction</dt><dd><span class="it">MAMMA TEAM</span><span class="who">Maite Miqueo</span></dd>
+  <dt class="quiet">Follow</dt><dd><a class="it" href="https://www.instagram.com/mardelcorral/" rel="noopener noreferrer" target="_blank">Instagram</a><a class="it" href="https://vimeo.com/mardelcorral" rel="noopener noreferrer" target="_blank">Vimeo</a></dd>
+ </dl>
+
+ <p class="end quiet">Madrid / Worldwide</p>
+</main>
+<script type="module">
+import {chrome,links,arrive} from '../site.js';
+chrome('contact/');
+const pic=document.querySelector('.frame');
+links(()=>pic);
+arrive(pic);
+</script>
+</body></html>

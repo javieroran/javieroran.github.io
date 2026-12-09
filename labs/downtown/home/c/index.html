@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home C, Two reels — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../home.css">
+<style>
+/* C — Two reels. Mar's edit projected twice at once, side by side, as Warhol projected Chelsea Girls: the left reel
+   plays her first lap, the right reel her second, each cutting on its own timing. Every photograph is shown at its
+   true proportions. When a reel reaches a photograph Mar set to the edges, that reel takes the room and the other
+   steps back, so the two projections are always negotiating the page. They meet at the axis of Selected Work. */
+.reel{position:fixed;z-index:1;overflow:hidden;transition:left .95s cubic-bezier(.65,0,.35,1),top .95s cubic-bezier(.65,0,.35,1),width .95s cubic-bezier(.65,0,.35,1),height .95s cubic-bezier(.65,0,.35,1)}
+.reel img,.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cap{position:fixed;z-index:2;white-space:nowrap;transition:left .95s cubic-bezier(.65,0,.35,1),top .95s cubic-bezier(.65,0,.35,1)}
+.who{position:fixed;inset:0;z-index:200;pointer-events:none}
+.who .sig{position:absolute;left:50%;top:50%;width:min(79vw,1150px);transform:translate(-50%,-56%)}
+.who .sig.docked{left:var(--m);top:auto;bottom:var(--m);width:clamp(170px,17vw,280px);transform:none}
+.role{position:fixed;z-index:200;left:calc(var(--m) + clamp(170px,17vw,280px) + 18px);bottom:calc(var(--m) + 2px);opacity:0;transition:opacity .5s ease}
+.role.on{opacity:1}
+.ctl{position:fixed;z-index:210;right:var(--m);bottom:var(--m)}
+.ctl button{min-height:28px}
+@media (max-width:760px){
+ .who .sig.docked{width:150px}
+ .role{left:var(--m);bottom:calc(var(--m) + 150px * .38 + 10px)}
+}
+@media (prefers-reduced-motion:reduce){.reel,.cap{transition:none}}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="reel" id="L"></div><div class="reel" id="R"></div>
+<p class="cap tab quiet" id="cL"></p><p class="cap tab quiet" id="cR"></p>
+<div class="who light"><div class="sig" aria-hidden="true"></div></div>
+<p class="role light">Director &amp; Writer</p>
+<div class="ctl light"><button id="pause" type="button">Pause</button></div>
+<script type="module">
+import {data,photo,film,decoded,montage,write,nav,still} from '../manifesto.js';
+nav();
+const {cat,laps}=await data();
+// Each lap of the edit becomes a reel of single photographs: a pair gives each of its photographs half the time,
+// and every photograph remembers whether Mar set it to the edges.
+const reelOf=lap=>lap.flatMap(([ms,boxes,type,moving])=>moving?[[ms,'film',type]]:boxes.map(([id,,,,,pos])=>[Math.max(1150,ms/boxes.length),'photo',type,id,pos]));
+const reels=[reelOf(laps[0]),reelOf(laps[1])];
+// The right reel starts a few photographs in, so the two never open on the same image.
+reels[1]=[...reels[1].slice(5),...reels[1].slice(0,5)];
+const el={L:document.getElementById('L'),R:document.getElementById('R')},cap={L:document.getElementById('cL'),R:document.getElementById('cR')};
+const now={L:null,R:null};
+function prepare(item){
+ const [,kind,,id,pos]=item;
+ const e=kind==='film'?(still?photo(cat,0,'50vw'):film(cat)):photo(cat,id,'60vw');
+ if(pos)e.style.objectPosition=pos;
+ const ratio=kind==='film'?16/9:+e.dataset.ratio;
+ return {e,ratio,full:item[2]==='full',ready:decoded([e])};
+}
+// The page, shared by the two reels. A reel showing one of Mar's full-bleed photographs is large;
+// when both or neither are, they share the room.
+function lay(){
+ if(!now.L||!now.R)return;
+ const W=innerWidth,H=innerHeight,narrow=W<=760,g=narrow?16:Math.max(20,W*.02),ax=W*.53,gap=Math.max(12,W*.012);
+ const big=s=>now[s].full&&!now[s==='L'?'R':'L'].full;
+ const small=s=>now[s==='L'?'R':'L'].full&&!now[s].full;
+ const size=s=>big(s)?'big':small(s)?'small':'mid';
+ const box={};
+ if(!narrow){
+  // The left reel never comes down into the signature's corner.
+  const hh={big:H*.7,mid:H*.48,small:H*.3};
+  const hl=hh[size('L')],hr=hh[size('R')],wl=hl*now.L.ratio,wr=hr*now.R.ratio;
+  box.L={x:ax-gap/2-wl,y:H*.1,w:wl,h:hl};
+  box.R={x:ax+gap/2,y:H*.84-hr,w:wr,h:hr};
+  // A wide photograph that would leave the page on the right is cropped by the edge, never pushed.
+ }else{
+  const ww={big:W*.92,mid:W*.7,small:W*.48};
+  const wl=Math.min(ww[size('L')],H*.42*now.L.ratio),wr=Math.min(ww[size('R')],H*.34*now.R.ratio);
+  box.L={x:g,y:H*.13,w:wl,h:wl/now.L.ratio};
+  box.R={x:W-g-wr,y:Math.max(box.L.y+box.L.h+14,H*.8-wr/now.R.ratio),w:wr,h:wr/now.R.ratio};
+ }
+ for(const s of ['L','R']){const b=box[s];Object.assign(el[s].style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'})}
+ Object.assign(cap.L.style,{left:Math.max(g,box.L.x)+'px',top:box.L.y+box.L.h+6+'px'});
+ Object.assign(cap.R.style,{left:box.R.x+'px',top:box.R.y-24+'px'});
+}
+addEventListener('resize',lay);
+const ms=[];
+for(const [k,s] of [[0,'L'],[1,'R']]){
+ const r=reels[k];
+ const m=montage({laps:[r,r],prepare,render(shot,item,i){
+  el[s].querySelector('video')?.pause();el[s].replaceChildren(shot.e);now[s]=shot;
+  if(shot.e.tagName==='VIDEO'&&!m.paused)shot.e.play().catch(()=>{});
+  cap[s].textContent=String((i%r.length+r.length)%r.length+1).padStart(2,'0')+' / '+r.length;
+  lay();
+ }});
+ ms.push(m);
+}
+window.montage=ms;
+const pause=document.getElementById('pause');
+pause.onclick=()=>{for(const m of ms){m.toggle();const v=document.querySelector('.reel video');if(v)m.paused?v.pause():v.play().catch(()=>{})}pause.textContent=ms[0].paused?'Play':'Pause'};
+// Both reels start together; the signature is written across them, then settles where Selected Work keeps it.
+await Promise.all(ms.map(m=>m.show(0)));
+const sig=document.querySelector('.sig');
+await write(sig);
+await new Promise(r=>setTimeout(r,still?0:400));
+const b=sig.getBoundingClientRect(),W=innerWidth,H=innerHeight,narrow=W<=760,g=narrow?16:Math.max(20,W*.02);
+const w=narrow?150:Math.min(280,Math.max(170,W*.17)),h=w*b.height/b.width;
+Object.assign(sig.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',transform:'none',transformOrigin:'0 0'});
+void sig.offsetWidth;
+sig.style.transition=still?'none':'transform 1.25s cubic-bezier(.65,0,.35,1)';
+sig.style.transform=`translate(${g-b.left}px,${H-g-h-b.top}px) scale(${w/b.width})`;
+await new Promise(r=>setTimeout(r,still?0:1250));
+sig.style.cssText='';sig.classList.add('docked');document.querySelector('.role').classList.add('on');
+</script>
+</body></html>

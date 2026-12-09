@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frágiles — A feature film by Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* Frágiles. The film has not been shot yet, so its screen is dark: the title crosses an empty, unlit screen.
+   Everything else is set as a dossier, sober and readable, on the axis of the site. */
+.hero{height:100svh}
+.hero .pic{background:#000}
+.hero .note{font-weight:500}
+.part{display:grid;grid-template-columns:var(--axis) 1fr;align-items:baseline;margin:0 0 clamp(80px,12vh,150px)}
+.part>h2{grid-column:1;margin:0;padding-right:var(--gap);text-align:right;font:italic 400 clamp(30px,3.4vw,52px)/1 Caslon,Georgia,serif;letter-spacing:-.012em}
+.part>h2 small{display:block;font:400 13px/1.5 Syne,sans-serif;letter-spacing:.01em;opacity:.5;margin-bottom:.5em}
+.part>.read{grid-column:2;padding:0 var(--m) 0 var(--gap);max-width:calc(var(--col) + var(--gap) + var(--m))}
+.logline{font:italic 400 clamp(26px,2.6vw,40px)/1.18 Caslon,Georgia,serif;letter-spacing:-.01em;margin:0 0 .7em}
+.part .credits{grid-column:1/-1;margin-bottom:1.6em}
+.part .credits dt{opacity:1;font:italic 400 clamp(22px,1.9vw,30px)/1 Caslon,Georgia,serif;letter-spacing:-.01em}
+.part .credits dd{align-self:end}
+.links a{display:block;font-weight:500;margin-top:.4em}
+.mail{font:italic 400 clamp(26px,2.6vw,40px)/1.1 Caslon,Georgia,serif;letter-spacing:-.01em}
+.foot{height:clamp(140px,22vh,240px)}
+@media (max-width:760px){
+ .part{grid-template-columns:1fr;row-gap:16px}
+ .part>h2,.part>.read{grid-column:1;text-align:left;padding:0 var(--m)}
+ .part .credits{grid-template-columns:38% 1fr}
+}
+</style></head>
+<body>
+<main>
+ <section class="cross hero">
+  <span class="pic" data-hero aria-hidden="true"></span>
+  <h1 class="say">Frágiles</h1>
+  <p class="note">Written and directed by Mar del Corral</p>
+  <p class="fmt">Feature film in development</p>
+ </section>
+
+ <section class="part" aria-labelledby="enc">
+  <h2 id="enc"><small>The encounter</small>Usera, Madrid</h2>
+  <div class="read"><p class="logline">One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl.</p></div>
+  <dl class="credits">
+   <dt>Léonie</dt><dd>An undocumented Ivorian woman.</dd>
+   <dt>Javi</dt><dd>A fishmonger who dreams of becoming an actor.</dd>
+   <dt>A little girl</dt><dd>In their care for the night.</dd>
+  </dl>
+  <div class="read"><p>Over the course of a single night, an unexpected intimacy emerges between three people whose lives might otherwise never have crossed.</p></div>
+ </section>
+
+ <section class="part" aria-labelledby="care">
+  <h2 id="care"><small>Director’s note</small>Care</h2>
+  <div class="read">
+   <p>I am interested in care as both an intimate gesture and a political act. In who is expected to care for others, who can afford to be cared for, and how these responsibilities are shaped by class, gender and circumstance.</p>
+   <p>With Frágiles, I want to observe the ways in which people become necessary to one another, even briefly, without overlooking the inequalities that exist between them. I am drawn to the contradictions of these relationships, where tenderness can coexist with prejudice, generosity with selfishness, and vulnerability with violence.</p>
+  </div>
+ </section>
+
+ <section class="part" aria-labelledby="cam">
+  <h2 id="cam"><small>Director’s note</small>The camera</h2>
+  <div class="read">
+   <p>My background as an actor informs the way I approach these characters. I want to work from physicality, instinct and the accumulation of small gestures, allowing emotional meaning to emerge from behaviour rather than exposition.</p>
+   <p>The film is conceived through a close, observational camera, attentive to bodies, domestic spaces and the particular rhythm of a summer night in Madrid.</p>
+   <p>I want Frágiles to inhabit the complexity of its characters without judging them, finding intimacy in the ordinary and allowing the political dimension of their lives to emerge through the everyday.</p>
+  </div>
+ </section>
+
+ <section class="part" aria-labelledby="dev">
+  <h2 id="dev"><small>Feature film · Spain · Fiction</small>In development</h2>
+  <div class="read">
+   <p>In development with producer Maite Miqueo.</p>
+   <p>Selected for CIMA Impulsa — 7th Edition, 2026–2027.</p>
+   <p>CIMA Impulsa is a development programme led by CIMA, with the support of Netflix and the Spanish Institute of Cinematography and Audiovisual Arts (ICAA).</p>
+   <p class="links label"><a href="https://cimaimpulsa.com/cima-impulsa-anuncia-los-proyectos-seleccionados-para-su-vii-edicion" rel="noopener noreferrer" target="_blank">Official selection — CIMA</a><a href="https://about.netflix.com/en/news/cima-impulsa-announces-the-projects-selected-for-its-vii-edition" rel="noopener noreferrer" target="_blank">Official announcement — Netflix</a></p>
+  </div>
+ </section>
+
+ <section class="part" aria-labelledby="enq">
+  <h2 id="enq"><small>Project enquiries</small>Frágiles</h2>
+  <div class="read">
+   <p>For development, co-production and industry enquiries. Further project materials available upon request.</p>
+   <p><a class="mail" href="mailto:hello@mardelcorral.com?subject=Fr%C3%A1giles%20%E2%80%94%20Feature%20Film%20Enquiry">hello@mardelcorral.com</a></p>
+  </div>
+ </section>
+ <div class="foot"></div>
+</main>
+<script type="module">
+import {chrome,cross,links,arrive} from '../site.js';
+chrome('fragiles/');
+const hero=document.querySelector('.hero'),pic=hero.querySelector('.pic');
+// A wide, unlit screen hanging from the axis; the title starts on it and runs onto the paper.
+cross(hero,(W,H,narrow)=>{
+ if(!narrow){const h=H*.52,w=Math.min(h*2.2,W*.9),x=W*.53-w,y=H*.16,size=Math.min(W*.15,H*.27),sx=x+w*.62;
+  return {pic:{x,y,w,h},say:{x:sx,y:y+h*.56,size,w:W-sx-W*.02},note:{x:W*.55}}}
+ const w=W*.92,h=w/1.6,x=W*.84-w,y=H*.16,size=Math.min(W*.2,90),sx=W*.12;
+ return {pic:{x,y,w,h},say:{x:sx,y:y+h-size*.5,size,w:W-sx-16}};
+});
+links(()=>pic);
+arrive(pic);
+</script>
+</body></html>

@@ -1,0 +1,35 @@
+/* The three Home labs share the typographic language of Selected Work: Syne for the voice of things
+   (400, and 800 for what matters), Libre Caslon Text roman and italic for Mar's words and film titles,
+   her handwritten signature, and black, white and the greys in between. */
+@font-face{font-family:Caslon;src:url('/assets/librecaslontext.woff2') format('woff2');font-display:block;font-style:italic}
+:root{--paper:#fbfbf9;--ink:#000;--m:max(20px,2vw)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);overscroll-behavior:none}
+body{font:400 13px/1.5 Syne,'Helvetica Neue',Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit}
+:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+img,video{display:block}
+p{margin:0}
+
+/* The switcher of Selected Work: black on the paper, inverted over a photograph. */
+.switch{position:fixed;z-index:300;top:var(--m);right:var(--m);display:flex;gap:1.1em;font-size:12px;color:#fff;mix-blend-mode:difference}
+.switch a{opacity:.55}.switch a:hover{opacity:1}
+
+/* The signature, drawn: each path is a pen stroke uncovering the original ink. */
+.sig{display:flex;align-items:center;gap:2%;margin:0}
+.sig>*{width:49%;height:auto;display:block;overflow:visible}
+.ink path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--dur) linear var(--delay) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* Light ink over anything: white, inverted by what is underneath. */
+.light{color:#fff;mix-blend-mode:difference}
+.light .sig,.sig.light{filter:brightness(0) invert(1)}
+
+.quiet{opacity:.5}
+.tab{font-variant-numeric:tabular-nums lining-nums}
+
+@media (max-width:760px){:root{--m:16px}.switch{font-size:11px;gap:.9em}}
+@media (prefers-reduced-motion:reduce){.ink path{animation:none;stroke-dashoffset:0}}

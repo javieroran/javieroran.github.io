@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAB 01 Lower East Side — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Prototype face: Archivo (Omnibus-Type, OFL), width axis 62–125. Target face: GT America (Grilli Type). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=block">
+<link rel="stylesheet" href="../base.css">
+<style>
+/* LAB 01 — Lower East Side. Black on white, nothing else. The contrast is scale:
+   a compressed title as wide as the page against a 13px contents list. */
+:root{--m:max(20px,2vw)}
+body{font-family:Archivo,'Helvetica Neue',Arial,sans-serif;font-variation-settings:'wdth' 100}
+.sign{position:fixed;z-index:250;top:var(--m);left:var(--m);width:clamp(150px,12.5vw,230px)}
+.index{position:fixed;z-index:250;left:var(--m);top:calc(var(--m) + clamp(150px,12.5vw,230px)*.44 + 34px);font-size:13px;line-height:1.38;font-weight:430}
+.index a{opacity:max(.36,calc(1 - var(--ad)*.22))}
+.index li.on a{opacity:1;font-weight:760}
+.index .c{display:none}
+.index a:hover{opacity:1}
+.mast{text-wrap:balance;position:fixed;z-index:1;left:calc(var(--m) - .04em);bottom:calc(var(--m)*.35);margin:0;font-weight:900;font-variation-settings:'wdth' 62;line-height:.8;letter-spacing:-.012em;white-space:nowrap;pointer-events:none}
+.client{position:fixed;z-index:250;left:var(--m);font-size:13px;font-weight:600;letter-spacing:.02em;margin:0}
+.switch{top:var(--m);left:23.5vw;font-size:12px;font-weight:500}
+.switch a{opacity:.42}.switch a[aria-current=page],.switch a:hover{opacity:1}
+@media (max-width:760px){
+ :root{--m:16px}
+ .sign{width:118px}
+ .index{top:76px;font-size:12px;line-height:1.36}
+ .switch{left:auto;right:var(--m);font-size:11px;gap:.8em;max-width:52vw;flex-wrap:wrap;justify-content:flex-end}
+ .client{font-size:11px}
+}
+</style></head>
+<body>
+<main class="lab" id="lab">
+ <h1 class="sr">Mar del Corral — Selected Work</h1>
+ <p class="mast" aria-hidden="true"></p>
+ <div class="stage" aria-hidden="true"></div>
+ <p class="client" aria-hidden="true"></p>
+ <nav aria-label="Films"><ol class="index"></ol></nav>
+ <div class="sign" aria-label="Mar del Corral" role="img"><img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/CORRAL.png"></div>
+ <nav class="switch" aria-label="Labs"><a href="../lab-01/" aria-current="page">Lower East Side</a><a href="../lab-02/">Purple Cinema</a><a href="../lab-03/">Personal Archive</a></nav>
+</main>
+<script type="module">
+import {lab,between} from '../core.js';
+const root=document.getElementById('lab'),mast=root.querySelector('.mast'),client=root.querySelector('.client');
+const SIDE=[.6,.32,.14,0];
+// The active frame is pulled out of the drum to the left; the drum itself stays against the right edge.
+function place(d,{W,H,narrow,ratio}){
+ return between(d,k=>{
+  const n=Math.min(4,Math.abs(k)),s=Math.sign(k);
+  if(!narrow){
+   const m=Math.max(20,W*.02),col=W*.12,left=W*.235,room=W-m-col-W*.03-left;
+   if(n===0){const h=Math.min(H*.66,room/ratio);return {x:left,y:H*.79-h,w:h*ratio,h,o:1}}
+   const w=W*[0,.12,.095,.075,.06][n],h=w/ratio,cy=H*.43+s*H*[0,.2,.355,.475,.6][n];
+   return {x:W-m-w,y:cy-h/2,w,h,o:SIDE[n-1]};
+  }
+  const m=16,top=H*.29;
+  const h0=Math.min((W-2*m)/ratio,H*.32);
+  if(n===0)return {x:m,y:top,w:h0*ratio,h:h0,o:1};
+  const w=W*[0,.27,.2,.15,.12][n],h=w/ratio,cy=s>0?top+h0+H*[0,.075,.17,.25,.32][n]:top-H*[0,.075,.165,.24,.3][n];
+  return {x:W-m-w,y:cy-h/2,w,h,o:SIDE[n-1]};
+ });
+}
+// The masthead is set as wide as the page, but never taller than a third of it.
+function fit(){
+ const W=innerWidth,H=innerHeight,narrow=W<=760,m=narrow?16:Math.max(20,W*.02);
+ let size;
+ if(narrow){mast.style.whiteSpace='normal';mast.style.width=(W-2*m)+'px';size=Math.min(W*.2,H*.1);mast.style.fontSize=size+'px'}
+ else{mast.style.whiteSpace='nowrap';mast.style.width='';mast.style.fontSize='100px';size=Math.min(100*(W-2*m)/mast.scrollWidth,H*.34);mast.style.fontSize=size+'px'}
+ client.style.bottom=(m*.35+mast.offsetHeight+(narrow?8:size*.04+10))+'px';
+}
+const L=await lab({root,place,cut:'cut',onActive(i,f){mast.textContent=f.title;client.textContent=f.client;fit()}});
+addEventListener('resize',fit);document.fonts.addEventListener('loadingdone',fit);
+</script>
+</body></html>

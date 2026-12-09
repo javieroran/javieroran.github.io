@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* Contact. The address is the title: it crosses the photograph like a film's title crosses its picture.
+   The representation reads as the end credits, on the axis. */
+.hero{height:100svh}
+.hero .note{font-weight:500}
+.hero .say a{text-decoration:none}
+.hero .say a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em}
+.reps{margin:0 0 clamp(140px,22vh,240px)}
+.reps .head{display:grid;grid-template-columns:var(--axis) 1fr}
+.reps h2{grid-column:2;font:500 13px/1.5 Syne,sans-serif;margin:0 0 1.6em;padding-left:var(--gap)}
+.reps .credits{row-gap:2.2em}
+.reps .credits dd .it{display:block;margin-bottom:.25em}
+.reps .credits dd span{display:block}
+.reps .credits dd a:not(.it){opacity:.5}
+.reps .credits dd a:not(.it):hover{opacity:1}
+@media (max-width:760px){.reps .head{grid-template-columns:30% 1fr}}
+</style></head>
+<body>
+<main>
+ <h1 class="sr">Contact</h1>
+ <section class="cross hero">
+  <span class="pic" data-hero><img alt="Two figures reach for each other's hands at dusk, from the photographic archive" src="/media/archive/home-44-1440.webp" srcset="/media/archive/home-44-768.webp 768w, /media/archive/home-44-1440.webp 1440w, /media/archive/home-44-2560.webp 2560w" sizes="(max-width:760px) 92vw, 60vw"></span>
+  <p class="say"><a href="mailto:hello@mardelcorral.com">hello@mardelcorral.com</a></p>
+  <p class="note">Direct contact</p>
+  <p class="fmt"></p>
+ </section>
+ <section class="reps" aria-labelledby="rep">
+  <div class="head"><h2 id="rep">Repped by</h2></div>
+  <dl class="credits">
+   <dt>Spain</dt><dd><a class="it" href="https://www.salveroma.tv/director/mar-del-corral/" rel="noopener noreferrer" target="_blank">ROMA</a><span>Pablo García Acón <a href="mailto:pablo@salveroma.tv">pablo@salveroma.tv</a></span><span>Albert Soler <a href="mailto:albert@salveroma.tv">albert@salveroma.tv</a></span></dd>
+   <dt>International</dt><dd><span class="it">ROMA</span><span>Oscar Romagosa <a href="mailto:oscar@salveroma.tv">oscar@salveroma.tv</a></span></dd>
+   <dt>Fiction</dt><dd><span class="it">MAMMA TEAM</span><span>Maite Miqueo</span></dd>
+   <dt>Elsewhere</dt><dd><a class="it" href="https://www.instagram.com/mardelcorral/" rel="noopener noreferrer" target="_blank">Instagram</a><a class="it" href="https://vimeo.com/mardelcorral" rel="noopener noreferrer" target="_blank">Vimeo</a></dd>
+  </dl>
+ </section>
+</main>
+<script type="module">
+import {chrome,cross,format,links,arrive} from '../site.js';
+chrome('contact/');
+const hero=document.querySelector('.hero'),pic=hero.querySelector('.pic'),text='hello@mardelcorral.com';
+hero.querySelector('.fmt').textContent=format(1440,958);
+// The address is as large as the room to its right allows.
+const ctx=document.createElement('canvas').getContext('2d');
+const fit=(room,max)=>{ctx.font='italic 400 100px Caslon';ctx.letterSpacing='-1.8px';return Math.min(max,room/ctx.measureText(text).width*100*.97)};
+cross(hero,(W,H,narrow)=>{
+ const r=1440/958;
+ if(!narrow){const h=H*.6,w=h*r,x=W*.53-w,y=H*.17,sx=x+w*.58,room=W-sx-W*.03,size=fit(room,Math.min(W*.088,H*.15));
+  return {pic:{x,y,w,h},say:{x:sx,y:y+h*.6,size,w:room+20},note:{x:W*.55}}}
+ const w=W*.92,h=w/r,x=W*.84-w,y=H*.16,sx=16,room=W-32,size=fit(room,60);
+ return {pic:{x,y,w,h},say:{x:sx,y:y+h-size*.55,size,w:room+10}};
+});
+links(()=>pic);
+arrive(pic);
+</script>
+</body></html>

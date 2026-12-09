@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home E, Photographic Raccord — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="../stage.css">
+</head>
+<body>
+<h1 class="sr">Mar del Corral, director and writer</h1>
+<div class="screen" id="screen"></div>
+<div class="who light"><div class="sig" aria-hidden="true"></div></div>
+<p class="role light">Director &amp; Writer</p>
+<div class="ctl light"><button id="pause" type="button">Pause</button></div>
+<script type="module">
+// E — Photographic Raccord. The language of Lab D, with Mar's films as a third material beside her photographs and
+// her stills. Every cut is a match: a gaze, a gesture, a light, a colour, a body at rest. The correspondences and the
+// timecodes are written up in RACCORD.md, next to this page.
+// Positions: [x vw, y vh, width vw]; the height is always the image's own proportion.
+// A film fragment is a frame held still until the score lets it play (play:[in, out] in seconds), never over 4s.
+import {stage} from '../stage.js';
+const P=(p,d,m,k)=>({k:k??'p'+p,src:{p},d,m});
+const S=(s,d,m,k)=>({k:k??'s'+s,src:{s},d,m});
+const V=(v,t,d,m,play)=>({k:v,src:{v,t},d,m,play});
+const SHOTS=[
+ // 1. The passenger on the subway, to the edges. The signature is written over him.
+ {ms:5200,els:[P(0,'full')]},
+ // 2. He steps back to the paper. Lower on the right, held still, the girl at her desk in Just Ball: seated, frontal,
+ //    the same weight in the shoulders.
+ {ms:2400,els:[P(0,[6,14,40],[4,12,74]),V('jb',1.0,[56,44,28],[30,50,66])]},
+ // 3. She comes to life where she is. He doesn't.
+ {ms:2600,els:[P(0,[6,14,40],[4,12,74]),V('jb',1.0,[56,44,28],[30,50,66],[1.0,3.6])]},
+ // 4. She holds her last frame. The subway is cut for the carriage under yellow light.
+ {ms:1000,els:[P(13,[6,14,40],[4,12,74],'A'),V('jb',3.6,[56,44,28],[30,50,66])]},
+ // 5. Three who look straight at us: the man in the blue coat, a frame of Meet Cycle, the two men in the doorway.
+ {ms:2600,els:[P(2,[34,20,30],[6,14,64]),V('mc',6.0,[70,56,20],[44,40,52]),P(6,[8,52,17],[8,60,42])]},
+ // 6. The look from Meet Cycle takes the page, and moves.
+ {ms:1400,els:[V('mc',6.0,'full','full',[6.0,7.4])]},
+ // 7. Cut on the gaze to the red of the food stall.
+ {ms:900,els:[P(4,'full')]},
+ // 8. Warm light over a counter: the restaurant of No es un lugar, red cloths, and Mar's counter in New York.
+ {ms:2600,els:[V('no',4.5,[44,18,46],[8,16,88],[4.5,6.9]),P(22,[8,54,20],[4,56,44])]},
+ // 9. Eyes closed, head back. Meet Cycle, small and high; For Hemma, wide and low, both still.
+ {ms:2400,els:[V('mc',5.0,[8,16,22],[6,14,46]),V('fh',0,[36,40,56],[4,40,92])]},
+ // 10. Meet Cycle goes. The figure in For Hemma lets the head fall back into the window light.
+ {ms:3000,els:[V('fh',0,[36,40,56],[4,40,92],[0,3.0])]},
+ // 11. Up to the roofs: Mar's rooftops and sky, and the crowd of For Hemma with its arms raised.
+ {ms:2400,els:[P(7,[30,8,58],[10,12,86]),S('for-hemma/outside',[8,56,18],[6,56,46])]},
+ // 12. The dancers on the roof, in the film's whole frame on black.
+ {ms:2500,els:[V('fh',9.4,'scope','scope',[9.4,11.9])]},
+ // 13. The reach of the dance continues in two figures reaching for each other.
+ {ms:2400,els:[P(44,[20,10,58],[4,16,92])]},
+ // 14. They step back to the left. A hand, still, from Where Dreams Find Their Way.
+ {ms:2000,els:[P(44,[8,10,56],[4,12,80]),V('wd',0.6,[70,50,24],[36,50,58])]},
+ // 15. The hand moves: the ring.
+ {ms:2200,els:[P(44,[8,10,56],[4,12,80]),V('wd',0.6,[70,50,24],[36,50,58],[0.6,2.4])]},
+ // 16. Hands again, high on the right: Meet Cycle's hands behind the head.
+ {ms:2400,els:[P(44,[8,10,56],[4,12,80]),V('wd',2.4,[70,50,24],[36,50,58]),S('meet-cycle/p1',[70,12,16],[8,74,32])]},
+ // 17. Backs to us against the blue: the man in the hat, and the old man by the water in Where Dreams.
+ {ms:2800,els:[P(43,[10,30,30],[8,48,52]),S('where-dreams-find-their-way/39',[46,12,42],[22,14,74])]},
+ // 18–21. Night, fast. A pool of light: Mar's runner, Just Ball's training, the runner, the coach under the lights.
+ {ms:600,els:[P(28,'full')]},
+ {ms:600,els:[S('just-ball/6','full')]},
+ {ms:700,els:[P(30,'full')]},
+ {ms:1400,els:[S('just-ball/entrenador_01','full')]},
+ // 22. Daylight and quiet: people at rest on the grass, the size of a postcard, alone.
+ {ms:3400,els:[P(36,[44,58,20],[30,54,44])]},
+ // 23. The grass stays. Above it, the couple lying in the meadow in Where Dreams.
+ {ms:3000,els:[P(36,[44,58,20],[30,54,44]),V('wd',2.8,[6,8,38],[4,14,92],[2.8,5.3])]},
+ // 24. The petal at the lips, to the edges. Then the edit begins again.
+ {ms:3200,els:[{...V('wd',8.6,'full','full',[8.6,11.6]),k:'wd-close'}]},
+];
+stage(SHOTS,{clips:['jb','mc','no','fh','wd']});
+</script>
+</body></html>

@@ -1,0 +1,67 @@
+/* Purple Cinema, the whole site.
+   One hidden axis runs down every page at 53% of the width: it is where the active film stands in Selected Work.
+   Pictures hang from it at their true proportions; a Caslon italic line crosses each opening picture,
+   white on the picture and black on the paper; Syne carries everything small. Between pages, the room goes dark
+   through the picture's own masking. */
+@font-face{font-family:Caslon;src:url('/assets/librecaslontext.woff2') format('woff2');font-display:block;font-style:italic}
+:root{--paper:#fbfbf9;--ink:#000;--m:max(20px,2vw);--axis:53vw;--gap:max(28px,3vw);--col:min(34rem,36vw)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:400 13px/1.5 Syne,'Helvetica Neue',Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+img{display:block}
+
+/* Navigation: the lab switcher of Purple Cinema becomes the site's. */
+/* Over the paper it reads black, over a picture it inverts, so it stays legible on every page as it scrolls. */
+.switch{position:fixed;z-index:300;top:var(--m);right:var(--m);display:flex;gap:1.1em;font-size:12px;color:#fff;mix-blend-mode:difference}
+.switch a{opacity:.45}.switch a[aria-current=page],.switch a:hover{opacity:1}
+.switch a[aria-current=page]{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.sign{position:fixed;z-index:240;left:var(--m);bottom:var(--m);width:clamp(170px,17vw,280px);mix-blend-mode:difference;display:flex;gap:2%;align-items:center}
+.sign img{width:49%;height:auto;filter:brightness(0) invert(1)}
+.sign:hover{text-decoration:none}
+
+/* While reading down a page, the navigation and the signature step aside; scrolling up brings them back. */
+.switch,.sign{transition:opacity .35s ease}
+.aside .switch,.aside .sign{opacity:0;pointer-events:none}
+
+/* The crossing line: a black copy on the paper and a white copy clipped to the picture it crosses. */
+.cross{position:relative}
+.cross .pic{position:absolute;display:block;background:#e9e9e6;overflow:hidden}
+.cross .pic img{width:100%;height:100%;object-fit:cover}
+.cross .say{position:absolute;margin:0;font:italic 400 10px/.9 Caslon,Georgia,serif;letter-spacing:-.018em;text-wrap:balance;color:var(--ink)}
+.cross .white{position:absolute;inset:0;pointer-events:none}
+.cross .white .say{color:#fff}
+.cross .note{position:absolute;white-space:nowrap}
+.cross .fmt{position:absolute;white-space:nowrap;opacity:.5;font-variant-numeric:tabular-nums lining-nums}
+
+/* Reading: Caslon roman, one column, hung to the right of the axis. */
+.read{font:400 clamp(17px,1.25vw,20px)/1.5 'Libre Caslon Text',Georgia,serif;letter-spacing:0;font-feature-settings:'onum' 1}
+.read p{margin:0 0 1em}
+.label{font:500 13px/1.5 Syne,sans-serif;letter-spacing:.01em;margin:0 0 .9em}
+.it{font-family:Caslon,Georgia,serif;font-style:italic;letter-spacing:-.005em}
+
+/* Credits: the axis is the gutter, as in the end credits of a film. */
+.credits{display:grid;grid-template-columns:var(--axis) 1fr;row-gap:1.15em;margin:0}
+.credits dt{grid-column:1;text-align:right;padding-right:var(--gap);opacity:.5}
+.credits dd{grid-column:2;margin:0;padding-right:var(--m);max-width:calc(var(--col) + 4rem)}
+.credits dd .it{font-size:1.32em;line-height:1.1}
+.credits .sub{display:block;opacity:.5}
+
+/* The masking between pages. */
+.masking{position:fixed;inset:0;z-index:1000;pointer-events:none}
+.masking .o{position:absolute;left:0;top:0;background:#000}
+.masking img{position:absolute;left:0;top:0;object-fit:cover}
+html.arriving{background:#000}
+html.arriving body{visibility:hidden}
+.masking{visibility:visible}
+
+@media (max-width:760px){
+ :root{--m:16px;--gap:14px;--col:100%}
+ .switch{font-size:11px;gap:.9em}
+ .sign{width:150px}
+ .credits{grid-template-columns:30% 1fr}
+}
+@media (prefers-reduced-motion:reduce){.masking{display:none}}

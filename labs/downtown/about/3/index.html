@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About 03, The Line — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../about.css">
+<style>
+/* About 03, The Line.
+   Her voice as one line. The whole About is a single line of Caslon, set large across the page and read by
+   travelling along it, the way the original page already travelled sideways. It opens with her signature as its
+   first word. Her photographs sit in the line as words do: some the height of a lowercase letter, some standing
+   like capitals three lines tall, some hanging through it. Only her own sentences are on the line; the rest of each
+   paragraph hangs beneath, at reading size, from the word it belongs to, like a footnote. At the recognition the
+   line changes voice to Syne 800: the festivals become the words, and what each one gave her hangs beneath. It ends
+   on what she is. */
+.line{position:absolute;left:0;top:0;will-change:transform}
+.row{position:absolute;left:0;white-space:nowrap;font:400 var(--F)/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.025em;color:var(--ink)}
+.row .w{display:inline}
+.row .it{font-style:italic}
+.row .gap{display:inline-block}
+.row img{display:inline-block;vertical-align:baseline;object-fit:cover;background:#e9e9e4}
+.row .sy{font:800 calc(var(--F)*.74)/1 Syne,sans-serif;letter-spacing:-.025em}
+.row .sy.s{font-size:calc(var(--F)*.46);letter-spacing:-.01em}
+.row a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
+.row .sigw{display:inline-flex;align-items:center;gap:2%;vertical-align:baseline}
+.row .sigw img,.row .sigw svg{width:49%;height:auto;background:none}
+.note{position:absolute;margin:0;font:400 14px/1.5 Syne,sans-serif;color:var(--ink)}
+.note.c{font:400 clamp(17px,1.35vw,22px)/1.3 'Libre Caslon Text',Georgia,serif;letter-spacing:-.01em}
+.note .g,.note.g{color:var(--grey)}
+.note .i{font:italic 400 clamp(16px,1.2vw,20px)/1.25 'Libre Caslon Text',Georgia,serif}
+.note a:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.home{opacity:0;transition:opacity .4s}.home.on{opacity:1}
+@media (max-width:760px){.note{font-size:12.5px;line-height:1.48}.note.c{font-size:16px}.note .i{font-size:15px}}
+</style></head>
+<body>
+<h1 class="sr">About Mar del Corral</h1>
+<a class="home" href="/labs/downtown/inside/1/">Mar del Corral</a>
+<div class="stage" id="stage"><div class="line"><div class="row"></div></div></div>
+<script type="module">
+import {A,img} from '../content.js';
+import {journey,nav,clamp,fonts} from '../engine.js';
+import {write} from '/labs/downtown/home/manifesto.js';
+
+const line=document.querySelector('.line'),row=document.querySelector('.row'),home=document.querySelector('.home');
+nav();
+await fonts();
+const S=A.statement;
+// Sentences quoted whole from her texts; nothing is cut inside a sentence.
+const S0=S[0].split('. ');            // "I came to directing through acting" / "Before learning how to construct an image, …"
+const sentence=(p,i)=>p.match(/[^.!?]+[.!?]+/g)[i].trim();
+
+const T=[],NOTES=[],MARKS=[];
+// Words on the line.
+const words=(text,cls='')=>{const s=document.createElement('span');s.className='w '+cls;s.textContent=text;row.append(s);T.push(s);return s};
+const gap=em=>{const s=document.createElement('span');s.className='gap';s.dataset.em=em;row.append(s);return s};
+// A photograph as a word: its height in lines (f), how far it drops through the baseline (drop, in lines).
+const photo=(k,f,drop=0)=>{const i=img(k,'','(max-width:760px) 60vw, 40vw');i.dataset.f=f;i.dataset.drop=drop;row.append(i);return i};
+// Words hanging beneath the line from the thing they belong to.
+const note=(at,html,cls='',dx=0,w=340)=>{const n=document.createElement('div');n.className='note '+cls;n.innerHTML=html;line.append(n);NOTES.push({at,n,dx,w});return n};
+const mark=(at,label)=>MARKS.push({el:at,label});
+
+// About.
+const sig=document.createElement('span');sig.className='sigw';sig.setAttribute('role','img');sig.setAttribute('aria-label','Mar del Corral');row.append(sig);
+mark(sig,'About');gap(.6);
+const p1=photo('a01',6.6);gap(.45);
+note(p1,`<b style="font-weight:800">${A.role}</b><br><span class="g">${A.place}</span><br><span class="g">${A.credit}</span>`,'',0,240);
+// Biography.
+const b0=words(A.bio[0]);mark(b0,'Biography');
+note(b0,A.bio[1],'',0,380);
+gap(.5);const p2=photo('a02',.78);gap(.8);
+// Her approach: the set enters the line.
+const p3=photo('a03',3);gap(.12);const p4=photo('a04',.72);gap(.12);const p5=photo('a05',6);mark(p3,'Her Approach');
+note(p3,A.approach[0],'c',0,420);
+gap(.8);
+// Selected work.
+const w2=words(A.work[2]);mark(w2,'Selected Work');
+note(w2,`${A.work[0]}<br><br>${A.work[1]}`,'',0,380);
+gap(.4);const p6=photo('a06',6.4);gap(1.2);
+// Director's statement: her sentences on the line, each paragraph beneath.
+const s1=words(S0[0]+'.');mark(s1,'Director’s Statement');gap(.4);
+const p7=photo('img_8613',6.8);gap(.4);
+const s2=words(S0[1]);
+note(s2,S[1],'',0,400);
+gap(.5);const p8=photo('img_5274',3.2,1.6);gap(.5);
+const s3=words(sentence(S[2],2));
+note(s3,S[2],'',0,400);
+gap(.5);const p9=photo('a08',3.4);gap(.5);
+note(p9,S[3],'c',0,420);
+const s4=words(S[5],'it');
+note(s4,S[4],'c',0,440);
+gap(.4);const p10=photo('do01061759',2.8,2);gap(1.4);
+// On location.
+const p11=photo('a07',5.4,1.3);gap(.12);const p12=photo('a10',2);mark(p11,'On Location');gap(1);
+// Selected recognition: the line changes voice.
+let first=null;
+A.recognition.forEach((r,i)=>{const a=words(r.award,'sy');first??=a;
+ note(a,`<span class="g">${r.year}</span><br>${r.prize}<br><span class="i">${r.film}</span>`,'',0,260);
+ gap(i===2?.4:.5);if(i===2){const p=photo('a09',2);gap(.5)}});
+mark(first,'Selected Recognition');
+gap(.8);
+// Selected press.
+let firstP=null;
+A.press.forEach(p=>{const a=document.createElement('a');a.href=p.url;a.target='_blank';a.rel='noopener';a.className='w sy s';a.textContent=p.outlet;row.append(a);firstP??=a;
+ note(a,`<span class="g">${p.kind}</span><br><a class="i" href="${p.url}" target="_blank" rel="noopener">${p.title}</a>`,'',0,250);gap(1.7)});
+mark(firstP,'Selected Press');
+gap(.3);
+// Archive, and what she is.
+const p13=photo('a11',6.4);mark(p13,'Archive');const gEnd=gap(.5);
+const end=words(A.role,'sy');note(end,`<span class="g">${A.place}</span>`,'',0,240);
+
+let W,H,F,N,pad,base,len=1;
+function layout(){
+ W=innerWidth;H=innerHeight;N=W<=760;
+ F=N?Math.round(Math.min(H*.06,W*.13)):Math.round(Math.min(H*.094,W*.066));
+ document.documentElement.style.setProperty('--F',F+'px');
+ pad=N?16:Math.round(W*.07);base=Math.round(H*(N?.5:.53));
+ for(const g of row.querySelectorAll('.gap'))g.style.width=g.dataset.em*F+'px';
+ for(const i of row.querySelectorAll('img[data-f]')){const h=i.dataset.f*F*.72,r=A.photos[i.dataset.k].r;Object.assign(i.style,{height:h+'px',width:h*r+'px',verticalAlign:-(i.dataset.drop*F*.72)+'px'})}
+ sig.style.width=F*5.4+'px';
+ // Wide enough that, when her words end the line alone, the picture before them has left the page whole.
+ gEnd.style.width=Math.max(.5*F,pad+6)+'px';
+ // The last words always fit the page whole.
+ end.style.fontSize='';const room=W-2*pad;if(end.offsetWidth>room)end.style.fontSize=parseFloat(getComputedStyle(end).fontSize)*room/end.offsetWidth*.98+'px';
+ // Put the baseline of the line where it belongs.
+ const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';row.prepend(probe);
+ row.style.top='0px';const bl=probe.offsetTop;probe.remove();
+ row.style.left=pad+'px';row.style.top=base-bl+'px';
+ // The notes hang beneath the line from the thing they belong to. While that thing is being read they stay in view:
+ // a note keeps to the left margin until the end of its sentence or picture comes to take it away.
+ const nw=N?Math.min(300,W-2*pad):null,top=base+Math.round(F*.3)+(N?14:22);
+ for(const o of NOTES){o.n.style.width=Math.min(nw||o.w,o.w)+'px';
+  const el=o.at,drop=el.dataset?.drop?el.dataset.drop*F*.72:0;
+  o.L=pad+el.offsetLeft;o.R=o.L+el.offsetWidth;o.w0=o.n.offsetWidth;o.n.style.top=top+drop+'px';
+ }
+ let right=0;for(const o of NOTES)right=Math.max(right,o.L+o.w0);
+ // It ends on her last picture and what she is, both in view; on a phone, on the words alone.
+ const fits=end.offsetLeft+end.offsetWidth-p13.offsetLeft<=W-2*pad;
+ // When they do not fit together, the picture leaves the page whole and her words end the line alone, near the margin.
+ len=Math.max(1,(fits?p13.offsetLeft:end.offsetLeft)/W);
+ for(const m of MARKS)m.at=clamp((m.el.offsetLeft)/W,0,len);
+}
+function draw(t){
+ const X=t*W;line.style.transform=`translate3d(${-X}px,0,0)`;
+ // Each note keeps to the margin while its sentence is read; the next one, arriving, pushes it out.
+ const g=N?20:36;
+ for(const o of NOTES){const L=o.L-X,R=o.R-X;o.x=Math.min(Math.max(L,pad),Math.max(L,R-o.w0))}
+ for(let i=NOTES.length-2;i>=0;i--){const a=NOTES[i],b=NOTES[i+1];if(a.x+a.w0+g>b.x)a.x=b.x-a.w0-g}
+ for(const o of NOTES){const L=o.L-X,vis=o.x+o.w0>-20&&o.x<W+20;o.n.style.visibility=vis?'visible':'hidden';
+  if(vis){o.n.style.left=o.L+'px';o.n.style.transform=`translate3d(${o.x-L}px,0,0)`}}
+ home.classList.toggle('on',t*W>pad+sig.offsetWidth*.8);
+}
+layout();
+journey({length:()=>len,draw,layout,marks:MARKS,speed:1.25});
+write(sig,{speed:.9});
+</script>
+</body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selected Work — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<script>if(sessionStorage.getItem('purple-masking')){sessionStorage.removeItem('purple-masking');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arriving');setTimeout(()=>document.documentElement.classList.remove('arriving'),2500)}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="../../purple/purple.css">
+<link rel="stylesheet" href="../../purple/inside.css">
+<style>
+/* Selected Work is Purple Cinema V02 with Into the masking; the lab switcher becomes the site's, the signature goes home. */
+.sign{pointer-events:auto}
+.switch a:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.masking{position:fixed;inset:0;z-index:1000;pointer-events:none;visibility:visible}
+.masking .o{position:absolute;left:0;top:0;background:#000}
+.masking img{position:absolute;left:0;top:0;object-fit:cover}
+html.arriving{background:#000}html.arriving body{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.masking{display:none}}
+</style></head>
+<body>
+<main class="lab" id="lab"></main>
+<script type="module">
+import {intoMasking} from '../../purple/inside.js';
+import {BASE,PAGES,links,arrive} from '../site.js';
+const root=document.getElementById('lab');
+const nav=document.createElement('nav');nav.className='switch';nav.setAttribute('aria-label','Site');
+nav.innerHTML=PAGES.map(([p,t])=>`<a href="${BASE}${p}"${p==='work/'?' aria-current="page"':''}>${t}</a>`).join('');
+root.append(nav);
+const {cinema}=await intoMasking(root);
+// The signature is the way home.
+const s=root.querySelector('.sign'),a=document.createElement('a');a.className='sign';a.href=BASE;a.setAttribute('aria-label','Mar del Corral, home');a.innerHTML=s.innerHTML;s.replaceWith(a);
+const hero=()=>root.querySelector('.frame.active');
+links(hero);
+arrive(hero());
+</script>
+</body></html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About 02, How Close — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../about.css">
+<style>
+/* About 02, How Close.
+   "Where we place it, how close we allow ourselves to get, when we choose to look away." The visit is one shot.
+   It opens as wide as it can go: her name across the page and Mar herself small beneath it. Chapter by chapter the
+   camera gets closer, so her picture grows while her words shrink, until her face takes most of the page and the
+   sentence about the camera sits in a narrow column beside it. Then the page looks away (words alone, her picture
+   leaving by the edge) and pulls back to the set, the recognition and the press, read one line at a time like the
+   index of Selected Work, and ends as wide as it began. */
+.el{z-index:1}
+.box{overflow:hidden;background:#e9e9e4}
+.box img{width:100%;height:100%;object-fit:cover;transform-origin:var(--fx) var(--fy)}
+.cap{font:400 clamp(26px,2.6vw,44px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.018em;margin:0}
+.cap.xl{font-size:clamp(40px,5vw,86px);line-height:1.02;letter-spacing:-.03em}
+.cap.l{font-size:clamp(26px,2.6vw,44px);line-height:1.1}
+.cap.m{font-size:clamp(20px,1.95vw,32px);line-height:1.18;letter-spacing:-.012em}
+.cap.s{font-size:clamp(18px,1.75vw,28px);line-height:1.2;letter-spacing:-.01em}
+.it{font-style:italic}
+.body{font:400 14px/1.5 Syne,sans-serif;margin:0}
+.b8{font-weight:800}
+.small{font:400 11px/1.4 Syne,sans-serif;color:var(--grey)}
+.role{font:800 13px/1.3 Syne,sans-serif}.role span{display:block;font-weight:400;color:var(--grey)}
+.sigw{display:flex;align-items:center;gap:2%}.sigw img,.sigw svg{width:49%;height:auto}
+.home{opacity:0;transition:opacity .4s}.home.on{opacity:1}
+.label{font:400 12px/1 Syne,sans-serif;color:var(--grey);margin:0}
+/* The index, as in Selected Work: Syne 400 in grey, the line being read in 800 and ink. */
+.ix{list-style:none;margin:0;padding:0}
+.ix li{display:grid;grid-template-columns:3.2em 1fr 1fr;gap:20px;align-items:baseline;padding:5px 0;color:#b9b9b3;transition:color .35s}
+.ix li b{font:400 clamp(26px,2.3vw,40px)/1.1 Syne,sans-serif;letter-spacing:-.02em;transition:font-weight .35s}
+.ix li small{font:400 12px/1.35 Syne,sans-serif}
+.ix li em{font:italic 400 clamp(16px,1.3vw,21px)/1.2 'Libre Caslon Text',Georgia,serif}
+.ix li.on{color:var(--ink)}.ix li.on b{font-weight:800}
+.ix li.on small{color:var(--grey)}
+.press li{grid-template-columns:1fr 1.5fr}
+.press a{display:contents}.press a:hover em{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.press li b{font-size:clamp(22px,1.9vw,32px)}
+@media (max-width:760px){
+ .cap.xl{font-size:34px;line-height:1.04}.cap.l{font-size:22px;line-height:1.14}.cap.m{font-size:19px;line-height:1.2}.cap.s{font-size:18px;line-height:1.22}
+ .body{font-size:12.5px;line-height:1.48}
+ .ix li{grid-template-columns:2.6em 1fr;gap:2px 10px;padding:4px 0}
+ .ix li b{font-size:20px}.ix li>small:last-child{grid-column:2}
+ .press li{grid-template-columns:1fr}.press li b{font-size:18px}.ix li em{font-size:15px}
+}
+</style></head>
+<body>
+<h1 class="sr">About Mar del Corral</h1>
+<a class="home" href="/labs/downtown/inside/1/">Mar del Corral</a>
+<div class="stage" id="stage"></div>
+<script type="module">
+import {A,img} from '../content.js';
+import {journey,nav,dwell,clamp,fonts} from '../engine.js';
+import {write} from '/labs/downtown/home/manifesto.js';
+
+const stage=document.getElementById('stage'),home=document.querySelector('.home');
+nav();
+await fonts();
+const S=A.statement;
+
+// x, y: where it starts (shares of the width and height); h: a photograph's height (share of the height);
+// w: the width of words; box: a photograph cropped into a frame [x,y,w,h], held on a point f, closer by z.
+const T=(c,html,cls,x,y,w,n)=>({c,html,cls,x,y,w,n});
+const P=(c,k,x,y,h,n)=>({c,k,x,y,h,n});
+const B=(c,k,box,f,z,n)=>({c,k,box,f,z,n});
+const sigA=document.createElement('div'),sigB=document.createElement('div');
+sigA.className=sigB.className='sigw';sigA.setAttribute('role','img');sigA.setAttribute('aria-label','Mar del Corral');
+sigB.innerHTML='<img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/CORRAL.png">';
+const rec=document.createElement('ul');rec.className='ix';
+rec.innerHTML=A.recognition.map(r=>`<li><small>${r.year}</small><b>${r.award}</b><small>${r.prize}<br><em>${r.film}</em></small></li>`).join('');
+const press=document.createElement('ul');press.className='ix press';
+press.innerHTML=A.press.map(p=>`<li><a href="${p.url}" target="_blank" rel="noopener"><span><b>${p.outlet}</b><br><small>${p.kind}</small></span><em>${p.title}</em></a></li>`).join('');
+
+const E=[
+ // As wide as it goes: her name across the page, Mar small beneath it.
+ {c:0,node:sigA,x:.07,y:.13,w:.86,n:{x:.07,y:.2,w:.86}},
+ P(0,'a01',.455,.6,.21,{x:.32,y:.47,h:.24}),
+ T(0,`${A.role}<span>${A.place}</span>`,'role',.57,.765,.2,{x:.07,y:.82,w:.6}),
+ T(0,A.credit,'small',.455,.825,.2,{x:.32,y:.72,w:.5}),
+ // Biography: the words monumental, the picture small.
+ T(1,A.bio[0],'cap xl',.07,.15,.62,{x:.07,y:.12,w:.86}),
+ T(1,A.bio[1],'body',.07,.62,.3,{x:.07,y:.62,w:.86}),
+ P(1,'a02',.75,.5,.32,{x:.55,y:.39,h:.19}),
+ // Her approach.
+ T(2,A.approach[0],'cap l',.07,.16,.42,{x:.07,y:.12,w:.86}),
+ P(2,'a05',.6,.24,.52,{x:.46,y:.5,h:.3}),
+ P(2,'a04',.4028,.6,.2,{x:.049,y:.68,h:.12}),
+ // Selected work.
+ T(3,A.work[0],'cap m',.07,.17,.42,{x:.07,y:.53,w:.86}),
+ T(3,A.work[1],'body',.07,.58,.25,{x:.07,y:.73,w:.52}),
+ T(3,A.work[2],'body b8',.36,.58,.13,{x:.64,y:.73,w:.3}),
+ P(3,'a06',.6,.12,.74,{x:.07,y:.1,h:.38}),
+ // Closer: the sea as a horizon across the page.
+ B(4,'img_5274',[0,.44,1,.56],[.53,.45],1.12,{box:[0,.53,1,.47]}),
+ T(4,S[0],'cap l',.07,.11,.5,{x:.07,y:.1,w:.86}),
+ T(4,S[1],'body',.63,.11,.3,{x:.07,y:.33,w:.86}),
+ // Closest: her face, and the sentence about the camera beside it.
+ B(5,'img_8613',[.41,0,.59,1],[.53,.38],1.42,{box:[0,0,1,.5],z:1.3}),
+ T(5,S[3],'cap s',.045,.12,.32,{x:.07,y:.54,w:.86}),
+ T(5,S[2],'body',.045,.62,.29,{x:.07,y:.75,w:.86}),
+ // Looking away: words alone, and her picture leaving by the edge.
+ T(6,S[4],'cap l',.07,.14,.52,{x:.07,y:.11,w:.86}),
+ T(6,S[5],'cap xl it',.07,.6,.66,{x:.07,y:.46,w:.86}),
+ {...P(6,'do01061759',.86,.3,.3,{x:.62,y:.72,h:.16}),fade:true},
+ // Pulling back: the set, pictures that touch.
+ P(7,'a07',.08,.13,.56,{x:.07,y:.14,h:.26}),
+ P(7,'a10',.5467,.29,.4,{x:.3,y:.36,h:.2}),
+ P(7,'a08',.44,.58,.3,{x:.1,y:.53,h:.18}),
+ // Recognition and press, read a line at a time.
+ T(8,'Selected Recognition','label',.3,.1,.4,{x:.45,y:.11,w:.5}),
+ {c:8,node:rec,x:.3,y:.15,w:.62,n:{x:.07,y:.25,w:.86}},
+ P(8,'a09',.07,.15,.2,{x:.07,y:.1,h:.1}),
+ T(9,'Selected Press','label',.3,.1,.4,{x:.45,y:.11,w:.5}),
+ {c:9,node:press,x:.3,y:.15,w:.62,n:{x:.07,y:.22,w:.86}},
+ P(9,'a03',.07,.15,.2,{x:.07,y:.1,h:.1}),
+ // As wide as it began.
+ {c:10,node:sigB,x:.1,y:.12,w:.8,n:{x:.07,y:.2,w:.86}},
+ P(10,'a11',.3347,.5,.34,{x:.18,y:.5,h:.2}),
+];
+for(const e of E){
+ if(e.node){e.el=e.node;e.el.classList.add('el')}
+ else if(e.box){e.el=document.createElement('div');e.el.className='el box';const i=img(e.k,'','(max-width:760px) 100vw, 70vw');e.el.append(i);e.el.style.setProperty('--fx',e.f[0]*100+'%');e.el.style.setProperty('--fy',e.f[1]*100+'%');i.style.objectPosition=`${e.f[0]*100}% ${e.f[1]*100}%`;e.img=i}
+ else if(e.k){e.el=img(e.k,'el ph','(max-width:760px) 80vw, 50vw');e.r=A.photos[e.k].r}
+ else{e.el=document.createElement('div');e.el.className='el '+e.cls;e.el.innerHTML=e.html}
+ stage.append(e.el);
+}
+
+let W,H,N;
+function layout(){
+ W=innerWidth;H=innerHeight;N=W<=760;
+ for(const e of E){const o=N&&e.n?{...e,...e.n}:e;e.o=o;
+  if(e.box){const [x,y,w,h]=o.box;Object.assign(e.el.style,{width:w*W+'px',height:h*H+'px'});e.img.style.transform=`scale(${o.z||e.z})`}
+  else if(e.k){let h=o.h*H,w=h*e.r;const cap=.86*W;if(w>cap){w=cap;h=w/e.r}Object.assign(e.el.style,{width:w+'px',height:h+'px'})}
+  else e.el.style.width=o.w*W+'px';
+ }
+}
+let onRec=-1,onPress=-1;
+function index(list,t,c,prev){const n=list.children.length,i=clamp(Math.floor((t-(c-.36))/(.72/n)),0,n-1);
+ if(i!==prev)[...list.children].forEach((li,j)=>li.classList.toggle('on',j===i));return i}
+function draw(t){
+ const pos=dwell(t,.44);
+ for(const e of E){const d=e.c-pos;
+  if(Math.abs(d)>1.4){e.el.style.visibility='hidden';continue}e.el.style.visibility='visible';
+  const o=e.o,x=e.box?o.box[0]:o.x,y=e.box?o.box[1]:o.y;
+  e.el.style.transform=`translate3d(${d*W+x*W}px,${y*H}px,0)`;
+  if((!e.k&&!e.box)||e.fade)e.el.style.opacity=clamp(1.3-Math.abs(d)*1.7);
+ }
+ onRec=index(rec,t,8,onRec);onPress=index(press,t,9,onPress);
+ home.classList.toggle('on',pos>.6&&pos<9.4);
+}
+const marks=['About','Biography','Her Approach','Selected Work','Director’s Statement','Director’s Statement','Director’s Statement','On Location','Selected Recognition','Selected Press','Archive'].map((label,at)=>({label,at}));
+journey({length:()=>10,draw,layout,marks});
+write(sigA,{speed:.9});
+</script>
+</body></html>
