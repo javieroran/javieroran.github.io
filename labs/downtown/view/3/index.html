@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>View Films 03, Cartelera — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="../../purple/purple.css">
+<link rel="stylesheet" href="../../inside/film.css">
+<link rel="stylesheet" href="../view.css">
+<style>
+/* 03 — Cartelera. The index Mar liked (the active title in Syne 800, the others in Syne 400 in grey) becomes the whole
+   page, at the scale of a marquee or a repertory calendar (Film Forum on Houston Street, Maciunas' calendars for the
+   Film-Makers' Cinematheque): seven titles, each as wide as the page allows, one under the other. The scroll turns the
+   list like the approved drum. The type opens for the film: the lines part under the active title and its picture
+   plays in the gap, with the client, the format and the length set like a listing. Choosing it again, the title itself
+   comes down onto the picture as it fills the room. */
+.stack{position:fixed;inset:0;z-index:2}
+.ln{position:absolute;left:0;top:0;display:block;margin:0;font:400 100px/.9 Syne,sans-serif;letter-spacing:-.02em;white-space:nowrap;transform-origin:0 0;cursor:pointer;pointer-events:auto}
+.ln:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.08em}
+.vt .t{font:800 100px/.9 Syne,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-wrap:nowrap}
+.title.vt{z-index:3}.title.light.vt{z-index:210}
+.listing{position:fixed;left:0;top:0;z-index:220;margin:0;font:400 13px/1.5 Syne,sans-serif;letter-spacing:.01em;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums lining-nums;opacity:.5}
+.lab .frame{background:#ecebe7}
+@media (max-width:760px){.listing{font-size:11px}}
+</style></head>
+<body>
+<main class="lab" id="lab"><h1 class="sr">Mar del Corral — View Films</h1><div class="stage" aria-hidden="true"></div></main>
+<script type="module">
+import {viewFilms,treatment} from '../door.js';
+import {reel,titles,RATIOS,ease,lerp,smooth,clamp,DUR,clock,inset} from '../reel.js';
+
+// Width of each title at 100px in Syne 400 and 800 (letter-spacing included); any weight between is read in between.
+const cv=document.createElement('canvas').getContext('2d');
+const widths=t=>[400,800].map(w=>{cv.font=`${w} 100px Syne`;return cv.measureText(t).width-2*(t.length-1)});
+const GREY=[0,163,201,214];
+const grey=d=>{d=Math.min(3,Math.abs(d));const i=Math.floor(d),v=lerp(GREY[i],GREY[Math.min(3,i+1)],d-i);return `rgb(${v},${v},${v-4})`};
+
+async function view(root,{onOpen,blocked}){
+ const make=await treatment();
+ const stack=document.createElement('nav');stack.className='stack vx';stack.setAttribute('aria-label','Films');root.append(stack);
+ let lines=[],M=[],ts,L,box=null,listing;
+ L=await reel(root,{onOpen,blocked,onActive:(i,f)=>{ts?.set(f);if(listing)listing.textContent=clock(DUR[f.slug])},
+  draw(s){
+   const {W,H,narrow,films,frames,rects,offset,pos,mod}=s;
+   if(!lines.length)return;
+   const m=narrow?16:Math.max(20,W*.02),room=W-2*m,cap=narrow?H*.1:H*.175,y0=narrow?H*.15:H*.15,pad=narrow?14:Math.max(16,H*.024);
+   const meta=narrow?3*16.5+8:0;
+   // Every line: how active it is (0…1), its weight, its size, and the room it opens under itself for the picture.
+   const P=films.map((f,j)=>{
+    const d=offset(j,pos),a=ease(1-Math.min(1,Math.abs(d))),r=RATIOS[f.slug];
+    const size=Math.min(cap,room/lerp(M[j][0],M[j][1],a)*100),h=size*.9;
+    const fh=narrow?Math.min(room/r,H*.32):Math.min(H*.43,room*.62/r),fw=fh*r;
+    return {d,a,r,size,h,fh,fw,weight:400+400*a,gap:(fh+2*pad+meta)*a};
+   });
+   const b=Math.floor(pos),f=pos-b,y=[];
+   let jb=mod(b);y[jb]=y0-f*(P[jb].h+P[jb].gap);
+   for(let k=1,p=jb;k<=3;k++){const j=mod(b+k);y[j]=y[p]+P[p].h+P[p].gap;p=j}
+   for(let k=1,n=jb;k<=3;k++){const j=mod(b-k);y[j]=y[n]-P[j].h-P[j].gap;n=j}
+   films.forEach((film,j)=>{
+    const p=P[j],el=lines[j],sc=p.size/100;
+    el.style.transform=`translate(${m}px,${y[j]}px) scale(${sc})`;
+    el.style.fontWeight=p.weight;el.style.color=grey(p.d);
+    el.style.visibility=j===L.active?'hidden':'visible';
+    // The picture opens in the gap under its line.
+    const R={x:m,y:y[j]+p.h+pad,h:Math.max(0,p.gap-2*pad-meta)*1,w:0};R.h=Math.min(R.h,p.fh);R.w=R.h*p.r;rects[j]=R;
+    frames[j].style.cssText=`left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0);opacity:${R.h>1?1:0};z-index:${100-Math.round(Math.abs(p.d)*10)}`;
+    if(j!==L.active)return;
+    // The active title is the one the way in carries: drawn by the title set, at the same place, size and weight.
+    box=ts.place(m,y[j],p.size);
+    for(const e of [ts.ink,ts.light])e.style.fontWeight=p.weight;
+    ts.lightBox.style.clipPath=inset(R,W,H);
+    const o=smooth(.55,1,p.a),line=narrow?16.5:19.5;
+    const lx=narrow?m:R.x+R.w+Math.max(18,W*.015),ly=narrow?R.y+R.h+8:R.y-3;
+    ts.client.style.transform=`translate(${lx}px,${ly}px)`;
+    for(const e of ts.fmts)e.style.transform=`translate(${lx}px,${ly+line}px)`;
+    listing.style.transform=`translate(${lx}px,${ly+2*line}px)`;
+    ts.client.style.opacity=o;ts.fmts[0].style.opacity=o*.5;ts.fmts[1].style.opacity=o;listing.style.opacity=o*.5;
+   });
+  }});
+ L.films.forEach((f,j)=>{
+  M[j]=widths(f.title);
+  const a=document.createElement('a');a.className='ln';a.href='/films/'+f.slug+'/';a.textContent=f.title;
+  a.addEventListener('click',e=>{e.preventDefault();L.choose(j)});
+  stack.append(a);lines.push(a);
+ });
+ ts=titles(root);ts.set(L.films[L.active]);
+ ts.client.style.fontWeight=500;
+ for(const e of [ts.ink,ts.light]){e.style.cursor='pointer'}
+ ts.ink.parentNode.style.pointerEvents='none';
+ listing=document.createElement('p');listing.className='listing vx';listing.setAttribute('aria-hidden','true');root.append(listing);
+ listing.textContent=clock(DUR[L.films[L.active].slug]);
+ L.redraw();
+ return {L,ratios:RATIOS,base:100,ink:ts.ink,light:ts.light,lightBox:ts.lightBox,fmts:ts.fmts,client:ts.client,
+  get title(){return box},
+  ui:[stack,listing],
+  focus(){lines[L.active]?.focus({preventScroll:true})},
+  build:make};
+}
+
+const root=document.getElementById('lab');
+let build;
+// The active title, drawn over its own (hidden) line, also opens the film when clicked.
+addEventListener('click',e=>{const t=document.querySelector('.title.ink.vt .t');if(!t||document.querySelector('.lab.inside'))return;
+ const r=t.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&!e.target.closest('a,button'))document.querySelector('.frame.active')?.click()});
+await viewFilms(root,{view:async(r,o)=>{const v=await view(r,o);build=v.build;return v},build:c=>build(c)});
+</script>
+</body></html>

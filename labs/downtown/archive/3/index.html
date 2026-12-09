@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive 03, Luz — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../archive.css">
+<style>
+/* 03 — Luz. No series, no places, no dates: the archive in the order of its light. Every picture is read once for how
+   much light it holds, and the archive is laid down from the brightest to the darkest, the way a day goes, from the
+   white sky over the Paris quays to the man running in the headlights at night. The room takes the light of the
+   picture in front of it, so going down the archive is going into the night. A new picture needs no place: it finds
+   its own by its light. The number is the reading, the strip on the right is the whole archive in its colours. */
+html,body{color:var(--ink,#000);background:var(--bg,#fff)}
+body{transition:none}
+.run{position:relative}
+.stage{position:fixed;inset:0;overflow:hidden}
+.pic{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.read{position:fixed;z-index:30;left:var(--m);top:50%;margin:0;transform:translateY(-58%);font:800 1px/.8 Syne,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;pointer-events:none}
+.cap{position:fixed;z-index:30;margin:0;left:0;top:0;font:400 12px/1.5 Syne,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cap b{font-weight:800}
+.strip{position:fixed;z-index:40;right:var(--m);top:calc(var(--m) + 40px);bottom:calc(var(--m) + 40px);width:14px;display:flex;flex-direction:column}
+.strip button{flex:1;display:block;width:100%;min-height:0;position:relative}
+.strip button.on::after{content:"";position:absolute;right:calc(100% + 6px);top:50%;width:10px;height:1px;background:currentColor}
+.switch,.sign{mix-blend-mode:normal}
+.switch{color:var(--ink,#000)}
+.sign img{filter:brightness(0) invert(var(--inv,0))}
+@media (max-width:760px){.read{top:calc(var(--m) + 30px);transform:none;line-height:.78}.strip{width:8px;top:auto;bottom:calc(var(--m) + 46px);height:40vh}.cap{font-size:11px}}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Archive</h1>
+<div class="run"></div>
+<div class="stage" aria-live="polite"></div>
+<p class="read" aria-hidden="true"></p>
+<p class="cap"></p>
+<nav class="strip" aria-label="The archive by its light"></nav>
+<script type="module">
+import {photos,SETS,pick,chrome,light,clamp,lerp,ease,reduce} from '../photos.js';
+const P=await photos();await light(P);
+chrome(document.body);
+// The order of the archive is its light, nothing else.
+const L=[...P].sort((a,b)=>b.l-a.l),N=L.length;
+const lo=L[N-1].l,hi=L[0].l;
+const run=document.querySelector('.run'),stage=document.querySelector('.stage'),read=document.querySelector('.read'),cap=document.querySelector('.cap'),strip=document.querySelector('.strip');
+const pics=L.map((p,i)=>{const d=document.createElement('div');d.className='pic';const im=document.createElement('img');im.alt='';im.decoding='async';d.append(im);stage.append(d);
+ const b=document.createElement('button');b.type='button';b.style.background=`rgb(${p.c})`;b.setAttribute('aria-label',`Photograph ${i+1} of ${N}`);b.addEventListener('click',()=>to(i));strip.append(b);
+ return {p,d,im,b}});
+let W,H,step,narrow,box=[];
+// Where each picture stands: whole, large, on the side away from the number.
+function measure(){
+ W=document.documentElement.clientWidth;H=innerHeight;narrow=W<=760;step=H*(narrow?.85:.95);
+ run.style.height=(step*(N-1)+H)+'px';
+ const m=narrow?16:Math.max(20,W*.02);
+ box=L.map(p=>{
+  const bw=narrow?W-2*m-14:W*.6,bh=narrow?H*.56:H*.8;
+  let w=Math.min(bw,bh*p.r),h=w/p.r;
+  const x=narrow?m+(bw-w)/2:W*.34+(bw-w)/2,y=narrow?H*.36+(bh-h)/2-H*.02:(H-h)/2;
+  return {x,y,w,h}});
+ read.style.fontSize=(narrow?W*.42:Math.min(W*.27,H*.62))+'px';
+ frame();
+}
+const grey=l=>Math.round(255*clamp((l-lo)/(hi-lo)));
+function frame(){
+ const q=clamp(scrollY/step,0,N-1),i=Math.floor(q),f=q-i,j=Math.min(N-1,i+1);
+ // The room's light: between this picture's and the next one's.
+ const g=Math.round(lerp(grey(L[i].l),grey(L[j].l),ease(f))),dark=g<128;
+ document.documentElement.style.setProperty('--bg',`rgb(${g},${g},${g})`);
+ document.documentElement.style.setProperty('--ink',dark?'#fff':'#000');
+ document.documentElement.style.setProperty('--inv',dark?1:0);
+ // The next picture comes up over this one and covers it; the one before has gone.
+ const rise=reduce?(f>.5?1:0):ease(clamp((f-.25)/.75));
+ pics.forEach((t,k)=>{
+  const on=k===i||(k===j&&rise>0);t.d.style.visibility=on?'visible':'hidden';if(!on)return;
+  const b=box[k];let y=b.y;
+  if(k===j&&j!==i)y=lerp(H+20,b.y,rise);
+  else if(k===i)y=b.y-rise*H*.12;
+  Object.assign(t.d.style,{width:b.w+'px',height:b.h+'px',transform:`translate3d(${b.x}px,${y}px,0)`,zIndex:k===j?2:1});
+ });
+ // load this one, the next and the one after
+ for(let k=Math.max(0,i-1);k<=Math.min(N-1,i+2);k++){const t=pics[k],s=pick(t.p,box[k].w);if(t.im.dataset.s!==s){const first=!t.im.dataset.s;t.im.dataset.s=s;
+  // the smallest file at once, the sharp one as soon as it is in
+  if(first&&s!==t.p.sources[0].src){t.im.src=t.p.sources[0].src;const b=new Image();b.onload=()=>{if(t.im.dataset.s===s)t.im.src=s};b.src=s}else t.im.src=s}}
+ const c=rise>.5?j:i,cb=box[c];
+ read.textContent=String(Math.round(L[c].l*100)).padStart(2,'0');
+ cap.innerHTML=`<b>${SETS[L[c].set]}</b> ${String(c+1).padStart(2,'0')} / ${N}`;
+ cap.style.transform=`translate(${cb.x}px,${(c===j&&j!==i?lerp(H+20,cb.y,rise):cb.y)+cb.h+10}px)`;
+ pics.forEach((t,k)=>t.b.classList.toggle('on',k===c));
+ pics[c].im.alt=`Photograph ${c+1} of ${N}, ${SETS[L[c].set]}`;
+}
+function to(i){scrollTo({top:i*step,behavior:reduce?'auto':'smooth'})}
+addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true});
+// One picture per key.
+addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,PageDown:1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];
+ if(d){e.preventDefault();to(clamp(Math.round(scrollY/step)+d,0,N-1))}});
+// When the hand stops between two pictures, the archive settles on the nearer one.
+let st=0;addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const q=scrollY/step,r=Math.round(q);if(Math.abs(q-r)>.02&&Math.abs(q-r)<.5)to(r)},160)},{passive:true});
+addEventListener('resize',measure);
+await document.fonts.ready;measure();
+window.luz={to,L};
+</script>
+</body></html>

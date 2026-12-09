@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles 01B, La bombilla — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Una noche, 01B. The light of 01 is now a thing in the room: a bare tungsten bulb on its cord, hanging from above
+   the frame. It is drawn in 3D in the browser (no picture of a bulb anywhere), and the same physics that swings it
+   lights the wall and the words: what it reaches can be read, the rest stays dark. The night outside changes colour
+   around it; in the morning the day comes in and the bulb is still on. */
+:root{--bg:#2e2721;--ink:#f6eddd;--inv:1}
+html{background:#000}
+body{background:var(--bg);color:var(--ink)}
+.chrome{color:var(--ink)}
+/* The light falls on the wall and the words (multiplied over them); the bulb hangs in front of both. */
+canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;display:block}
+#light{z-index:4;mix-blend-mode:multiply}
+#bulb{z-index:5}
+.nogl #light,.nogl #bulb{display:none}
+.nogl .fallback{position:fixed;inset:0;z-index:4;pointer-events:none;mix-blend-mode:multiply;
+ background:radial-gradient(ellipse 70vw 70vh at 50% 25%,#ffd6a0 0,#a8642a 40%,#000 100%)}
+/* In the day, the paper under the signature and the doors, so words that scroll up go under it. */
+.chrome::before{content:'';position:absolute;z-index:-1;inset:0 0 -40px;pointer-events:none;background:linear-gradient(rgba(246,243,236,var(--paper,0)) 62%,rgba(246,243,236,0))}
+.kelvin{position:fixed;z-index:21;right:var(--m);bottom:var(--m);font:400 11px/1.4 Syne,sans-serif;letter-spacing:.02em;opacity:.55;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
+body.near{cursor:pointer}
+
+main{position:relative;z-index:1}
+section{position:relative;padding:0 var(--m)}
+.b{position:relative;opacity:0;transform:translateY(14px);transition:opacity 1.4s cubic-bezier(.2,.6,.2,1),transform 1.6s cubic-bezier(.2,.6,.2,1)}
+.b.lit{opacity:1;transform:none}
+.small{font:400 12px/1.5 Syne,sans-serif;letter-spacing:.01em}
+
+.open{min-height:175svh;padding-top:44svh}
+.open .logline{font:400 clamp(30px,4.7vw,84px)/1.08 'Libre Caslon Text',Georgia,serif;letter-spacing:-.018em;max-width:16ch;margin:0 0 0 8vw;text-wrap:balance}
+.open .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:38svh 0 0 -.03em}
+.open .by{display:flex;gap:2.4em;flex-wrap:wrap;margin:5svh 0 0 1vw}
+
+.three{padding-top:34svh;min-height:150svh}
+.three h2{margin:0 0 9svh 8vw}
+.three ol{list-style:none;margin:0;padding:0}
+.three li{margin:0 0 13svh}
+.three li:nth-child(1){margin-left:4vw}.three li:nth-child(2){margin-left:34vw}.three li:nth-child(3){margin-left:16vw}
+.three b{display:block;font:800 clamp(44px,7.4vw,132px)/.92 Syne,sans-serif;letter-spacing:-.035em}
+.three span{display:block;margin-top:.7em;font:400 clamp(17px,1.4vw,23px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:24ch}
+.meet{padding-top:24svh;padding-bottom:30svh}
+.meet p{font:400 clamp(26px,3.3vw,58px)/1.16 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em;max-width:20ch;margin:0 0 0 30vw;text-wrap:balance}
+
+.note{padding-top:22svh;padding-bottom:18svh}
+.note h2{display:flex;gap:1.4em;align-items:baseline;margin:0 0 8svh}
+.note h2 b{font:italic 400 clamp(64px,10vw,180px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
+.note p{font:400 clamp(19px,1.62vw,27px)/1.48 'Libre Caslon Text',Georgia,serif;max-width:32ch;margin:0 0 1.2em}
+.care{margin-left:6vw}.care p{margin-left:30vw}
+.camera{margin-left:6vw}.camera h2{margin-left:34vw}.camera p:nth-of-type(1){margin-left:2vw}.camera p:nth-of-type(2){margin-left:22vw}.camera p:nth-of-type(3){margin-left:12vw}
+
+/* Morning. */
+.dev{padding-top:30svh;padding-bottom:12svh;display:grid;grid-template-columns:1fr 1fr;gap:6vh 6vw}
+.dev .head{grid-column:1/-1}
+.dev h2{font:italic 400 clamp(54px,7vw,124px)/.95 'Libre Caslon Text',Georgia,serif;letter-spacing:-.035em;margin:.25em 0 0}
+.dev .facts p{font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:30ch;margin:0 0 .9em}
+.dev .facts .cimaText{font:400 13px/1.55 Syne,sans-serif;max-width:46ch;opacity:.7}
+.dev .facts a{display:block;width:fit-content;margin-top:.6em;font:400 13px/1.5 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em}
+.end{min-height:100svh;padding-top:16svh;padding-bottom:22svh;display:flex;flex-direction:column;justify-content:center}
+.end .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:0 0 6svh -.03em}
+.end .ask{margin-left:44vw;max-width:34ch;font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif}
+.end .ask p{margin:0 0 .5em}
+.end .mail{display:inline-block;margin-top:1.1em;font:italic 400 clamp(26px,2.9vw,50px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
+
+@media (max-width:760px){
+ .open{padding-top:46svh}
+ .open .logline{margin-left:0}
+ .three li:nth-child(n){margin-left:0}.three li:nth-child(2){margin-left:14vw}.three li:nth-child(3){margin-left:6vw}
+ .three h2{margin-left:0}
+ .meet p{margin-left:8vw}
+ .care,.camera{margin-left:0}.care p,.camera h2,.camera p:nth-of-type(n){margin-left:0}
+ .note h2{flex-direction:column;gap:.6em}
+ .dev{grid-template-columns:1fr}
+ .end .ask{margin-left:8vw}
+}
+@media (prefers-reduced-motion:reduce){.b{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main>
+ <section class="open" data-k="6500" data-a=".05">
+  <p class="b logline" data-t="logline"></p>
+  <h1 class="b title" data-t="title"></h1>
+  <div class="b by small"><span data-t="author"></span><span data-t="kicker"></span></div>
+ </section>
+ <section class="three" data-k="2000" data-a=".09" aria-labelledby="enc">
+  <h2 class="b small" id="enc" data-t="encounter"></h2>
+  <ol>
+   <li class="b"><b data-t="people.0.0"></b><span data-t="people.0.1"></span></li>
+   <li class="b"><b data-t="people.1.0"></b><span data-t="people.1.1"></span></li>
+   <li class="b"><b data-t="people.2.0"></b><span data-t="people.2.1"></span></li>
+  </ol>
+ </section>
+ <section class="meet" data-k="2200" data-a=".07"><p class="b" data-t="meeting"></p></section>
+ <section class="note care" data-k="2700" data-a=".015" aria-labelledby="care">
+  <h2 class="b" id="care"><b data-t="care"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="careText.0"></p><p class="b" data-t="careText.1"></p>
+ </section>
+ <section class="note camera" data-k="2400" data-a=".045" aria-labelledby="cam">
+  <h2 class="b" id="cam"><b data-t="camera"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="cameraText.0"></p><p class="b" data-t="cameraText.1"></p><p class="b" data-t="cameraText.2"></p>
+ </section>
+ <section class="dev" data-k="9000" data-a=".14" aria-labelledby="dev">
+  <div class="head b"><p class="small" data-t="facts"></p><h2 id="dev" data-t="dev"></h2></div>
+  <div class="facts b">
+   <p data-t="producer"></p><p data-t="cima"></p><p class="cimaText" data-t="cimaText"></p>
+   <a href="" data-link="0" target="_blank" rel="noopener noreferrer" data-t="links.0.0"></a>
+   <a href="" data-link="1" target="_blank" rel="noopener noreferrer" data-t="links.1.0"></a>
+  </div>
+ </section>
+ <section class="end" data-k="6500" data-a=".2" aria-labelledby="enq">
+  <p class="b small" id="enq" data-t="enquiries"></p>
+  <p class="b title" data-t="title" aria-hidden="true"></p>
+  <div class="b ask"><p data-t="ask"></p><p data-t="more"></p><a class="mail" href=""></a></div>
+ </section>
+</main>
+<canvas id="light" aria-hidden="true"></canvas>
+<canvas id="bulb" aria-hidden="true"></canvas>
+<div class="fallback" aria-hidden="true"></div>
+<div class="kelvin" aria-hidden="true"></div>
+
+<script id="light-fs" type="x-shader/x-fragment">
+// The light on the wall: a point of tungsten at a height off the plaster, inverse square and cosine,
+// the plaster's own relief raked by it, the night outside coming in from the window side, and in the
+// morning the day, with the soft shadow of the bulb and its cord.
+precision highp float;
+uniform vec2 uRes;uniform float uDpr,uI,uAmb,uDay,uScroll,uR,uExp,uT,uPen;
+uniform vec3 uB,uFil,uAmbC,uSun;
+uniform vec2 uS0,uS1,uS2,uS3;
+float h21(vec2 p){p=fract(p*vec2(233.34,851.73));p+=dot(p,p+23.45);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float pl(vec2 w){return vn(w*.7)*.45+vn(w*.19)*.35+vn(w*.045)*.2;}
+float sg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+void main(){
+ vec2 q=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
+ vec2 w=vec2(q.x,q.y+uScroll);
+ float n0=pl(w),nx=pl(w+vec2(1.2,0.)),ny=pl(w+vec2(0.,1.2));
+ vec3 nrm=normalize(vec3((n0-nx)*1.6,(n0-ny)*1.6,1.));
+ vec3 l=vec3(uB.xy-q,uB.z);float r=length(l);l/=r;
+ float fall=pow(uB.z/r,3.);
+ float E=uI*uExp*fall*clamp(dot(nrm,l)/l.z,.6,1.5);
+ vec3 L=uFil*E;
+ float side=smoothstep(1.2,-.1,q.x/uRes.x);
+ L+=uAmbC*uAmb*(.25+.75*side)*(.8+.4*n0);
+ vec3 c=pow(1.-exp(-L),vec3(.82));
+ // the holder keeps the light off the top of the wall: words go dark as they rise past the bulb
+ float top=smoothstep(uRes.y*.045,uRes.y*.2,q.y);c*=top*top;
+ c*=.95+.07*n0;
+ c*=1.+(h21(q*.71+fract(uT*7.13))-.5)*.04;
+ // morning
+ vec3 d=vec3(.96+.04*side)*clamp(dot(nrm,uSun)/uSun.z,.965,1.035);
+ d*=mix(vec3(1.),vec3(1.,.83,.62),clamp(.55*fall*uI,0.,1.));
+ float s=1.-smoothstep(-uPen,uPen,length(q-uS0)-uR*1.02);
+ s=max(s,1.-smoothstep(-uPen,uPen,sg(q,uS1,uS2)-uR*.47));
+ s=max(s,.8*(1.-smoothstep(-3.,3.,sg(q,uS2,uS3)-uR*.08)));
+ d*=1.-.16*s;
+ gl_FragColor=vec4(mix(c,d,uDay),1.);
+}
+</script>
+
+<script id="bulb-fs" type="x-shader/x-fragment">
+// The bulb: a pear of thin glass, a brass screw cap, a bakelite holder and a twisted cloth cord, ray-marched as
+// distance fields. Inside, two lead wires and a coiled tungsten filament, found exactly along the refracted ray.
+// It is lit by its own filament and by the room; the glass shows the window; it blooms a little, as a lens does.
+precision highp float;
+uniform vec2 uRes;uniform float uDpr,uR,uI,uF,uAmb,uDay,uD;
+uniform vec3 uB,uP,uX,uU,uZ,uCam,uFil,uAmbC,uSun;
+#define R uR
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float rcone(vec3 p,float r1,float r2,float h){float b=(r1-r2)/h,a=sqrt(1.-b*b);vec2 q=vec2(length(p.xz),p.y);
+ float k=dot(q,vec2(-b,a));if(k<0.)return length(q)-r1;if(k>a*h)return length(q-vec2(0.,h))-r2;return dot(q,vec2(a,b))-r1;}
+float rcyl(vec3 p,float r,float h,float e){vec2 d=vec2(length(p.xz)-r+e,abs(p.y)-h+e);return min(max(d.x,d.y),0.)+length(max(d,0.))-e;}
+vec2 map(vec3 p){
+ float g=smin(length(p)-R,rcone(p-vec3(0.,.18*R,0.),.76*R,.4*R,1.02*R),.32*R);
+ vec2 m=vec2(g,1.);
+ float a=atan(p.z,p.x);
+ float sc=max((length(p.xz)-(.405*R+.03*R*sin(p.y*6.2832/(.15*R)+a)))*.6,abs(p.y-1.44*R)-.27*R);
+ if(sc<m.x)m=vec2(sc,2.);
+ float ho=rcyl(p-vec3(0.,2.3*R,0.),.47*R,.6*R,.07*R);
+ ho=min(ho,rcyl(p-vec3(0.,1.78*R,0.),.5*R,.07*R,.03*R));
+ ho=min(ho,rcone(p-vec3(0.,2.82*R,0.),.36*R,.11*R,.5*R));
+ if(ho<m.x)m=vec2(ho,3.);
+ float ca=max(length(p.xz)-.085*R*(.86+.14*abs(sin(a+p.y*6.2832/(.42*R)))),3.2*R-p.y);
+ if(ca<m.x)m=vec2(ca,4.);
+ return m;
+}
+vec3 nor(vec3 p){vec2 e=vec2(1.,-1.)*.3;
+ return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
+vec3 toL(vec3 v){return vec3(dot(v,uX),dot(v,uU),dot(v,uZ));}
+vec3 toW(vec3 n){return uX*n.x+uU*n.y+uZ*n.z;}
+float sg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+// nearest approach of a ray (from o, along d, forward only) to the segment a-b: distance, place on the segment
+vec2 rs(vec3 o,vec3 d,vec3 a,vec3 b){vec3 ba=b-a,w=o-a;float bb=dot(ba,ba),bd=dot(ba,d),bw=dot(ba,w),dw=dot(d,w);
+ float s=clamp((bw-bd*dw)/max(bb-bd*bd,1e-4),0.,1.);float t=max(s*bd-dw,0.);
+ s=clamp(dot(w+d*t,ba)/bb,0.,1.);return vec2(length(w+d*t-ba*s),s);}
+vec3 fil(float s){float x=(s*2.-1.);return vec3(x*.36*R,(-.05-.035*(1.-x*x))*R,.16*R*(1.-x*x));}
+// The room, as the glass and the metal see it: the lit wall behind, the dark, the window.
+vec3 env(vec3 d){
+ vec3 wd=uSun,wx=normalize(cross(wd,vec3(0.,1.,0.))),wy=cross(wx,wd);
+ float f=dot(d,wd),u=dot(d,wx)/max(f,.05),v=dot(d,wy)/max(f,.05);
+ float win=step(0.,f)*smoothstep(.34,.3,abs(u))*smoothstep(.48,.43,abs(v))*(1.-.9*smoothstep(.025,.0,abs(u)))*(1.-.9*smoothstep(.025,.0,abs(v+.08)));
+ vec3 night=uAmbC*uAmb*14.*win+uFil*uI*(.02+.16*smoothstep(.1,-.9,d.z));
+ vec3 day=vec3(.9,.88,.84)*(.45+.4*smoothstep(-1.,1.,-d.y))+vec3(2.6)*win;
+ return mix(night,day,uDay);
+}
+void main(){
+ vec2 q=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
+ vec3 ro=uCam,rd=normalize(vec3(q,uD)-uCam);
+ vec2 sb=uCam.xy+(uB.xy-uCam.xy)*(uCam.z-uD)/(uCam.z-uB.z);
+ float rq=length(q-sb);
+ vec3 col=vec3(0.),em=vec3(0.);float al=0.;
+ if(rq<4.3*R||sg(q,sb,uP.xy)<.5*R){
+  float z0=max(uB.z,uP.z)+4.5*R,z1=min(uB.z,uP.z)-4.5*R;
+  float t=(ro.z-z0)/(-rd.z),t1=(ro.z-z1)/(-rd.z);vec2 h=vec2(1e5,0.);
+  for(int i=0;i<80;i++){h=map(toL(ro+rd*t-uB));if(h.x<.12||t>t1)break;t+=h.x*.8;}
+  if(h.x<.12){
+   vec3 pw=ro+rd*t,pl=toL(pw-uB),nw=toW(nor(pl));
+   float ci=clamp(dot(nw,-rd),0.,1.);vec3 rf=reflect(rd,nw);
+   vec3 lp=uB-uU*.1*R,l=lp-pw;float dl=length(l);l/=dl;
+   float ndl=max(dot(nw,l),0.);vec3 E=uFil*uI*ndl*R*R*2.4/(dl*dl);
+   vec3 sunl=vec3(1.)*uDay*(.35+.65*max(dot(nw,uSun),0.));
+   if(h.y<1.5){
+    // glass
+    float F=.04+.96*pow(1.-ci,5.);
+    // what the glass reflects and the light it carries in its own thickness are added; its tint covers
+    em+=env(rf)*F*1.6+uFil*uI*(.012+.35*pow(1.-ci,2.4)+.5*pow(1.-ci,9.));
+    // the filament seen again in the glass, a small hot reflection
+    em+=uFil*uI*pow(max(dot(rf,l),0.),50.)*1.6;
+    float a=.035+.3*pow(1.-ci,3.);
+    vec3 c=vec3(.012,.014,.013)*a;
+    vec3 o=pl,d=toL(refract(rd,nw,1./1.5));
+    // the glass stem, the lead wires and the support, dark against the glow
+    float wd=rs(o,d,vec3(-.06*R,.6*R,0.),fil(0.)).x;
+    wd=min(wd,rs(o,d,vec3(.06*R,.6*R,0.),fil(1.)).x);
+    wd=min(wd,rs(o,d,vec3(0.,.62*R,0.),fil(.5)+vec3(0.,-.02*R,0.)).x*1.4);
+    float sd=rs(o,d,vec3(0.,1.15*R,0.),vec3(0.,.6*R,0.)).x;
+    float st=smoothstep(.09*R,.05*R,sd)*(1.-smoothstep(0.,.05*R,sd))*.5+smoothstep(.1*R,.085*R,sd)*.12;
+    float wc=1.-smoothstep(.25,1.,wd);
+    vec3 wcol=uFil*uI*.2+vec3(.03)*uDay;
+    c=mix(c,wcol,wc);a=mix(a,1.,wc*.85);
+    em+=uFil*uI*st*.4;a=max(a,st*.4);c=max(c,vec3(.02)*st*.4);
+    // the filament: a coil of tungsten
+    float fd=1e5,fs=0.;
+    for(int j=0;j<10;j++){float s0=float(j)/10.,s1=float(j+1)/10.;vec2 r=rs(o,d,fil(s0),fil(s1));if(r.x<fd){fd=r.x;fs=mix(s0,s1,r.y);}}
+    float wcore=max(.6,.018*R);
+    float core=exp(-fd*fd/(wcore*wcore))*(.62+.38*sin(fs*190.));
+    vec3 hot=mix(uFil,vec3(1.,.95,.86),.5*uF);
+    em+=hot*core*uF*9.+uFil*uF*(1.1*exp(-fd/(.045*R))+.045*exp(-fd/(.3*R)));
+    float ad=uDay*clamp(core*1.1+.5*exp(-fd/(.06*R)),0.,1.)*min(uF*1.4,1.);
+    c=mix(c,vec3(1.,.58,.16),ad);a=mix(a,1.,ad);
+    col=c;al=a;
+   }else if(h.y<2.5){
+    // the brass cap
+    vec3 alb=vec3(.52,.4,.22);
+    vec3 hh=normalize(l-rd);
+    col=alb*E*.35+alb*E*pow(max(dot(nw,hh),0.),36.)*4.+env(rf)*alb*.9+alb*sunl*.35;al=1.;
+   }else if(h.y<3.5){
+    // the bakelite holder
+    float F=.04+.96*pow(1.-ci,5.);vec3 hh=normalize(l-rd);
+    col=vec3(.018)*(E+sunl)+E*pow(max(dot(nw,hh),0.),90.)*1.2+env(rf)*(.05+F*.6);al=1.;
+   }else{
+    // the cloth cord
+    vec3 alb=vec3(.045,.036,.03);
+    col=alb*(E*1.4+sunl)+env(rf)*.025+uFil*uI*.02*pow(1.-ci,3.);al=1.;
+   }
+  }
+ }
+ // a little bloom, as a lens gives it
+ vec2 sf=sb+(uCam.xy-sb)*0.+vec2(uU.x,uU.y)*(-.05*R);float rf=length(q-sf);
+ em+=uFil*uI*(.1*exp(-rf/(.32*R))+.018*R*R/(rf*rf+2.*R*R)+.018*exp(-rf/(6.*R)))*(1.-.6*uDay);
+ // surfaces in display gamma; light that is added (filament, bloom) stays near linear, so faint glow stays faint
+ col=(al>0.?pow(1.-exp(-col/al),vec3(1./2.2))*al:vec3(0.))+pow(1.-exp(-em),vec3(.85));
+ gl_FragColor=vec4(col,al);
+}
+</script>
+
+<script type="module">
+import {T,EMAIL,MAILTO,chrome,fonts,reduced,clamp} from '../shared.js';
+document.querySelectorAll('[data-link]').forEach(a=>a.href=T.links[+a.dataset.link][1]);
+const mail=document.querySelector('.mail');mail.href=MAILTO;mail.textContent=EMAIL;
+chrome();
+
+// The colour of a light, from its temperature (after Tanner Helland's fit of the blackbody curve), in linear light.
+function kelvin(k){k/=100;let r,g,b;
+ r=k<=66?255:329.7*Math.pow(k-60,-.1332);g=k<=66?99.47*Math.log(k)-161.12:288.12*Math.pow(k-60,-.0755);b=k>=66?255:k<=19?0:138.52*Math.log(k-10)-305.04;
+ return [r,g,b].map(v=>Math.pow(clamp(v,0,255)/255,2.2))}
+// The camera is balanced a little above tungsten, as a film would be: the bulb reads warm, not orange.
+const WB=kelvin(3300),wb=c=>{const v=c.map((x,i)=>x/WB[i]),m=Math.max(...v);return v.map(x=>x/m)};
+const mix=(a,b,x)=>a.map((v,i)=>v+(b[i]-v)*x);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a)),norm=a=>mul(a,1/len(a));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const SUN=norm([-.42,-.32,.85]);
+
+// ——— WebGL: two layers, the light (multiplied over the page) and the bulb (in front) ———
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+function layer(id,fsId,opts){
+ const c=document.getElementById(id),gl=c.getContext('webgl',opts);if(!gl)return null;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,document.getElementById(fsId).textContent));
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);gl.useProgram(pr);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ const U={};const set=(n,v)=>{if(!(n in U))U[n]=gl.getUniformLocation(pr,n);const l=U[n];if(l==null)return;
+  typeof v==='number'?gl.uniform1f(l,v):v.length===2?gl.uniform2fv(l,v):gl.uniform3fv(l,v)};
+ return {c,gl,set,dpr:1}
+}
+let L,Bl;
+try{L=layer('light','light-fs',{alpha:false,antialias:false});Bl=layer('bulb','bulb-fs',{alpha:true,premultipliedAlpha:true,antialias:false})}catch(e){console.warn(e);L=Bl=null}
+if(!L||!Bl)document.documentElement.classList.add('nogl');
+
+// ——— the room ———
+let W,H,R,D,P,Lc,mobile,quality=1;
+function size(){
+ W=innerWidth;H=innerHeight;mobile=W<=760;
+ R=clamp(Math.min(W,H)*.042,22,40);
+ D=clamp(H*.24+W*.06,190,360);           // how far the bulb hangs from the wall
+ P=[W*(mobile?.58:.5),-40,D];              // the hook, above the frame
+ Lc=H*(mobile?.165:.21)+40;                 // the cord
+ for(const l of [L,Bl])if(l){const d=Math.min(devicePixelRatio||1,l===L?(mobile?.75:1):1.75)*quality;l.dpr=d;l.c.width=Math.round(W*d);l.c.height=Math.round(H*d);l.gl.viewport(0,0,l.c.width,l.c.height)}
+}
+size();addEventListener('resize',size);
+
+// ——— the pendulum: two small angles (across the wall, towards and away from it), a slow twist of the cord ———
+const w0=2*Math.PI/2.35;                   // a cord of about a metre and a half
+const th=[reduced?0:.055,reduced?0:-.03],om=[0,0];let phi=.4,phiV=0;
+let gEff=1;
+function physics(dt,t){
+ if(reduced)return;
+ const air=[.13*Math.sin(t*.37)+.09*Math.sin(t*.61+1.3)+.05*Math.sin(t*1.7+.4),.08*Math.sin(t*.29+2)+.06*Math.sin(t*.83)];
+ const n=Math.max(1,Math.ceil(dt/(1/240))),h=dt/n;
+ for(let k=0;k<n;k++){
+  for(let i=0;i<2;i++){om[i]+=(-w0*w0*gEff*(i?1.006:1)*Math.sin(th[i])-.16*om[i]+air[i]*.6)*h;th[i]+=om[i]*h}
+  phiV+=(-.9*phi-.25*phiV+.02*Math.sin(t*.21))*h+om[0]*h*.04;phi+=phiV*h;
+ }
+ for(let i=0;i<2;i++)if(Math.abs(th[i])>.32){th[i]=Math.sign(th[i])*.32;om[i]*=-.3}
+}
+function hang(){
+ const s=[Math.sin(th[0]),Math.cos(th[0])*Math.cos(th[1]),Math.sin(th[1])],a=norm(s);
+ const B=add(P,mul(a,Lc)),U=mul(a,-1);
+ let X=norm(cross([0,0,1],U)),Z=cross(X,U);
+ const c=Math.cos(phi),sn=Math.sin(phi);[X,Z]=[add(mul(X,c),mul(Z,sn)),add(mul(X,-sn),mul(Z,c))];
+ return {B,U,X,Z}
+}
+
+// ——— a touch: the hand pushes the bulb away from itself, a little ———
+let hv=null;
+addEventListener('click',e=>{
+ if(reduced||e.target.closest?.('a,button'))return;
+ const {B}=hang(),dx=B[0]-e.clientX,dy=B[1]-e.clientY,d=Math.hypot(dx,dy),on=d<R*1.8;
+ const s=on?.42:.1+.2*Math.exp(-d/(W*.35));
+ om[0]+=Math.sign(dx||1)*s*(on?Math.min(1,Math.abs(dx)/R+.35):1);
+ om[1]+=(on?-.6:-.25)*s;phiV+=(Math.random()-.5)*.6;
+});
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const {B}=hang();document.body.classList.toggle('near',Math.hypot(B[0]-e.clientX,B[1]-e.clientY)<R*1.8)},{passive:true});
+
+// ——— the filament: it heats as a real one does, through the dull reds; the house takes a moment to give it current ———
+let power=reduced?1:0,target=reduced?1:0;
+const kel=document.querySelector('.kelvin');
+const secs=[...document.querySelectorAll('main section')],blocks=[...document.querySelectorAll('.b')];
+const NIGHT=[46,39,33],DAY=[246,243,236],IVORY=[246,237,221],INK=[22,20,18];
+const rgb=a=>`rgb(${a.map(Math.round)})`,root=document.documentElement.style;
+
+// Where the night is: between the two sections around the middle of the screen.
+function night(){
+ const ly=H*.5;let k=6500,a=.05,day=0;
+ for(let i=0;i<secs.length;i++){const r=secs[i].getBoundingClientRect();if(r.top<=ly||i===0){const n=secs[i+1],f=n?clamp((ly-r.top)/(n.getBoundingClientRect().top-r.top)):0,e=f*f*(3-2*f);
+  k=+secs[i].dataset.k+((n?+n.dataset.k:+secs[i].dataset.k)-secs[i].dataset.k)*e;a=+secs[i].dataset.a+((n?+n.dataset.a:+secs[i].dataset.a)-secs[i].dataset.a)*e}}
+ const end=secs[secs.length-1].getBoundingClientRect();day=clamp((ly-end.top+H*.55)/(H*.7));
+ return {k,a,day}
+}
+
+let slow=0,sy=scrollY,sv=0,last=performance.now(),t0=last;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+ // if the machine struggles, draw at a lower resolution (once)
+ slow=slow*.97+(dt>.03?1:0)*.03;if(slow>.6&&quality===1&&t>3){quality=.6;size()}
+ // the scroll: the room is carried; its starts and stops reach the bulb through the cord
+ const y=scrollY,v=dt>0?(y-sy)/dt:0;sy=y;const acc=dt>0?(v-sv)/dt:0;sv+=(v-sv)*.5;
+ gEff=1+clamp(acc/60000,-.25,.25);
+ if(!reduced){const j=clamp(Math.abs(acc)/90000,0,1)*dt;om[0]+=Math.sign(om[0]||1)*j*.5;om[1]+=-Math.sign(acc)*j*.7}
+ physics(dt,t);
+ power+=(target-power)*(1-Math.exp(-dt/(target>power?.11:.16)));
+ const kf=900+1800*Math.pow(power,.45),fc=wb(kelvin(kf)),I=Math.pow(power,3),F=Math.pow(power,1.3);
+ const n=night(),ac=wb(kelvin(n.k));
+ const {B,U,X,Z}=hang();
+ // the page: plaster at night, paper in the day
+ root.setProperty('--bg',rgb(mix(NIGHT,DAY,n.day<.44?n.day*.5:.22+(n.day-.44)/.56*.78)));root.setProperty('--ink',rgb(mix(IVORY,INK,clamp((n.day-.36)/.16))));root.setProperty('--inv',(1-n.day).toFixed(3));root.setProperty('--paper',clamp((n.day-.5)/.3).toFixed(3));
+ kel.textContent=`${Math.round(n.k/100)*100} K`;
+ for(const b of blocks)if(!b.classList.contains('lit')&&power>.4){const r=b.getBoundingClientRect();if(r.top<H*.84&&r.bottom>0)b.classList.add('lit')}
+ if(L&&Bl){
+  const shadow=p=>[p[0]-SUN[0]/SUN[2]*p[2],p[1]-SUN[1]/SUN[2]*p[2]];
+  const ls=L.set;
+  ls('uRes',[W,H]);ls('uDpr',L.dpr);ls('uB',B);ls('uI',I);ls('uFil',fc);ls('uAmbC',ac);ls('uAmb',n.a);ls('uDay',n.day);
+  ls('uScroll',y);ls('uR',R);ls('uExp',6.);ls('uT',t);ls('uSun',SUN);ls('uPen',B[2]*.045);
+  ls('uS0',shadow(B));ls('uS1',shadow(add(B,mul(U,1.2*R))));ls('uS2',shadow(add(B,mul(U,3.3*R))));ls('uS3',shadow(P));
+  L.gl.drawArrays(L.gl.TRIANGLES,0,3);
+  const bs=Bl.set;
+  bs('uRes',[W,H]);bs('uDpr',Bl.dpr);bs('uR',R);bs('uI',I);bs('uF',F);bs('uAmb',n.a);bs('uDay',n.day);bs('uD',D);
+  bs('uB',B);bs('uP',P);bs('uX',X);bs('uU',U);bs('uZ',Z);bs('uCam',[W/2,H*.45,D+2.6*Math.max(W,H)]);bs('uFil',fc);bs('uAmbC',ac);bs('uSun',SUN);
+  Bl.gl.clearColor(0,0,0,0);Bl.gl.clear(Bl.gl.COLOR_BUFFER_BIT);Bl.gl.drawArrays(Bl.gl.TRIANGLES,0,3);
+ }
+ requestAnimationFrame(frame);
+}
+await fonts();
+if(!reduced){const seq=[[250,.14],[360,0],[640,.5],[720,.22],[900,1]];for(const [ms,v] of seq)setTimeout(()=>target=v,ms)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

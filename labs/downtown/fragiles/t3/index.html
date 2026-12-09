@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles T3, Pared — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Pared. Frágiles as a wall of posters, travelled sideways like the original page, at About's pace. Every poster is
+   type that fills its frame to the edge, nothing else: the logline stencilled letter by letter on a strict grid that
+   breaks words where the line ends, as Christopher Wool painted his words on white panels; the three names stacked,
+   each as wide as the frame, so their sizes are set by their lengths, as on a Neville Brody cover; Mar's note set in
+   justified columns that fill the page like a feature in a magazine; the facts as an index; the email as wide as the
+   wall. Paper and black panels alternate. While a poster is on its way its lines slide past each other; when it
+   arrives, they lock. */
+:root{--paper:#fdfdfb;--ink:#111;--grey:#8b8b86;--black:#000}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);color:var(--ink)}
+body{touch-action:none}
+.chrome{color:#fff;mix-blend-mode:difference}
+.chrome .sig{filter:invert(1)}
+.track{position:fixed;inset:0;will-change:transform}
+.panel{position:absolute;top:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink)}
+.panel.k{background:var(--black);color:var(--paper)}
+.panel>*{position:absolute;margin:0}
+.mv{will-change:transform}
+.g{color:var(--grey)}
+.small{font:400 13px/1.5 Syne,sans-serif}
+.fitw{white-space:nowrap}
+.cas{font-family:'Libre Caslon Text',Georgia,serif;font-weight:400}
+.it{font-style:italic}
+.sy8{font-family:Syne,sans-serif;font-weight:800}
+/* The stencil grid. */
+.grid .r{display:flex;white-space:pre}
+.grid .c{display:block;text-align:center;font:800 100px/1 Syne,sans-serif}
+/* Stacks. */
+.row{display:block;white-space:nowrap}
+.names,.meet{inset:0}.names .row,.meet .row{position:absolute}
+.names .row .n{font:italic 400 100px/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
+.names .d{position:absolute;font:400 clamp(15px,1.15vw,19px)/1.35 'Libre Caslon Text',Georgia,serif;max-width:20ch}
+.meet .row{font:800 100px/.88 Syne,sans-serif;letter-spacing:-.04em}
+/* Columns. */
+.cols{column-gap:2.2em;column-fill:auto;text-align:left;text-wrap:pretty;hyphens:auto;-webkit-hyphens:auto;font:400 20px/1.42 'Libre Caslon Text',Georgia,serif;overflow:hidden}
+.cols p{margin:0 0 .9em;text-indent:0}
+.cols p+p{text-indent:1.6em;margin-top:-.9em}
+.head{font:italic 400 100px/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;white-space:nowrap}
+/* Development: an index. */
+.ix p{margin:0 0 .7em}
+.ix .c1{font:400 clamp(19px,1.6vw,27px)/1.34 'Libre Caslon Text',Georgia,serif}
+.ix a{display:block;width:fit-content;font:400 13px/1.6 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em}
+.mail{font:italic 400 100px/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.03em;white-space:nowrap}
+.mail:hover{text-decoration:underline;text-decoration-thickness:.03em;text-underline-offset:.08em}
+.rail{position:fixed;z-index:30;left:50%;bottom:calc(var(--m) - 6px);transform:translateX(-50%);display:flex;align-items:baseline;gap:clamp(8px,1.4vw,22px);color:#fff;mix-blend-mode:difference}
+.rail button{font:400 11px/1 Syne,sans-serif;color:inherit;background:none;border:0;padding:8px 2px;cursor:pointer;opacity:.55;font-variant-numeric:tabular-nums}
+.rail button[aria-current=true]{font-weight:800;font-size:15px;opacity:1}
+@media (max-width:760px){.rail{gap:5px}.rail button{font-size:10px;padding:8px 1px}.rail button[aria-current=true]{font-size:13px}}
+</style>
+</head>
+<body>
+<article class="sr" id="text"></article>
+<div class="track" id="track" aria-hidden="true"></div>
+<script type="module">
+import {T,EMAIL,MAILTO,chrome,fonts,reduced,clamp,t as tr,lang} from '../shared.js';
+import {journey,dwell} from '../../about/engine.js';
+
+const get=k=>tr(k.split('.').reduce((o,x)=>o[x],T));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const cut=(k,en,es)=>{const s=lang()?es:en;if(!get(k).includes(s))console.warn('not in',k,s);return s};
+const track=document.getElementById('track');
+let W,H,M,N,BX,P=[];
+
+// Type that fills: one line exactly as wide as w.
+function fitW(el,w,maxH=1e9){el.style.fontSize='100px';const k=w/el.offsetWidth;let f=100*k;
+ el.style.fontSize=f+'px';if(el.offsetHeight>maxH){f*=maxH/el.offsetHeight;el.style.fontSize=f+'px'}return f}
+// A block of text that fills its box: as large as it can be without overflowing (columns overflow sideways).
+function fitBox(el,lo=10,hi=60){for(let i=0;i<14;i++){const m=(lo+hi)/2;el.style.fontSize=m+'px';
+ if(el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)lo=m;else hi=m}el.style.fontSize=lo+'px';return lo}
+const at=(el,x,y,w,h)=>Object.assign(el.style,{left:x+'px',top:y+'px',...(w!=null?{width:w+'px'}:{}),...(h!=null?{height:h+'px'}:{})});
+// Lines that slide past each other while the poster travels, and lock when it arrives: f is how far, and which way.
+const mv=(el,f)=>{el.classList.add('mv');el.dataset.f=f;return el};
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+
+// The posters.
+const POSTERS=()=>[
+ {id:'title',label:()=>get('title'),k:0,make(p){
+  const s=mv(el('div','small',`${esc(get('author'))}<br><span class="g">${esc(get('kicker'))}</span>`),-.15);
+  const t=mv(el('div','head fitw',esc(get('title'))),.22);p.append(s,t);
+  return ()=>{at(s,BX.x,BX.y);const f=fitW(t,BX.w,BX.h*.8);at(t,BX.x-f*.02,BX.y+BX.h-t.offsetHeight*.98)}}},
+ {id:'logline',label:()=>get('logline'),k:0,make(p){
+  // Stencilled on a grid, letter by letter; a line ends where the grid ends, not where a word does.
+  const txt=get('logline'),g=el('div','grid');p.append(g);
+  const cap=mv(el('p','small g',esc(txt)),-.1);cap.style.maxWidth='38ch';p.append(cap);
+  return ()=>{
+   const capH=N?0:0;let best=null;
+   for(let cols=N?6:9;cols<=40;cols++){const rows=Math.ceil(txt.length/cols),f=Math.min(BX.w/(cols*.74),(BX.h-(N?70:56))/(rows*.98));if(!best||f>best.f)best={cols,rows,f}}
+   const {cols,f}=best;g.innerHTML='';
+   for(let i=0;i<txt.length;i+=cols){const r=mv(el('div','r'),(((i/cols)%2)?-1:1)*(.06+.035*(i/cols)));
+    for(const ch of txt.slice(i,i+cols).padEnd(cols,' ')){const c=el('span','c',ch===' '?'&nbsp;':esc(ch));c.style.width=f*.74+'px';c.style.fontSize=f*.97+'px';c.style.height=f*.98+'px';c.style.lineHeight=f*.98+'px';r.append(c)}g.append(r)}
+   at(g,BX.x+(BX.w-cols*f*.74)/2,BX.y);at(cap,BX.x,BX.y+BX.h-(N?66:44))}}},
+ {id:'encounter',label:()=>get('encounter'),k:1,make(p){
+  // The three names, stacked, each as wide as the frame: their lengths set their sizes.
+  const lab=mv(el('p','small',esc(get('encounter'))),-.2);p.append(lab);
+  const st=el('div','names');p.append(st);
+  const rows=T.people.map((q,i)=>{const r=mv(el('div','row',`<span class="n">${esc(tr(q[0]))}</span>`),[.18,-.12,.28][i]);st.append(r);
+   const d=mv(el('p','d',esc(tr(q[1]))),[-.3,.25,-.2][i]);p.append(d);return {r,d}});
+  return ()=>{at(lab,BX.x,BX.y);const top=BX.y+(N?34:30),avail=BX.h-(N?34:30);let y=top;
+   const fs=rows.map(({r})=>{r.firstChild.style.fontSize='100px';return 100*BX.w/r.firstChild.offsetWidth});
+   const gap=N?40:0,tot=rows.reduce((s,{r},i)=>s+fs[i]*.9,0),k=Math.min(1,(avail-3*gap)/tot);
+   rows.forEach(({r,d},i)=>{const f=fs[i]*k;r.firstChild.style.fontSize=f+'px';at(r,BX.x,y);
+    const right=BX.x+r.firstChild.offsetWidth;
+    if(N){at(d,BX.x,y+f*1.02);d.style.maxWidth=BX.w+'px'}else{at(d,Math.min(right+18,BX.x+BX.w-260),y+f*.12);d.style.maxWidth=(i===2?22:18)+'ch'}
+    y+=f*.9+gap})}}},
+ {id:'meeting',label:()=>get('meeting'),k:0,make(p){
+  const parts=[cut('meeting','Over the course of a single night,','A lo largo de una sola noche,'),cut('meeting','an unexpected intimacy','surge una intimidad'),cut('meeting','emerges','inesperada'),cut('meeting','between three people whose lives might otherwise','entre tres personas cuyas vidas quizá'),cut('meeting','never have crossed.','nunca se habrían cruzado.')];
+  // On a phone the long lines break again, at the words, so that none is too small to read.
+  const lines=N?parts.flatMap(s=>{const o=[];let cur='';for(const w of s.split(' ')){if(cur&&(cur+' '+w).length>16){o.push(cur);cur=w}else cur=cur?cur+' '+w:w}o.push(cur);return o}):parts;
+  const st=el('div','meet');p.append(st);
+  const rows=lines.map((s,i)=>{const r=mv(el('div','row',esc(s)),[.12,-.2,.3,-.1,.18][i%5]);st.append(r);return r});
+  return ()=>{const fs=rows.map(r=>{r.style.fontSize='100px';return Math.min(100*BX.w/r.offsetWidth,BX.h*.36)});
+   const tot=fs.reduce((s,f)=>s+f*.9,0),k=Math.min(1,BX.h/tot);let y=BX.y+Math.max(0,(BX.h-tot*k));
+   rows.forEach((r,i)=>{r.style.fontSize=fs[i]*k+'px';at(r,BX.x,y);y+=fs[i]*k*.9})}}},
+ ...['care','camera'].flatMap((key,j)=>{
+  const paras=key==='care'?['careText.0','careText.1']:['cameraText.0','cameraText.1','cameraText.2'];
+  // On a phone, a paragraph per poster, so the type stays a size to read.
+  const groups=N?paras.map(x=>[x]):[paras];
+  return groups.map((g,gi)=>({id:key+gi,label:()=>gi?get(g[0]).slice(0,40):get(key),k:j,make(p){
+   const lab=mv(el('p','small',esc(get('note'))),-.2);
+   const h=mv(el('div','head',esc(get(key))),j?-.26:.26);
+   const c=mv(el('div','cols',g.map(x=>`<p>${esc(get(x))}</p>`).join('')),j?.14:-.14);c.lang=lang()?'es':'en';
+   p.append(lab,h,c);
+   return ()=>{
+    if(N){at(lab,BX.x,BX.y);const hf=fitW(h,BX.w,BX.h*.2);at(h,BX.x,BX.y+26);const ht=BX.y+26+h.offsetHeight+16;
+     at(c,BX.x,ht,BX.w,BX.y+BX.h-ht-30);c.style.columnCount=1;fitBox(c,14,24)}
+    else{const hw=BX.w*.36,cw=BX.w*.6;fitW(h,hw,BX.h*.62);
+     const hx=j?BX.x+BX.w-h.offsetWidth:BX.x,cx=j?BX.x:BX.x+BX.w-cw;
+     at(h,hx,BX.y+BX.h-h.offsetHeight*.96);at(lab,hx+(j?h.offsetWidth-160:0),BX.y);lab.style.width='160px';lab.style.textAlign=j?'right':'left';
+     at(c,cx,BX.y,cw,BX.h-8);c.style.columnCount=2;fitBox(c,14,34)}}}}))}),
+ {id:'dev',label:()=>get('dev'),k:0,make(p){
+  const h=mv(el('div','sy8 fitw',esc(get('dev'))),.2);h.style.letterSpacing='-.045em';h.style.lineHeight='.86';
+  const ix=mv(el('div','ix',`<p class="small g">${esc(get('facts'))}</p><p class="c1">${esc(get('producer'))}</p><p class="c1">${esc(get('cima'))}</p>`),-.12);
+  const ix2=mv(el('div','ix',`<p class="small g">${esc(get('cimaText'))}</p>${T.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener noreferrer">${esc(tr(l[0]))}</a>`).join('')}`),-.24);
+  p.append(h,ix,ix2);
+  return ()=>{fitW(h,BX.w,BX.h*.45);at(h,BX.x-2,BX.y);const y=BX.y+h.offsetHeight+(N?24:40);
+   if(N){at(ix,BX.x,y,BX.w);at(ix2,BX.x,y+ix.offsetHeight+10,BX.w)}else{at(ix,BX.x+BX.w*.34,y,BX.w*.32);at(ix2,BX.x+BX.w*.7,y,BX.w*.3)}}}},
+ {id:'end',label:()=>get('enquiries'),k:1,make(p){
+  const a=mv(el('div','',`<p class="small g">${esc(get('enquiries'))}</p><p class="cas" style="font-size:clamp(18px,1.5vw,25px);line-height:1.36;margin:.6em 0 .2em;max-width:30ch">${esc(get('ask'))}</p><p class="cas" style="font-size:clamp(18px,1.5vw,25px);line-height:1.36;margin:0;max-width:30ch">${esc(get('more'))}</p>`),-.18);
+  const m=mv(el('a','mail',EMAIL),.25);m.href=MAILTO;
+  const t=mv(el('div','head',esc(get('title'))),-.3);t.style.fontSize='clamp(30px,3vw,52px)';
+  p.append(a,m,t);
+  return ()=>{at(a,BX.x,BX.y);const f=fitW(m,BX.w,BX.h*.5);at(m,BX.x,BX.y+BX.h-m.offsetHeight*.95);
+   at(t,BX.x+BX.w-t.offsetWidth,BX.y)}}},
+];
+
+function build(){
+ W=innerWidth;H=innerHeight;N=W<=760;
+ track.innerHTML='';P=[];
+ POSTERS().forEach(d=>{const p=el('section','panel'+(d.k?' k':''));track.append(p);P.push({...d,p,lay:d.make(p)})});
+ // The note's posters were built for the width they were made at.
+ document.getElementById('text').innerHTML=`<h1>${esc(get('title'))}</h1>`+['author','kicker','logline','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
+  T.people.map(q=>`<p>${esc(tr(q[0]))}. ${esc(tr(q[1]))}</p>`).join('')+['meeting','note','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+`<p><a href="${MAILTO}">${EMAIL}</a></p>`;
+}
+function layout(){
+ if((innerWidth<=760)!==N){sessionStorage.setItem('pared-t',String((J?.t||0)/Math.max(1,P.length-1)));location.reload();return}
+ W=innerWidth;H=innerHeight;M=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m'))||18;
+ const top=M+(N?128:96),bot=M+(N?44:40);BX={x:M,y:top,w:W-2*M,h:H-top-bot};
+ P.forEach((x,i)=>{at(x.p,i*W,0,W,H);x.p.querySelectorAll('.mv').forEach(e=>e.style.transform='');x.lay();x.mv=[...x.p.querySelectorAll('.mv')].map(e=>[e,+e.dataset.f])});
+}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function draw(t){
+ const d=reduced?Math.round(t):dwell(t,.45);
+ track.style.transform=`translate3d(${(-d*W).toFixed(1)}px,0,0)`;
+ for(let i=0;i<P.length;i++){const r=i-d;if(Math.abs(r)>1.2)continue;
+  // A poster's lines are offset in proportion to how far it is from its place, each by its own amount.
+  const s=Math.sign(r)*Math.pow(Math.abs(r),1.3);
+  for(const [e,f] of P[i].mv)e.style.transform=r?`translate3d(${(s*f*W).toFixed(1)}px,0,0)`:''}
+}
+let J=null;
+function marks(){return P.map((x,i)=>({at:i,label:x.label()}))}
+chrome();
+await fonts();
+build();layout();
+J=journey({length:()=>P.length-1,draw,layout,marks:marks(),speed:1.9});
+document.querySelector('.rail')?.setAttribute('aria-label','Frágiles');
+const back=+sessionStorage.getItem('pared-t');if(back){sessionStorage.removeItem('pared-t');J.seek(back*(P.length-1))}
+window.pared=J;
+addEventListener('fragiles-lang',()=>{if(!P.length)return;const t=J.t;build();layout();J.seek(t)});
+</script>
+</body>
+</html>

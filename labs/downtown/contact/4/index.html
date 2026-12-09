@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact 04, Fin — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../contact.css">
+<style>
+/* 04 — Fin. Godard ended Masculin Féminin by montage on the letters of the title: they drop out, cut by cut, until
+   only FIN is left in place (Alphaville, Week End and Tout va bien play with their end titles the same way). The
+   site ends like that. Her name is cut, letter by letter, until only MAR is left where it stood, the sea, where the
+   400 Blows ends. Then the name comes back as her address, one cut at a time, and the address stays: it is the
+   last card, and the one you can use. Any key, wheel or touch skips straight to it. Hard cuts only, no fades. */
+html,body{background:#000;color:#fff}
+:root{--ink:#fff;--inv:1}
+body{min-height:100vh;overflow:hidden}
+body.done{overflow:auto}
+.reel{position:fixed;left:0;right:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;font-weight:800;line-height:.92;white-space:pre}
+.reel .ln{display:block}
+.reel i{font-style:normal}
+.reel i.off{visibility:hidden}
+body.done .reel{display:none}
+.rest{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--m)*5) var(--m) calc(var(--m)*2.5)}
+body:not(.done) .rest{opacity:0}
+.mail{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.mail a{display:inline-block}.mail a:hover{opacity:.8}
+.role{margin:1.4em 0 0;font-family:'Libre Caslon Text',serif;font-style:italic;font-size:clamp(19px,1.6vw,26px);line-height:1.2}
+.place{margin:.45em 0 0;font-size:13px;letter-spacing:.02em}
+.copy{margin-top:1.1em;font-size:12px;opacity:.55}.copy:hover{opacity:1}
+.creds{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--m)*1.2) calc(var(--m)*2.6);margin-top:calc(var(--m)*3.2);font-size:13px;line-height:1.5;letter-spacing:.005em}
+.creds div{min-width:9em}
+.creds h2{margin:0 0 .35em;font:inherit;opacity:.5}
+.creds .co{font-weight:800;display:block}
+.creds a.e{display:block}
+.creds a:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+@media (max-width:760px){
+ .rest{justify-content:flex-start;padding-top:28vh}
+ .creds{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--m)*1.3) var(--m);text-align:left;width:100%;margin-top:calc(var(--m)*3)}
+ .creds div{min-width:0}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Contact</h1>
+<div class="reel" aria-hidden="true"></div>
+<main class="rest">
+ <p class="mail"></p>
+ <p class="role"></p>
+ <p class="place"></p>
+ <button class="copy" type="button">Copy</button>
+ <div class="creds"></div>
+</main>
+<script type="module">
+import {MAIL,ROLE,PLACE,REPS,SOCIAL,ext,chrome,copy,fit} from '../data.js';
+chrome(document.body);
+const $=s=>document.querySelector(s), reel=$('.reel'), mailP=$('.mail'), narrow=()=>innerWidth<=760;
+mailP.innerHTML=`<a href="mailto:${MAIL}">${MAIL}</a>`;
+$('.role').textContent=ROLE; $('.place').textContent=PLACE;
+$('.copy').onclick=e=>copy(MAIL,e.currentTarget);
+$('.creds').innerHTML=REPS.map(r=>`<div><h2>${r.territory}</h2>${r.href?`<a class="co" href="${r.href}" ${ext}>${r.company}</a>`:`<span class="co">${r.company}</span>`}${r.people.map(([n,m])=>m?`<a class="e" href="mailto:${m}">${n}</a>`:`<span class="e">${n}</span>`).join('')}</div>`).join('')
+ +`<div><h2 class="sr">Elsewhere</h2>${SOCIAL.map(([t,h])=>`<a class="e" href="${h}" ${ext}>${t}</a>`).join('')}</div>`;
+
+// Sizes: the address fits the page; the name's cards are cut to the same place on the screen.
+const MAILF="800 {s} Syne", NAMEF="800 {s} Syne";
+let size=0;
+function lay(){
+ const w=innerWidth-2*(narrow()?16:Math.max(20,innerWidth*.02))-4;
+ const a=mailP.firstElementChild;mailP.style.fontSize='100px';size=Math.max(14,Math.min(innerHeight*(narrow()?.08:.2),100*w/a.getBoundingClientRect().width));
+ mailP.style.fontSize=size+'px';
+ const r=mailP.getBoundingClientRect();
+ reel.style.top=(r.top+r.height/2)+'px';reel.style.transform='translateY(-50%)';
+}
+// The name, letter by letter: each letter keeps its place when the others go, as Godard's FIN does.
+const NAME=['MAR DEL CORRAL'], NAMEN=['MAR','DEL','CORRAL'];
+function nameCard(){
+ const lines=narrow()?NAMEN:NAME, w=innerWidth-2*(narrow()?16:Math.max(20,innerWidth*.02));
+ const s=Math.min(...lines.map(l=>fit(l,NAMEF,w*(narrow()?1:.98),{min:20,max:narrow()?innerHeight*.17:innerHeight*.3})));
+ reel.style.fontSize=s+'px';reel.style.letterSpacing='.04em';
+ reel.innerHTML=lines.map(l=>`<span class="ln">${[...l].map(c=>`<i>${c}</i>`).join('')}</span>`).join('');
+ return [...reel.querySelectorAll('i')];
+}
+function textCard(t){reel.style.fontSize=size+'px';reel.style.letterSpacing='-.02em';reel.innerHTML=`<span class="ln">${t}</span>`}
+// The order in which the letters go, all but the first three.
+const DROP=[13,5,8,4,11,7,9,3,12,10,6];
+let timers=[], done=false;
+const at=(ms,f)=>timers.push(setTimeout(f,ms));
+function finish(){
+ if(done)return;done=true;timers.forEach(clearTimeout);document.body.classList.add('done');
+}
+function play(){
+ lay();
+ let t=0;
+ at(t,()=>{nameCard()}); t+=1500;
+ // Spaces are letters too (indices 3 and 7); on a phone the name stands on three lines, the spaces are gone.
+ DROP.forEach(k=>{t+=narrow()?150:170;at(t,()=>{const L=reel.querySelectorAll('i'),idx=narrow()?k-(k>7?2:k>3?1:0):k;if(narrow()&&(k===3||k===7))return;L[idx]&&L[idx].classList.add('off')})});
+ t+=1700;
+ at(t,()=>{reel.innerHTML=''}); t+=450;
+ ['mardelcorral','@mardelcorral','hello@mardelcorral','hello@mardelcorral.com'].forEach((s,i)=>{at(t,()=>textCard(s));t+=i?380:700});
+ at(t,finish);
+}
+addEventListener('resize',()=>{lay()});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){lay();finish()}
+else{
+ document.fonts.ready.then(play);
+ ['wheel','keydown','pointerdown','touchstart'].forEach(e=>addEventListener(e,finish,{passive:true}));
+ addEventListener('focusin',finish);
+}
+window.fin={finish,play};
+</script>
+</body></html>

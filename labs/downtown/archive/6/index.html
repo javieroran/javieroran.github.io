@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Archive 06, Montón — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../archive.css">
+<style>
+/* 06 — Montón. Sofia Coppola kept everything in boxes, and her Archive is the feeling of being let into them; Tillmans
+   lays prints out on tables before they find a wall. Here Mar's pictures are on her table as she keeps them: in heaps,
+   at the sizes they were printed, a postcard on top of a poster. Nothing is shown; everything is found. The hand moves
+   them, throws them aside, uncovers what was under, makes new heaps; whatever it leaves is its own arrangement. A
+   print picked up comes to the eye, whole. What lies under each one was put there on purpose. */
+html,body{background:#b8b6b1;overflow:hidden;overscroll-behavior:none;touch-action:none}
+.table{position:fixed;inset:0}
+.pr{position:absolute;left:0;top:0;display:block;padding:0;cursor:grab;box-shadow:0 1px 1.5px rgba(0,0,0,.32);transform-origin:50% 50%;touch-action:none}
+.pr img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pr.held{cursor:grabbing;box-shadow:0 2px 4px rgba(0,0,0,.25),0 22px 40px -14px rgba(0,0,0,.5)}
+.pr.ease{transition:transform .7s cubic-bezier(.6,0,.2,1),width .7s cubic-bezier(.6,0,.2,1),height .7s cubic-bezier(.6,0,.2,1)}
+.veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:9000}
+.veil.on{opacity:.86;pointer-events:auto;cursor:zoom-out}
+.hint{position:fixed;z-index:9500;right:var(--m);bottom:var(--m);margin:0;font-size:12px;letter-spacing:.01em;color:#000;transition:opacity .8s}
+.hint.gone{opacity:0}
+.switch,.sign{z-index:9600}
+@media (max-width:760px){.hint{font-size:11px;max-width:13em;text-align:right}}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Archive</h1>
+<div class="table" role="application" aria-label="Prints on a table. Drag them; click one to pick it up."></div>
+<div class="veil"></div>
+<p class="hint">Move the prints. <span class="c">Click</span> one to pick it up.</p>
+<script type="module">
+import {photos,HEAPS,pick,chrome,clamp,reduce} from '../world.js';
+const by=await photos();
+chrome(document.body);
+const table=document.querySelector('.table'),veil=document.querySelector('.veil'),hint=document.querySelector('.hint');
+if(matchMedia('(pointer:coarse)').matches)hint.querySelector('.c').textContent='Tap';
+// A number from the picture's name, so a print lies the same way at every visit.
+const rnd=(s,k)=>{let h=2166136261;for(const c of s+':'+k)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1274126177);h^=h>>>16;return((h>>>0)%10000)/10000-.5};
+let W,H,cm,top=1;
+const prints=[];
+HEAPS.forEach((hp,hi)=>hp.n.trim().split('\n').forEach((l,i)=>{const [n,size]=l.trim().split(/\s+/);const p=by[n];if(!p)return;
+ const b=document.createElement('button');b.type='button';b.className='pr';b.setAttribute('aria-label','Print');
+ const im=document.createElement('img');im.alt='';im.decoding='async';im.draggable=false;b.append(im);table.append(b);
+ const t={p,b,im,cmw:+size,hx:hp.x,hy:hp.y,ox:rnd(n,1),oy:rnd(n,2),rot:rnd(n,3)*14,z:top++};prints.push(t);
+}));
+function scale(){W=innerWidth;H=innerHeight;cm=W<=760?W/44:Math.min(W,H*1.45)/92}
+function lay(){scale();for(const t of prints){t.w=t.cmw*cm;t.h=t.w/t.p.r;
+ if(t.x===undefined||t.fresh){t.x=t.hx*W+t.ox*cm*26;t.y=t.hy*H+t.oy*cm*18;t.fresh=true}
+ t.x=clamp(t.x,-t.w*.3,W+t.w*.3);t.y=clamp(t.y,-t.h*.3,H+t.h*.3);put(t);if(!t.im.src)t.im.src=t.p.sources[0].src}
+ sharpen()}
+// The smallest files first, all at once; then the sharp ones, one by one, from the top of each heap down.
+let queue=[],busy=false;
+function sharpen(){queue=prints.slice().sort((a,b)=>b.z-a.z);next()}
+function next(){if(busy)return;const t=queue.shift();if(!t)return;busy=true;const done=()=>{busy=false;setTimeout(next,30)};
+ const s=pick(t.p,t.w),k=t.p.sources.findIndex(q=>q.src===s);if(k<=(t.k??0)){done();return}
+ t.k=k;const b=new Image();b.src=s;(b.decode?b.decode():Promise.resolve()).then(()=>{t.im.src=s}).catch(()=>{}).finally(done)}
+function put(t){Object.assign(t.b.style,{width:t.w+'px',height:t.h+'px',zIndex:t.z,transform:`translate3d(${t.x-t.w/2}px,${t.y-t.h/2}px,0) rotate(${t.rot}deg)`})}
+function load(t,px){const s=pick(t.p,px);const k=t.p.sources.findIndex(q=>q.src===s);if(k<=(t.k??0))return;t.k=k;
+ const b=new Image();b.onload=()=>t.im.src=s;b.src=s}
+// The hand.
+let hold=null,lifted=null;
+table.addEventListener('pointerdown',e=>{const b=e.target.closest('.pr');if(lifted){if(b===lifted.b)drop();return}if(!b)return;const t=prints.find(q=>q.b===b);
+ b.setPointerCapture(e.pointerId);t.z=++top;t.fresh=false;b.classList.add('held');b.classList.remove('ease');
+ hold={t,id:e.pointerId,dx:e.clientX-t.x,dy:e.clientY-t.y,sx:e.clientX,sy:e.clientY,moved:false,vx:0,vy:0,lt:performance.now(),lx:e.clientX,ly:e.clientY};put(t)});
+table.addEventListener('pointermove',e=>{if(!hold||e.pointerId!==hold.id)return;const t=hold.t;
+ if(!hold.moved&&Math.hypot(e.clientX-hold.sx,e.clientY-hold.sy)>5){hold.moved=true;hint.classList.add('gone')}
+ if(!hold.moved)return;
+ const now=performance.now(),dt=Math.max(1,now-hold.lt);hold.vx=(e.clientX-hold.lx)/dt*16;hold.vy=(e.clientY-hold.ly)/dt*16;hold.lt=now;hold.lx=e.clientX;hold.ly=e.clientY;
+ t.x=e.clientX-hold.dx;t.y=e.clientY-hold.dy;
+ // a print pulled by a corner turns a little, the way paper does
+ t.rot+=clamp(hold.vx*(hold.dy/t.h)-hold.vy*(hold.dx/t.w),-3,3)*.12;
+ put(t)});
+const release=e=>{if(!hold||e.pointerId!==hold.id)return;const {t,moved}=hold;t.b.classList.remove('held');
+ if(!moved){hold=null;lift(t);return}
+ let vx=performance.now()-hold.lt>90?0:hold.vx,vy=performance.now()-hold.lt>90?0:hold.vy;hold=null;
+ // it slides on, and stops
+ const slide=()=>{if(reduce||Math.abs(vx)+Math.abs(vy)<.3){t.x=clamp(t.x,-t.w*.3,W+t.w*.3);t.y=clamp(t.y,-t.h*.3,H+t.h*.3);put(t);return}
+  t.x+=vx;t.y+=vy;vx*=.9;vy*=.9;put(t);requestAnimationFrame(slide)};slide()};
+table.addEventListener('pointerup',release);table.addEventListener('pointercancel',release);
+// Picking one up: it comes to the eye, straight and whole; put down, it goes back where it lay.
+function lift(t){lifted=t;hint.classList.add('gone');const m=W<=760?16:Math.max(24,W*.03);
+ const w=Math.min(W-2*m,(H-2*m-40)*t.p.r),h=w/t.p.r;load(t,w);t.b.classList.add('ease');veil.classList.add('on');
+ Object.assign(t.b.style,{zIndex:9100,width:w+'px',height:h+'px',transform:`translate3d(${(W-w)/2}px,${(H-h)/2}px,0) rotate(0deg)`})}
+function drop(){if(!lifted)return;const t=lifted;lifted=null;veil.classList.remove('on');put(t);t.b.style.zIndex=9050;setTimeout(()=>{t.b.classList.remove('ease');put(t)},720)}
+veil.addEventListener('click',drop);
+addEventListener('keydown',e=>{if(e.key==='Escape')drop()});
+// Keyboard: a focused print is picked up with Enter or Space.
+table.addEventListener('keydown',e=>{const b=e.target.closest('.pr');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const t=prints.find(q=>q.b===b);lifted?drop():lift(t)}});
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const w0=W,h0=H;scale();prints.forEach(t=>{if(!t.fresh){t.x*=W/w0;t.y*=H/h0}});lay()},80)});
+lay();
+window.monton={prints,lift,drop};
+</script>
+</body></html>

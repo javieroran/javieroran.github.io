@@ -23,7 +23,7 @@ export function fonts(){
  return Promise.all(["400 64px 'Libre Caslon Text'","italic 400 64px 'Libre Caslon Text'","400 16px Syne","800 64px Syne"].map(f=>document.fonts.load(f).catch(()=>{})));
 }
 
-export const NAV=[['/labs/downtown/inside/1/','View Films'],['','About'],['/labs/downtown/archive/','Archive'],['/labs/downtown/purple-pages/fragiles/','Frágiles'],['/labs/downtown/purple-pages/contact/','Contact']];
+import {ROUTES,switcher} from '../routes.js';
 
 export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true}){
  let t=0,target=0,raf=0,last=0,L=length();
@@ -83,5 +83,5 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true}
 // The site's switcher, top right, as in Selected Work and Treatment.
 export function nav(){
  const n=document.createElement('nav');n.className='switch';n.setAttribute('aria-label','Site');
- n.innerHTML=NAV.map(([h,t])=>h?`<a href="${h}">${t}</a>`:`<a aria-current="page">${t}</a>`).join('');document.body.append(n);return n;
+ n.innerHTML=switcher(ROUTES.about);document.body.append(n);return n;
 }

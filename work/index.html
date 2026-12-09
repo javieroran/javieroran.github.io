@@ -1,2 +1,167 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Mar del Corral — Selected Work. Director and writer based in Madrid, working worldwide."><title>Selected Work — Mar del Corral</title><link rel="preload" href="/assets/intertight.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/librecaslontext.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/app/base.css"><link rel="stylesheet" href="/app/about.css"><link rel="stylesheet" href="/app/contact.css"><link rel="stylesheet" href="/app/pages.css"><link rel="stylesheet" href="/app/fragiles.css"><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="theme-color" content="#fdfdfb"><link rel="canonical" href="https://javieroran.github.io/work/"><meta property="og:site_name" content="Mar del Corral"><meta property="og:type" content="website"><meta property="og:url" content="https://javieroran.github.io/work/"><meta property="og:title" content="Selected Work — Mar del Corral"><meta property="og:description" content="Mar del Corral — Selected Work. Director and writer based in Madrid, working worldwide."><meta property="og:image" content="https://javieroran.github.io/media/social/site-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Mar del Corral — selected work"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://javieroran.github.io/media/social/site-card.jpg"></head><link rel="stylesheet" href="/app/inside.css"><body><a class="skip" href="#page">Skip to content</a><nav id="global" aria-label="Navigation"><a href="/" data-es="Inicio">Home</a><a href="/work/" data-es="Trabajos">Selected work</a><a href="/fragiles/" data-es="Frágiles">Fragile</a><a href="/about/" data-es="Bio">About</a><a href="/contact/" data-es="Contacto">Contact</a><button id="lang" aria-label="Change language">EN / ES</button></nav><span class="locale ink">Madrid / Worldwide</span><div id="page" tabindex="-1" data-view="work"><main><div class="cinema-back"><img src="/media/films/no-es-un-lugar/selected-sin-bordes.webp" alt=""><video muted playsinline loop></video></div><div class="atlas-shade"></div><div class="atlas" aria-label="Selected work"></div><div class="atlas-sign signature-pair signature"><img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/CORRAL.png"></div><button class="motion ink" aria-label="Pause">Ⅱ</button></main></div><script type="module" src="/app/site.js"></script></body></html>
+<!DOCTYPE html>
+<!-- Built from labs/downtown/view/1 by labs/downtown/integrar.py. Edit the lab, then run it again. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>View Films — Mar del Corral</title>
+<meta name="description" content="Mar del Corral — View Films. Director and writer based in Madrid, working worldwide.">
+<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="canonical" href="https://javieroran.github.io/work/">
+<meta property="og:site_name" content="Mar del Corral"><meta property="og:type" content="website">
+<meta property="og:url" content="https://javieroran.github.io/work/"><meta property="og:title" content="View Films — Mar del Corral">
+<meta property="og:description" content="Mar del Corral — View Films. Director and writer based in Madrid, working worldwide.">
+<meta property="og:image" content="https://javieroran.github.io/media/social/site-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mar del Corral — films">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://javieroran.github.io/media/social/site-card.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="/labs/downtown/base.css">
+<link rel="stylesheet" href="/labs/downtown/purple/purple.css">
+<link rel="stylesheet" href="/labs/downtown/inside/film.css">
+<link rel="stylesheet" href="/labs/downtown/view/view.css">
+<style>
+/* 01 — Pliegos. View Films as the contents of the magazine that Treatment goes on printing. All seven films are on the
+   page at once, at their true formats, the way Tillmans hangs a wall: one monumental and cut by the edges of the page,
+   one beside it touching its edge, the other five small, one against the next, each with its title in Syne like a
+   contents page. Every film has its own spread. Turning the page (or choosing any print) re-hangs everything in one
+   move: the small print grows to the edges, the monumental one goes back among the small ones. The title of the film
+   in front is the approved Caslon line crossing the picture.
+   The circuit (Dec 2026): two of the seven always wait outside the page, one beyond each end of the contents. Each
+   turn, one comes in from the edge and one goes out by the other, so the wall never seems to end. */
+.lab .frame{background:#ecebe7}
+.cap{position:fixed;left:0;top:0;z-index:230;margin:0;font:400 12px/1.25 Syne,sans-serif;letter-spacing:.01em;white-space:nowrap;cursor:pointer;color:#000;opacity:.45;transition:opacity .25s}
+.cap:hover,.cap.hot{opacity:1;font-weight:800}
+.cap.r{text-align:right}
+.vt .t{text-wrap:balance}
+@media (max-width:760px){.cap{font-size:11px}}
+</style></head>
+<body>
+<main class="lab" id="lab"><h1 class="sr">Mar del Corral — View Films</h1><div class="stage" aria-hidden="true"></div></main>
+<script type="module">
+import {viewFilms,treatment} from '/labs/downtown/view/door.js';
+import {reel,titles,RATIOS,lerp,clamp,smooth,inset,hoverable} from '/labs/downtown/view/reel.js';
+import {titleSize} from '/labs/downtown/purple/purple.js';
+
+// The three ways a spread is hung, and which one each film has (chosen for its format: For Hemma's 2.35 is a band).
+// 'left' and 'right': monumental, cut by the top and one side, the companion touching its edge, the contents as a
+// column on the other side. 'band': from edge to edge, the companion beside it, the contents hanging from its edge.
+const HANG={'no-es-un-lugar':'left','just-ball':'right','for-hemma':'band','altius':'left','meet-cycle':'right','the-del-pieros':'band','where-dreams-find-their-way':'left'};
+const SIZE=[0,.2,.125,.08];// height of a print by its distance from the film in front
+
+function spread(a,{W,H,narrow,films,N,mod,offset}){
+ const m=narrow?16:Math.max(20,W*.02),T=titleSize(W,H,narrow),r=j=>RATIOS[films[j].slug];
+ const R=[],cap=[];let title;
+ const fit=(j,bw,bh)=>{const w=Math.min(bw,bh*r(j));return {w,h:w/r(j)}};
+ const hero=a,next=mod(a+1);
+ const sz=j=>SIZE[Math.min(3,Math.abs(offset(j,a)))];
+ if(narrow){
+  // Phone: the film in front from edge to edge under the switcher, the companion hanging from its lower edge,
+  // the contents as a list of small prints with their titles.
+  const flip=(a%2)===1;
+  const s=fit(hero,W*1.08,H*.36);R[hero]={x:flip?W-s.w+W*.04:-W*.04,y:H*.075,...s};
+  const c=fit(next,W*.46,H*.13);R[next]={x:flip?m:W-m-c.w,y:R[hero].y+R[hero].h,...c};
+  title={x:m,y:R[hero].y+R[hero].h-T*.55,room:W-2*m};
+  let y=Math.max(R[next].y+R[next].h+H*.05,H*.5);const h0=H*.058,y0=y;
+  // The contents, in the loop's order; the farthest film behind waits beyond the left edge, the farthest ahead below the page.
+  for(const j of [mod(a-2),mod(a-1),mod(a+2)]){const h=h0,w=h*r(j);R[j]={x:m,y,w,h};cap[j]={x:m+h*2.4+12,y:y+h/2-7,o:1};y+=h+5}
+  {const j=mod(a-3),w=h0*r(j);R[j]={x:-w-W*.6,y:y0,w,h:h0};cap[j]={x:-W,y:y0,o:1}}
+  {const j=mod(a+3),w=h0*r(j);R[j]={x:m,y:H+24,w,h:h0};cap[j]={x:m+h0*2.4+12,y:H+30,o:1}}
+  cap[next]={x:flip?R[next].x+R[next].w+8:R[next].x-8,y:R[next].y+R[next].h-14,o:1,right:!flip};
+  return {R,cap,title};
+ }
+ const kind=HANG[films[a].slug];
+ if(kind==='band'){
+  const s=fit(hero,W*1.06,H*.56);R[hero]={x:-W*.03,y:H*.09,...s};
+  const c=fit(next,W*.3,H*.27);R[next]={x:R[hero].x+R[hero].w,y:R[hero].y,...c};
+  // The contents hang from the band's lower edge, from the right.
+  let x=W-m;const top=R[hero].y+R[hero].h;
+  // The contents in the loop's order from the right; the farthest film behind waits beyond the left edge, the farthest
+  // ahead beyond the right one.
+  for(const j of [mod(a+2),mod(a-1),mod(a-2)]){const h=H*sz(j),w=h*r(j);x-=w;R[j]={x,y:top,w,h};cap[j]={x,y:top+h+8,o:1};}
+  {const j=mod(a-3),h=H*sz(j),w=h*r(j);R[j]={x:-w-W*.04,y:top,w,h};cap[j]={x:-w-W*.04,y:top+h+8,o:1}}
+  {const j=mod(a+3),h=H*sz(j),w=h*r(j);R[j]={x:W+W*.04,y:top,w,h};cap[j]={x:W+W*.04,y:top+h+8,o:1}}
+  cap[next]={x:R[next].x,y:R[next].y+R[next].h+8,o:1};
+  title={x:R[hero].x+W*.09,y:R[hero].y+R[hero].h-T*.62,room:x-R[hero].x-W*.14};
+  return {R,cap,title};
+ }
+ const left=kind==='left';
+ const s=fit(hero,W*.64,H*1.08),hx=left?-W*.03:W*1.03-s.w;R[hero]={x:hx,y:-H*.04,...s};
+ const ch=H*.32,cw=ch*r(next);
+ R[next]={x:left?hx+s.w:hx-cw,y:H-ch*.86,w:cw,h:ch};
+ // The contents: a column of small prints, one against the next, on the far side, each with its title beside it.
+ let y=H*.12;const edge=left?W-m:m;
+ // The contents in the loop's order, top to bottom: the farthest film behind waits above the page, the farthest ahead
+ // below it; turning, the column climbs, one print leaving by the top and the next coming in from the bottom.
+ const col=(j,yy)=>{const h=H*sz(j),w=h*r(j);R[j]={x:left?edge-w:edge,y:yy,w,h};cap[j]={x:left?edge-w-10:edge+w+10,y:yy,o:1,right:left};return h};
+ for(const j of [mod(a-2),mod(a-1),mod(a+2)])y+=col(j,y);
+ col(mod(a+3),H+24);
+ {const j=mod(a-3);col(j,-H*sz(j)-24)}
+ cap[next]={x:left?R[next].x+R[next].w+10:R[next].x-10,y:R[next].y+6,o:1,right:!left};
+ // On the left the title runs out of the picture's right edge, the client on the paper beside the picture (as approved);
+ // on the right it crosses the picture's lower edge, the client under it.
+ const HR=R[hero];
+ title=left?{x:HR.x+HR.w*.56,y:HR.y+HR.h*.56,room:W*.3,mx:HR.x+HR.w+W*.02}:{x:HR.x+HR.w*.07,y:HR.y+HR.h-T*.55,room:HR.w*.8};
+ return {R,cap,title};
+}
+
+async function view(root,{onOpen,blocked}){
+ const make=await treatment();
+ let caps=[],ts,L,box=null,shown=-1;
+ const lerpR=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),w:lerp(a.w,b.w,t),h:lerp(a.h,b.h,t)});
+ L=await reel(root,{onOpen,blocked,direct:true,jumpMs:900,
+  draw(s){
+   const {W,H,narrow,films,frames,rects,pos,blend,mod}=s;
+   if(!caps.length)return;
+   const A=blend?blend.from:Math.floor(pos),B=blend?blend.to:A+1,t=blend?blend.t:pos-A;
+   const SA=spread(mod(A),s),SB=spread(mod(B),s),T=titleSize(W,H,narrow);
+   const out=R=>R.y>=H||R.y+R.h<=0||R.x>=W||R.x+R.w<=0;
+   films.forEach((f,j)=>{
+    // A film going round the back of the circuit, from beyond one end to beyond the other, never crosses the page.
+    const hop=out(SA.R[j])&&out(SB.R[j]);
+    const R=hop?(t<.5?SA.R[j]:SB.R[j]):lerpR(SA.R[j],SB.R[j],t);rects[j]=R;
+    const front=j===mod(A)?1-t:j===mod(B)?t:0;
+    frames[j].style.cssText=`left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0);opacity:1;z-index:${100+Math.round(front*40)+(SA.cap[j]&&SB.cap[j]?20:0)}`;
+    // Titles of the small prints, where they hang on each spread.
+    const ca=SA.cap[j],cb=SB.cap[j],c=caps[j];
+    const o=(ca?1-t:0)+(cb?t:0),p=ca&&cb?{x:lerp(ca.x,cb.x,t),y:lerp(ca.y,cb.y,t),right:t<.5?ca.right:cb.right}:(ca||cb);
+    if(!p||o<=.02){c.style.visibility='hidden';return}
+    c.style.visibility='visible';c.style.opacity='';c.style.setProperty('--o',o);
+    c.classList.toggle('r',!!p.right);
+    c.style.transform=`translate(${p.right?`calc(${p.x}px - 100%)`:p.x+'px'},${p.y}px)`;
+    c.style.filter=o<1?`opacity(${o})`:'';
+   });
+   // The film in front: its Caslon title crossing its edge. Between two spreads one title leaves and the next arrives.
+   const k=t<.5?mod(A):mod(B),S=t<.5?SA:SB,o=t<.5?1-smooth(0,.5,t):smooth(.5,1,t);
+   if(shown!==k){shown=k;ts.set(films[k])}
+   box=ts.place(S.title.x,S.title.y,T,S.title.room);
+   const HR=rects[k];
+   ts.lightBox.style.clipPath=inset(HR,W,H);
+   for(const e of [ts.ink.parentNode,ts.lightBox])e.style.opacity=o;
+   const line=narrow?16.5:19.5,cx=S.title.mx??box.left,cy=box.bottom+T*.3,fw=ts.fmts[0].offsetWidth,cw=ts.client.offsetWidth;
+   ts.meta(cx,cy,Math.max(cx,cx+cw-fw),cy+line);ts.client.style.opacity=o;
+  }});
+ L.films.forEach((f,j)=>{
+  const c=document.createElement('a');c.className='cap vx';c.href='/films/'+f.slug+'/';c.textContent=f.title;
+  c.addEventListener('click',e=>{e.preventDefault();L.choose(j)});
+  // A print and its title answer each other under the pointer.
+  const hot=on=>c.classList.toggle('hot',on);
+  c.addEventListener('pointerenter',()=>hot(true));c.addEventListener('pointerleave',()=>hot(false));
+  L.frames[j].addEventListener('pointerenter',()=>hot(true));L.frames[j].addEventListener('pointerleave',()=>hot(false));
+  root.append(c);caps.push(c);
+ });
+ ts=titles(root);ts.set(L.films[L.active]);shown=L.active;
+ L.redraw();
+ const layer=document.createElement('div');
+ return {L,ratios:RATIOS,base:100,ink:ts.ink,light:ts.light,lightBox:ts.lightBox,fmts:ts.fmts,client:ts.client,
+  get title(){return box},
+  ui:[],
+  // Going in, the contents leave with their prints.
+  away(e){caps.forEach(c=>{c.style.opacity=e>0?String(Math.max(0,1-e*4)):''})},
+  focus(){caps[L.active]?.focus({preventScroll:true})},
+  build:make};
+}
+
+const root=document.getElementById('lab');
+let build;
+await viewFilms(root,{view:async(r,o)=>{const v=await view(r,o);build=v.build;return v},build:c=>build(c)});
+</script>
+</body></html>

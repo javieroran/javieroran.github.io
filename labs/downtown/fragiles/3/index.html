@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles 03, Tres — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Tres. Three lives that might never have crossed, as three lines drawn through one night, left to right. Far apart
+   at first; for the length of the night they run close, almost touching, and the words live in the room they leave;
+   in the morning they go on, apart, but not as far as they began. The lines are drawn as far as the night has gone:
+   what is ahead of the reader has not happened yet. */
+:root{--bg:#0c0e12;--ink:#ece6da;--line:236,230,218;--inv:1}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink)}
+.chrome{color:var(--ink)}
+.spacer{width:1px}
+.stage{position:fixed;inset:0;overflow:hidden}
+.track{position:absolute;top:0;left:0;height:100%;will-change:transform}
+.track svg{position:absolute;left:0;top:0;height:100%;overflow:visible;pointer-events:none}
+.track path{fill:none;stroke:rgba(var(--line),.82);stroke-width:1.15;stroke-linecap:round}
+.head{position:absolute;left:0;top:0;font:400 12px/1 Syne,sans-serif;white-space:nowrap;pointer-events:none;transform:translate(var(--x),var(--y));transition:opacity .6s}
+.head::before{content:'';position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.head span{position:absolute;left:12px;top:-6px}
+.head.h0 span{top:-17px}.head.h2 span{top:6px}
+
+.blk{position:absolute;top:0;left:0}
+.cas{font-family:'Libre Caslon Text',Georgia,serif}
+.small{font:400 12px/1.5 Syne,sans-serif;opacity:.7}
+.open .logline{font:400 clamp(28px,3.6vw,64px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em;max-width:17ch;margin:0;text-wrap:balance}
+.open h1,.end .title{font:italic 400 clamp(84px,15vw,270px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:.2em 0 .18em -.04em}
+.open .by{display:flex;gap:2em;flex-wrap:wrap}
+.person b{display:block;font:800 clamp(40px,6.4vw,116px)/.92 Syne,sans-serif;letter-spacing:-.035em}
+.person span{display:block;margin-top:.55em;font:400 clamp(16px,1.3vw,21px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:24ch}
+.meet .line{margin:0;font:400 clamp(24px,2.9vw,50px)/1.16 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em;text-wrap:balance}
+.h h2{margin:0;white-space:nowrap;font:italic 400 clamp(60px,8vw,150px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
+.h p{margin:0 0 .6em}
+.para p{margin:0;font:400 clamp(17px,1.42vw,23px)/1.5 'Libre Caslon Text',Georgia,serif}
+.dev h2{margin:.2em 0 .5em;font:italic 400 clamp(44px,5vw,90px)/.95 'Libre Caslon Text',Georgia,serif;letter-spacing:-.035em}
+.dev p{margin:0 0 .7em;font:400 clamp(17px,1.4vw,23px)/1.42 'Libre Caslon Text',Georgia,serif;max-width:32ch}
+.dev .cimaText{font:400 13px/1.55 Syne,sans-serif;opacity:.7;max-width:48ch}
+.dev a{display:block;width:fit-content;margin-top:.45em;font:400 13px/1.5 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em}
+.end{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:0 5vw}
+.end .title{margin:.1em 0 0 -.04em}
+.end .ask{max-width:32ch;font:400 clamp(17px,1.4vw,23px)/1.42 'Libre Caslon Text',Georgia,serif;padding-bottom:3vh}
+.end .ask p{margin:0 0 .5em}
+.end .mail{display:inline-block;margin-top:.8em;font:italic 400 clamp(26px,2.7vw,48px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
+
+/* The chapters, as in the original Frágiles: a horizontal walk. */
+.rail{position:fixed;z-index:15;left:var(--m);right:var(--m);bottom:var(--m);display:flex;gap:1.4em;font:400 12px/1 Syne,sans-serif;color:var(--ink)}
+.rail button{opacity:.5;min-height:30px;transition:opacity .3s}
+.rail button:hover,.rail button.on{opacity:1}
+.rail button.on{text-decoration:underline;text-underline-offset:.4em;text-decoration-thickness:1px}
+.rail .hint{margin-left:auto;opacity:.5;align-self:center}
+@media (max-width:760px){
+ .end{grid-template-columns:1fr}
+ .rail{gap:.9em;overflow-x:auto;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+ .rail .hint{display:none}
+ .rail button{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<div class="spacer" aria-hidden="true"></div>
+<div class="stage">
+ <div class="track">
+  <svg aria-hidden="true"><path/><path/><path/></svg>
+  <div class="blk open" data-b="open"><p class="logline" data-t="logline"></p><h1 data-t="title"></h1><div class="by small"><span data-t="author"></span><span data-t="kicker"></span></div></div>
+  <div class="blk person" data-b="p0"><b data-t="people.0.0"></b><span data-t="people.0.1"></span></div>
+  <div class="blk person" data-b="p1"><b data-t="people.1.0"></b><span data-t="people.1.1"></span></div>
+  <div class="blk person" data-b="p2"><b data-t="people.2.0"></b><span data-t="people.2.1"></span></div>
+  <div class="blk meet" data-b="meet"><p class="small" data-t="encounter" style="margin-bottom:1.4em"></p><p class="line" data-t="meeting"></p></div>
+  <div class="blk h" data-b="careh"><p class="small" data-t="note"></p><h2 data-t="care"></h2></div>
+  <div class="blk para" data-b="care0"><p data-t="careText.0"></p></div>
+  <div class="blk para" data-b="care1"><p data-t="careText.1"></p></div>
+  <div class="blk h" data-b="camh"><p class="small" data-t="note"></p><h2 data-t="camera"></h2></div>
+  <div class="blk para" data-b="cam0"><p data-t="cameraText.0"></p></div>
+  <div class="blk para" data-b="cam1"><p data-t="cameraText.1"></p></div>
+  <div class="blk para" data-b="cam2"><p data-t="cameraText.2"></p></div>
+  <div class="blk dev" data-b="dev"><p class="small" data-t="facts"></p><h2 data-t="dev"></h2><p data-t="producer"></p><p data-t="cima"></p><p class="cimaText" data-t="cimaText"></p>
+   <a data-link="0" target="_blank" rel="noopener noreferrer" data-t="links.0.0"></a><a data-link="1" target="_blank" rel="noopener noreferrer" data-t="links.1.0"></a></div>
+  <div class="blk end" data-b="end"><div><p class="small" data-t="enquiries"></p><p class="title" data-t="title" aria-hidden="true"></p></div><div class="ask"><p data-t="ask"></p><p data-t="more"></p><a class="mail"></a></div></div>
+  <div class="head h0" aria-hidden="true"><span data-t="people.0.0"></span></div>
+  <div class="head h1" aria-hidden="true"><span data-t="people.1.0"></span></div>
+  <div class="head h2" aria-hidden="true"><span data-t="people.2.0"></span></div>
+ </div>
+</div>
+<nav class="rail" aria-label="Chapters"></nav>
+<script type="module">
+import {T,EMAIL,MAILTO,chrome,fonts,reduced,clamp,t} from '../shared.js';
+document.querySelectorAll('[data-link]').forEach(a=>a.href=T.links[+a.dataset.link][1]);
+const mail=document.querySelector('.mail');mail.href=MAILTO;mail.textContent=EMAIL;
+chrome();
+await fonts();
+
+// The layout of the night, in widths of the screen (x) and heights of it (y). Desktop and phone have their own.
+const WIDE={len:10.5,end:9.3,day:[8.1,9.5],
+ b:{open:[.07,.2,46],p0:[1.15,-.285,30],p1:[1.6,-.5,30],p2:[2.05,.74,30],meet:[2.6,.12,34],careh:[3.55,.1,40],care0:[3.55,.31,30],care1:[4.27,.31,30],
+  camh:[6.0,.1,40],cam0:[6.0,.53,27],cam1:[6.62,.53,27],cam2:[7.24,.53,27],dev:[7.95,.47,36],end:[9.56,.12,86]},
+ L:[[[1.05,.3],[2.0,.33],[2.9,.6],[3.4,.6],[5.3,.6],[5.85,.36],[7.6,.36],[8.5,.26],[9.3,.24]],
+    [[1.05,.52],[2.0,.53],[2.9,.63],[3.4,.635],[5.3,.635],[5.85,.395],[7.6,.395],[8.5,.33],[9.3,.36]],
+    [[1.05,.82],[2.0,.72],[2.9,.66],[3.4,.67],[5.3,.67],[5.85,.43],[7.6,.43],[8.5,.4],[9.3,.5]]]};
+const NARROW={len:11,end:8.85,day:[8.6,10],
+ b:{open:[.08,.2,84],p0:[1.1,-.33,80],p1:[1.75,-.55,80],p2:[2.4,-.57,80],meet:[3.1,.2,84],careh:[4,.15,84],care0:[4,.3,84],care1:[5,.17,84],
+  camh:[6,.15,84],cam0:[6,.3,84],cam1:[7,.2,84],cam2:[8,.2,84],dev:[9,.17,84],end:[10.05,.17,84]},
+ L:[[[1.0,.36],[1.75,.38],[2.4,.6],[3.1,.66],[3.9,.76],[8.0,.77],[8.85,.74]],
+    [[1.0,.56],[1.75,.58],[2.4,.66],[3.1,.68],[3.9,.79],[8.0,.8],[8.85,.82]],
+    [[1.0,.86],[1.75,.84],[2.4,.8],[3.1,.7],[3.9,.82],[8.0,.83],[8.85,.9]]]};
+const CHAPTERS=[['title','open'],['encounter','p0'],['care','careh'],['camera','camh'],['dev','dev'],['enquiries','end']];
+
+const track=document.querySelector('.track'),svg=track.querySelector('svg'),paths=[...svg.querySelectorAll('path')],heads=[...track.querySelectorAll('.head')];
+const blocks=Object.fromEntries([...track.querySelectorAll('[data-b]')].map(e=>[e.dataset.b,e]));
+const spacer=document.querySelector('.spacer'),rail=document.querySelector('.rail'),root=document.documentElement.style;
+let Lay,W,H,pts=[],len=0;
+// A smooth line through the points (Catmull-Rom), sampled every few pixels so it can be drawn as far as the night has gone.
+function sample(P){const out=[],q=P.map(([x,y])=>[x*W,y*H]);
+ for(let i=0;i<q.length-1;i++){const p0=q[i-1]||q[i],p1=q[i],p2=q[i+1],p3=q[i+2]||p2,n=Math.max(2,Math.ceil((p2[0]-p1[0])/6));
+  for(let s=0;s<n;s++){const u=s/n,u2=u*u,u3=u2*u,f=(a,b,c,d)=>.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);out.push([f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])])}}
+ out.push(q[q.length-1]);return out}
+function layout(){
+ W=innerWidth;H=innerHeight;Lay=W<=760?NARROW:WIDE;len=Lay.len*W;
+ track.style.width=len+'px';svg.setAttribute('width',len);svg.setAttribute('height',H);
+ spacer.style.height=(len-W+H)+'px';
+ for(const [k,[x,y,w]] of Object.entries(Lay.b)){const e=blocks[k];e.style.width=w+'vw';e.style.left=x*W+'px';
+  if(y<0){e.style.top='auto';e.style.bottom=(1+y)*H+'px'}else{e.style.top=y*H+'px';e.style.bottom='auto'}}
+ pts=Lay.L.map(sample);
+ rail.innerHTML=CHAPTERS.map(([k,b])=>`<button type="button" data-b="${b}">${t(T[k])}</button>`).join('')+`<span class="hint">${t(['Scroll to walk through the night','Desplázate para recorrer la noche'])}</span>`;
+ rail.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>scrollTo({top:Math.max(0,Lay.b[btn.dataset.b][0]*W-.06*W),behavior:reduced?'auto':'smooth'})));
+ frame();
+}
+const NIGHT=[12,14,18],DAY=[244,241,234],IVORY=[236,230,218],INK=[21,20,18];
+const mix=(a,b,x)=>a.map((v,i)=>Math.round(v+(b[i]-v)*x));
+let shown=-1;
+function frame(){
+ const sx=clamp(scrollY,0,len-W);track.style.transform=`translate3d(${-sx}px,0,0)`;
+ // Now: how far the night has gone. The lines are drawn up to it; their names walk at its head.
+ const now=sx+W*(W<=760?.78:.62);
+ pts.forEach((P,i)=>{let d='',last=null;for(const p of P){if(p[0]>now)break;d+=(d?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);last=p}
+  paths[i].setAttribute('d',d);const h=heads[i];
+  if(last){h.style.setProperty('--x',last[0]+'px');h.style.setProperty('--y',last[1]+'px')}
+  h.style.opacity=last&&now<Lay.end*W+W*.02?1:0});
+ // The words come into the light from the right and leave it on the left.
+ for(const e of Object.values(blocks)){const x=e.offsetLeft-sx,w=e.offsetWidth;e.style.opacity=reduced?1:Math.min(clamp((W*1.02-x)/(W*.32)),clamp((x+w*.8)/(W*.3))).toFixed(3)}
+ // Morning.
+ const day=clamp((now/W-Lay.day[0])/(Lay.day[1]-Lay.day[0])),k=day*day*(3-2*day);
+ root.setProperty('--bg',`rgb(${mix(NIGHT,DAY,k)})`);root.setProperty('--ink',`rgb(${mix(IVORY,INK,k)})`);root.setProperty('--line',mix(IVORY,INK,k).join(','));root.setProperty('--inv',(1-k).toFixed(3));
+ // The chapter we are in.
+ let on=0;CHAPTERS.forEach(([,b],i)=>{if(Lay.b[b][0]*W<=sx+W*.5)on=i});
+ if(on!==shown){shown=on;rail.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===on))}
+ else rail.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===on));
+}
+let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;frame()})},{passive:true});
+addEventListener('resize',layout);addEventListener('fragiles-lang',layout);
+// A sideways swipe on a trackpad walks too.
+addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey){e.preventDefault();scrollBy(0,e.deltaX)}},{passive:false});
+// Keys walk a screen at a time.
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1,PageDown:1,PageUp:-1}[e.key];if(d){e.preventDefault();scrollBy({top:d*W*.8,behavior:reduced?'auto':'smooth'})}});
+layout();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact 01, Mirada — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../contact.css">
+<style>
+/* 01 — Mirada. A film that ends on a look to camera hands the last moment to the audience: The 400 Blows, Antoine
+   at the sea, turning. Mar's archive is full of people who looked back at her. Here they are cut together the way the
+   Home cuts her films, hard, one after another, each one looking at the visitor, and over them her address set as the
+   Home sets its doors, across the whole frame. The cursor is the playhead, as on the Home; left alone, it plays. The
+   people and the films end; the address stays. Below, in a band of black, everything else, plain. */
+html,body{background:#000;color:#fff}
+:root{--ink:#fff;--inv:1}
+body{min-height:100vh}
+.frame{position:relative;height:72vh;height:72svh;overflow:hidden;background:#000}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.frame img.on{visibility:visible}
+.mail{position:absolute;left:var(--m);right:var(--m);bottom:-.13em;margin:0;font-weight:800;letter-spacing:-.035em;line-height:1;white-space:nowrap;z-index:5}
+.mail a{display:inline-block;transition:opacity .2s}
+.mail a:hover{opacity:.82}
+.band{position:relative;padding:calc(var(--m)*2.2) var(--m) calc(var(--m)*1.4);display:grid;grid-template-columns:repeat(12,1fr);gap:var(--m);font-size:13px;line-height:1.45;letter-spacing:.005em}
+.band h2{margin:0 0 .55em;font-size:inherit;font-weight:400;opacity:.5}
+.band .co{font-weight:800}
+.band p{margin:0}
+.band a.e{display:block}
+.band a.e:hover,.band a.co:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.who{grid-column:1/4}.r1{grid-column:4/7}.r2{grid-column:7/9}.r3{grid-column:9/11}.fol{grid-column:11/13}
+.who .role{font-family:'Libre Caslon Text',serif;font-style:italic;font-size:19px;line-height:1.25;margin-bottom:.25em}
+.copy{margin-top:.8em;opacity:.55;font-size:12px}.copy:hover{opacity:1}
+@media (max-width:760px){
+ .frame{height:62vh;height:62svh}
+ .band{grid-template-columns:1fr 1fr;row-gap:calc(var(--m)*1.3)}
+ .who{grid-column:1/3}.r1{grid-column:1/2}.r2{grid-column:2/3}.r3{grid-column:1/2}.fol{grid-column:2/3}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Contact</h1>
+<section class="frame" aria-label="People from Mar's archive, looking back"><p class="mail"></p></section>
+<section class="band" aria-label="Contact details"></section>
+<script type="module">
+import {MAIL,ROLE,PLACE,REPS,SOCIAL,ext,chrome,copy,fit} from '../data.js';
+chrome(document.body);
+const frame=document.querySelector('.frame'),mail=document.querySelector('.mail'),band=document.querySelector('.band');
+// The ones who looked back, in the order of the cut. Each is Mar's, from her archive, whole file, no treatment.
+const LOOKS=['16','02','04','06','09','00','46'];
+const cat=await fetch('/media/archive/catalog.json').then(r=>r.json());
+const imgs=LOOKS.map((n,i)=>{const c=cat['home-'+n];const im=document.createElement('img');im.alt='';im.decoding='async';
+ im.sizes='100vw';im.srcset=c.srcset;im.src=c.src;if(i===0)im.classList.add('on');frame.prepend(im);return im});
+mail.innerHTML=`<a href="mailto:${MAIL}">${MAIL}</a>`;
+band.innerHTML=`<div class="who"><p class="role">${ROLE}</p><p>${PLACE}</p><button class="copy" type="button">Copy</button></div>`+
+ REPS.map((r,i)=>`<div class="r${i+1}"><h2>${r.territory}</h2>${r.href?`<a class="co" href="${r.href}" ${ext}>${r.company}</a>`:`<p class="co">${r.company}</p>`}`+
+ r.people.map(([n,e])=>`<p>${n}</p>${e?`<a class="e" href="mailto:${e}">${e}</a>`:''}`).join('')+`</div>`).join('')+
+ `<div class="fol"><h2>Follow</h2>${SOCIAL.map(([t,h])=>`<a class="e" href="${h}" ${ext}>${t}</a>`).join('')}</div>`;
+const cp=band.querySelector('.copy');cp.setAttribute('aria-label','Copy '+MAIL);cp.addEventListener('click',()=>copy(MAIL,cp));
+function size(){const w=innerWidth-2*parseFloat(getComputedStyle(mail).left);mail.style.fontSize=fit(MAIL,'800 {s} Syne',w*1.035)+'px'}
+// The cut. The cursor across the frame is the playhead; left alone it plays at the Home's pace.
+let at=0,auto=true,last=0,idle=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function cut(i){i=(i+LOOKS.length)%LOOKS.length;if(i===at)return;imgs[at].classList.remove('on');imgs[i].classList.add('on');at=i}
+frame.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;auto=false;clearTimeout(idle);idle=setTimeout(()=>auto=true,2600);
+ cut(Math.min(LOOKS.length-1,Math.floor(e.clientX/innerWidth*LOOKS.length)))});
+function play(t){if(auto&&!reduce&&t-last>1250){last=t;cut(at+1)}requestAnimationFrame(play)}
+addEventListener('resize',size);await document.fonts.ready;size();requestAnimationFrame(play);
+</script>
+</body></html>

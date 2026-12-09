@@ -1,15 +1,16 @@
 // Shared by the three entrance labs: where each door leads, and Mar's own material for each one.
 // Nothing here is written for the labs: titles, texts and photographs come from the site as it is.
 import {A} from '/labs/downtown/about/content.js';
+import {ROUTES} from '/labs/downtown/routes.js';
 export {write} from '/labs/downtown/home/manifesto.js';
 import {ALT} from '/labs/downtown/home/manifesto.js';
 
 export const DOORS={
- work:{label:'View Films',href:'/labs/downtown/inside/1/'},
- about:{label:'About',href:'/labs/downtown/about/3/'},
- archive:{label:'Archive',href:'/labs/downtown/archive/'},
- fragiles:{label:'Frágiles',href:'/fragiles/'},
- contact:{label:'Contact',href:'/contact/'},
+ work:{label:'View Films',href:ROUTES.work},
+ about:{label:'About',href:ROUTES.about},
+ archive:{label:'Archive',href:ROUTES.archive},
+ fragiles:{label:'Frágiles',href:ROUTES.fragiles},
+ contact:{label:'Contact',href:ROUTES.contact},
 };
 export const ORDER=['work','about','archive','fragiles','contact'];
 

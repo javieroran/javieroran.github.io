@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles 01D, Puerta — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Una noche, 01D: Puerta. After Anthony McCall's solid light and the oldest light in night cinema: a door left ajar
+   off frame. Its light comes in as a blade, sharp at the door and softer as it travels, visible in the air it crosses.
+   It opens as the page does, turns towards whatever is being read, and widens or narrows with it. Now and then someone
+   passes in the corridor and the blade darkens for a moment. In the morning it is still on, faint on the paper. */
+:root{--bg:#050506;--ink:#f2efe9;--inv:1}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink)}
+.chrome{color:var(--ink)}
+/* The light: how much each word receives (multiplied), and the light itself in the air (screened). */
+canvas.shade,canvas.air{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;display:block}
+canvas.shade{z-index:2;mix-blend-mode:multiply}
+canvas.air{z-index:3;mix-blend-mode:screen}
+/* In the day, paper under the signature and the doors. */
+.chrome::before{content:'';position:absolute;z-index:-1;inset:0 0 -40px;pointer-events:none;background:linear-gradient(rgba(246,244,239,var(--paper,0)) 62%,rgba(246,244,239,0))}
+.kelvin{position:fixed;z-index:21;right:var(--m);bottom:var(--m);font:400 11px/1.4 Syne,sans-serif;letter-spacing:.02em;opacity:.55;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
+
+main{position:relative;z-index:1}
+section{position:relative;padding:0 var(--m)}
+.b{position:relative;opacity:0;transform:translateY(14px);transition:opacity 1.4s cubic-bezier(.2,.6,.2,1),transform 1.6s cubic-bezier(.2,.6,.2,1)}
+.b.lit{opacity:1;transform:none}
+.small{font:400 12px/1.5 Syne,sans-serif;letter-spacing:.01em}
+.cas{font-family:'Libre Caslon Text',Georgia,serif}
+
+.open{min-height:175svh;padding-top:38svh}
+.open .logline{font:400 clamp(30px,4.7vw,84px)/1.08 'Libre Caslon Text',Georgia,serif;letter-spacing:-.018em;max-width:16ch;margin:0 0 0 8vw;text-wrap:balance}
+.open .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:38svh 0 0 -.03em}
+.open .by{display:flex;gap:2.4em;flex-wrap:wrap;margin:5svh 0 0 1vw}
+
+.three{padding-top:34svh;min-height:150svh}
+.three h2{margin:0 0 9svh 8vw}
+.three ol{list-style:none;margin:0;padding:0}
+.three li{margin:0 0 13svh}
+.three li:nth-child(1){margin-left:4vw}.three li:nth-child(2){margin-left:34vw}.three li:nth-child(3){margin-left:16vw}
+.three b{display:block;font:800 clamp(44px,7.4vw,132px)/.92 Syne,sans-serif;letter-spacing:-.035em}
+.three span{display:block;margin-top:.7em;font:400 clamp(17px,1.4vw,23px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:24ch}
+.meet{padding-top:24svh;padding-bottom:30svh}
+.meet p{font:400 clamp(26px,3.3vw,58px)/1.16 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em;max-width:20ch;margin:0 0 0 30vw;text-wrap:balance}
+
+.note{padding-top:22svh;padding-bottom:18svh}
+.note h2{display:flex;gap:1.4em;align-items:baseline;margin:0 0 8svh}
+.note h2 b{font:italic 400 clamp(64px,10vw,180px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
+.note p{font:400 clamp(19px,1.62vw,27px)/1.48 'Libre Caslon Text',Georgia,serif;max-width:32ch;margin:0 0 1.2em}
+.care{margin-left:6vw}.care p{margin-left:30vw}
+.camera{margin-left:6vw}.camera h2{margin-left:34vw}.camera p:nth-of-type(1){margin-left:2vw}.camera p:nth-of-type(2){margin-left:22vw}.camera p:nth-of-type(3){margin-left:12vw}
+
+/* Morning. */
+.dev{padding-top:30svh;padding-bottom:12svh;display:grid;grid-template-columns:1fr 1fr;gap:6vh 6vw}
+.dev .head{grid-column:1/-1}
+.dev h2{font:italic 400 clamp(54px,7vw,124px)/.95 'Libre Caslon Text',Georgia,serif;letter-spacing:-.035em;margin:.25em 0 0}
+.dev .facts p{font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:30ch;margin:0 0 .9em}
+.dev .facts .cimaText{font:400 13px/1.55 Syne,sans-serif;max-width:46ch;opacity:.7}
+.dev .facts a{display:block;width:fit-content;margin-top:.6em;font:400 13px/1.5 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em}
+.end{min-height:100svh;padding-top:16svh;padding-bottom:22svh;display:flex;flex-direction:column;justify-content:center}
+.end .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:0 0 6svh -.03em}
+.end .ask{margin-left:44vw;max-width:34ch;font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif}
+.end .ask p{margin:0 0 .5em}
+.end .mail{display:inline-block;margin-top:1.1em;font:italic 400 clamp(26px,2.9vw,50px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
+
+@media (max-width:760px){
+ .open .logline{margin-left:0}
+ .three li:nth-child(n){margin-left:0}.three li:nth-child(2){margin-left:14vw}.three li:nth-child(3){margin-left:6vw}
+ .three h2{margin-left:0}
+ .meet p{margin-left:8vw}
+ .care,.camera{margin-left:0}.care p,.camera h2,.camera p:nth-of-type(n){margin-left:0}
+ .note h2{flex-direction:column;gap:.6em}
+ .dev{grid-template-columns:1fr}
+ .end .ask{margin-left:8vw}
+ :root{--rx:96vw;--ry:40vh}
+}
+@media (prefers-reduced-motion:reduce){.b{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main>
+ <section class="open" data-k="6500">
+  <p class="b logline" data-t="logline"></p>
+  <h1 class="b title" data-t="title"></h1>
+  <div class="b by small"><span data-t="author"></span><span data-t="kicker"></span></div>
+ </section>
+ <section class="three" data-k="2000" aria-labelledby="enc">
+  <h2 class="b small" id="enc" data-t="encounter"></h2>
+  <ol>
+   <li class="b"><b data-t="people.0.0"></b><span data-t="people.0.1"></span></li>
+   <li class="b"><b data-t="people.1.0"></b><span data-t="people.1.1"></span></li>
+   <li class="b"><b data-t="people.2.0"></b><span data-t="people.2.1"></span></li>
+  </ol>
+ </section>
+ <section class="meet" data-k="2300"><p class="b" data-t="meeting"></p></section>
+ <section class="note care" data-k="2700" aria-labelledby="care">
+  <h2 class="b" id="care"><b data-t="care"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="careText.0"></p><p class="b" data-t="careText.1"></p>
+ </section>
+ <section class="note camera" data-k="2400" aria-labelledby="cam">
+  <h2 class="b" id="cam"><b data-t="camera"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="cameraText.0"></p><p class="b" data-t="cameraText.1"></p><p class="b" data-t="cameraText.2"></p>
+ </section>
+ <section class="dev" data-k="5200" aria-labelledby="dev">
+  <div class="head b"><p class="small" data-t="facts"></p><h2 id="dev" data-t="dev"></h2></div>
+  <div class="facts b">
+   <p data-t="producer"></p><p data-t="cima"></p><p class="cimaText" data-t="cimaText"></p>
+   <a href="" data-link="0" target="_blank" rel="noopener noreferrer" data-t="links.0.0"></a>
+   <a href="" data-link="1" target="_blank" rel="noopener noreferrer" data-t="links.1.0"></a>
+  </div>
+ </section>
+ <section class="end" data-k="6500" data-day aria-labelledby="enq">
+  <p class="b small" id="enq" data-t="enquiries"></p>
+  <p class="b title" data-t="title" aria-hidden="true"></p>
+  <div class="b ask"><p data-t="ask"></p><p data-t="more"></p><a class="mail" href=""></a></div>
+ </section>
+</main>
+<div class="kelvin" aria-hidden="true"></div>
+<script id="fs" type="x-shader/x-fragment">
+uniform vec2 uSrc;uniform float uAng,uW,uI,uOcc,uOccA;
+void main(){
+ vec2 q=px(),v=q-uSrc;float r=length(v),a=atan(v.y,v.x);
+ float da=mod(a-uAng+3.14159,6.28318)-3.14159;
+ // a door's edge: sharp near it, softer the further the light goes
+ float pen=.003+uRes.y*.022/r;
+ float m=1.-smoothstep(uW-pen,uW+pen,abs(da));
+ // someone in the corridor
+ float o=1.-uOccA*(1.-smoothstep(.02,.07,abs(da-uOcc)));
+ m*=o;
+ float fall=1./(1.+r/(uRes.x*.75));
+ vec3 E=uC*uI*m*fall*uPow;
+ // the air it crosses: slow, large, never a texture
+ float haze=.78+.22*vn(q*.0013+vec2(uT*.012,-uT*.008))+.08*vn(q*.0035-vec2(uT*.02,0.));
+ // the two long edges of the blade, where the plane of light is seen side-on
+ float edge=exp(-pow((abs(da)-uW)*r/(1.4+r*.004),2.))*smoothstep(.0,.06,uW)*o;
+ vec3 air=uC*uI*uPow*fall*(m*haze*.075+edge*.05);
+ air=pow(tone(air*1.6),vec3(.9));
+ vec3 Ls=tone(E*2.6);
+ vec3 sh=.3+.7*mix(vec3(lum(Ls)),Ls,.12)*1.05;
+ // morning: the light from the hall is still on, faint and warm on the paper
+ vec3 dayS=mix(vec3(1.),vec3(1.,.9,.78),m*fall*.42*uI);
+ emit(mix(sh,dayS,uDay),air*(1.-uDay));
+}
+</script>
+<script type="module">
+import {luz,temp,mix,clamp,smooth} from '../luz.js';
+let ang=null,w=.1,occ=-9,occA=0,next=14+Math.random()*10,pass=null;
+luz({intro:2.8,fs:document.getElementById('fs').textContent,frame(st){
+ const {W,H,t,dt}=st,mob=W<=760;
+ const src=mob?[-W*.35,H*.06]:[-W*.2,H*.16];
+ // aim at what is being read, and open wide enough to hold it
+ let ta=Math.atan2(st.focus[1]-src[1],st.focus[0]-src[0]),tw=.12;
+ if(st.rect){const r=st.rect,c=[[r.left,r.top],[r.left,r.bottom],[Math.min(r.right,r.left+W*.6),r.top],[Math.min(r.right,r.left+W*.6),r.bottom]];
+  const as=c.map(p=>Math.atan2(p[1]-src[1],p[0]-src[0]));ta=(Math.min(...as)+Math.max(...as))/2;tw=(Math.max(...as)-Math.min(...as))/2+.045}
+ tw=clamp(tw,.07,.42);
+ if(ang==null)ang=ta;const k=1-Math.exp(-dt*1.6);ang+=(ta-ang)*k;w+=(tw-w)*k;
+ // the door opening, at first
+ const open=st.reduced?1:smooth(clamp((t-.4)/2.4));
+ // a passer-by, every so often
+ if(!st.reduced&&t>next&&!pass){pass={t0:t,d:2.6+Math.random()*1.4,dir:Math.random()<.5?-1:1};next=t+18+Math.random()*16}
+ if(pass){const p=(t-pass.t0)/pass.d;if(p>=1){pass=null;occA=0}else{occ=ang+pass.dir*(w+.12)*(1-2*p);occA=.62*Math.sin(Math.PI*p)}}
+ return {uSrc:src,uAng:ang,uW:w*open,uI:1.25,uC:temp(st.n.k),uOcc:occ,uOccA:occA}
+}});
+</script>
+</body>
+</html>

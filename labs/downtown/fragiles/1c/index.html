@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles 01C, Campo — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Una noche, 01C: Campo. After James Turrell: no lamp and no beam, only the light itself, a field of colour that fills the
+   frame and that the words are inside. It is the sky over the city as the night goes: the blue after sunset, the orange the
+   streets throw up into it, the warmth of a room, the dark before dawn, the first pale light. It changes too slowly to
+   see it change, as the eye adapts; reading carries it on. */
+:root{--bg:#050506;--ink:#f2efe9;--inv:1}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink)}
+.chrome{color:var(--ink)}
+/* The light: how much each word receives (multiplied), and the light itself in the air (screened). */
+canvas.shade,canvas.air{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;display:block}
+canvas.shade{z-index:2;mix-blend-mode:multiply}
+canvas.air{z-index:3;mix-blend-mode:screen}
+/* In the day, paper under the signature and the doors. */
+.chrome::before{content:'';position:absolute;z-index:-1;inset:0 0 -40px;pointer-events:none;background:linear-gradient(rgba(246,244,239,var(--paper,0)) 62%,rgba(246,244,239,0))}
+.kelvin{position:fixed;z-index:21;right:var(--m);bottom:var(--m);font:400 11px/1.4 Syne,sans-serif;letter-spacing:.02em;opacity:.55;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
+
+main{position:relative;z-index:1}
+section{position:relative;padding:0 var(--m)}
+.b{position:relative;opacity:0;transform:translateY(14px);transition:opacity 1.4s cubic-bezier(.2,.6,.2,1),transform 1.6s cubic-bezier(.2,.6,.2,1)}
+.b.lit{opacity:1;transform:none}
+.small{font:400 12px/1.5 Syne,sans-serif;letter-spacing:.01em}
+.cas{font-family:'Libre Caslon Text',Georgia,serif}
+
+.open{min-height:175svh;padding-top:38svh}
+.open .logline{font:400 clamp(30px,4.7vw,84px)/1.08 'Libre Caslon Text',Georgia,serif;letter-spacing:-.018em;max-width:16ch;margin:0 0 0 8vw;text-wrap:balance}
+.open .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:38svh 0 0 -.03em}
+.open .by{display:flex;gap:2.4em;flex-wrap:wrap;margin:5svh 0 0 1vw}
+
+.three{padding-top:34svh;min-height:150svh}
+.three h2{margin:0 0 9svh 8vw}
+.three ol{list-style:none;margin:0;padding:0}
+.three li{margin:0 0 13svh}
+.three li:nth-child(1){margin-left:4vw}.three li:nth-child(2){margin-left:34vw}.three li:nth-child(3){margin-left:16vw}
+.three b{display:block;font:800 clamp(44px,7.4vw,132px)/.92 Syne,sans-serif;letter-spacing:-.035em}
+.three span{display:block;margin-top:.7em;font:400 clamp(17px,1.4vw,23px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:24ch}
+.meet{padding-top:24svh;padding-bottom:30svh}
+.meet p{font:400 clamp(26px,3.3vw,58px)/1.16 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em;max-width:20ch;margin:0 0 0 30vw;text-wrap:balance}
+
+.note{padding-top:22svh;padding-bottom:18svh}
+.note h2{display:flex;gap:1.4em;align-items:baseline;margin:0 0 8svh}
+.note h2 b{font:italic 400 clamp(64px,10vw,180px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
+.note p{font:400 clamp(19px,1.62vw,27px)/1.48 'Libre Caslon Text',Georgia,serif;max-width:32ch;margin:0 0 1.2em}
+.care{margin-left:6vw}.care p{margin-left:30vw}
+.camera{margin-left:6vw}.camera h2{margin-left:34vw}.camera p:nth-of-type(1){margin-left:2vw}.camera p:nth-of-type(2){margin-left:22vw}.camera p:nth-of-type(3){margin-left:12vw}
+
+/* Morning. */
+.dev{padding-top:30svh;padding-bottom:12svh;display:grid;grid-template-columns:1fr 1fr;gap:6vh 6vw}
+.dev .head{grid-column:1/-1}
+.dev h2{font:italic 400 clamp(54px,7vw,124px)/.95 'Libre Caslon Text',Georgia,serif;letter-spacing:-.035em;margin:.25em 0 0}
+.dev .facts p{font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:30ch;margin:0 0 .9em}
+.dev .facts .cimaText{font:400 13px/1.55 Syne,sans-serif;max-width:46ch;opacity:.7}
+.dev .facts a{display:block;width:fit-content;margin-top:.6em;font:400 13px/1.5 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em}
+.end{min-height:100svh;padding-top:16svh;padding-bottom:22svh;display:flex;flex-direction:column;justify-content:center}
+.end .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:0 0 6svh -.03em}
+.end .ask{margin-left:44vw;max-width:34ch;font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif}
+.end .ask p{margin:0 0 .5em}
+.end .mail{display:inline-block;margin-top:1.1em;font:italic 400 clamp(26px,2.9vw,50px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
+
+@media (max-width:760px){
+ .open .logline{margin-left:0}
+ .three li:nth-child(n){margin-left:0}.three li:nth-child(2){margin-left:14vw}.three li:nth-child(3){margin-left:6vw}
+ .three h2{margin-left:0}
+ .meet p{margin-left:8vw}
+ .care,.camera{margin-left:0}.care p,.camera h2,.camera p:nth-of-type(n){margin-left:0}
+ .note h2{flex-direction:column;gap:.6em}
+ .dev{grid-template-columns:1fr}
+ .end .ask{margin-left:8vw}
+ :root{--rx:96vw;--ry:40vh}
+}
+@media (prefers-reduced-motion:reduce){.b{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main>
+ <section class="open" data-k="6500">
+  <p class="b logline" data-t="logline"></p>
+  <h1 class="b title" data-t="title"></h1>
+  <div class="b by small"><span data-t="author"></span><span data-t="kicker"></span></div>
+ </section>
+ <section class="three" data-k="2000" aria-labelledby="enc">
+  <h2 class="b small" id="enc" data-t="encounter"></h2>
+  <ol>
+   <li class="b"><b data-t="people.0.0"></b><span data-t="people.0.1"></span></li>
+   <li class="b"><b data-t="people.1.0"></b><span data-t="people.1.1"></span></li>
+   <li class="b"><b data-t="people.2.0"></b><span data-t="people.2.1"></span></li>
+  </ol>
+ </section>
+ <section class="meet" data-k="2300"><p class="b" data-t="meeting"></p></section>
+ <section class="note care" data-k="2700" aria-labelledby="care">
+  <h2 class="b" id="care"><b data-t="care"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="careText.0"></p><p class="b" data-t="careText.1"></p>
+ </section>
+ <section class="note camera" data-k="2400" aria-labelledby="cam">
+  <h2 class="b" id="cam"><b data-t="camera"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="cameraText.0"></p><p class="b" data-t="cameraText.1"></p><p class="b" data-t="cameraText.2"></p>
+ </section>
+ <section class="dev" data-k="5200" aria-labelledby="dev">
+  <div class="head b"><p class="small" data-t="facts"></p><h2 id="dev" data-t="dev"></h2></div>
+  <div class="facts b">
+   <p data-t="producer"></p><p data-t="cima"></p><p class="cimaText" data-t="cimaText"></p>
+   <a href="" data-link="0" target="_blank" rel="noopener noreferrer" data-t="links.0.0"></a>
+   <a href="" data-link="1" target="_blank" rel="noopener noreferrer" data-t="links.1.0"></a>
+  </div>
+ </section>
+ <section class="end" data-k="6500" data-day aria-labelledby="enq">
+  <p class="b small" id="enq" data-t="enquiries"></p>
+  <p class="b title" data-t="title" aria-hidden="true"></p>
+  <div class="b ask"><p data-t="ask"></p><p data-t="more"></p><a class="mail" href=""></a></div>
+ </section>
+</main>
+<div class="kelvin" aria-hidden="true"></div>
+<script id="fs" type="x-shader/x-fragment">
+uniform vec3 uTop,uLow;uniform float uI,uBreath,uHz;uniform vec2 uO;
+void main(){
+ vec2 q=px(),r=uRes;
+ // one colour, no direction, no edge: it thickens where the reading is and thins towards the frame,
+ // and its two tones (the night above, the city in it) drift into each other, never as a gradient across the page
+ vec2 d=(q-uO)/vec2(r.x*.85,r.y*.72);
+ float F=exp(-dot(d,d)*1.6);
+ float g=.5+.5*sin(uT*.05+uHz);
+ vec3 C=mix(uLow,uTop,.25+.5*g*(1.-F));
+ vec3 L=C*uI*(.08+.92*F)*uBreath*uPow;
+ vec3 air=pow(tone(L*2.4),vec3(.85));
+ // the words are inside the light: nearly white where it gathers, a little colour, never the field's full hue
+ vec3 tint=normalize(C+1e-4)*1.732;
+ vec3 sh=(.5+.5*F*uPow)*mix(vec3(1.),tint,.07);
+ // the morning: white, with the night's last warmth low in the frame
+ vec3 dayS=mix(vec3(1.),vec3(1.,.93,.86),.3*F);
+ emit(mix(sh,dayS,uDay),air*(1.-uDay));
+}
+</script>
+<script type="module">
+import {luz,hex,mix,smooth} from '../luz.js';
+// The sky of each part of the night, above and below, and how strongly it shows.
+const P=[
+ ['#0c1440','#28308e',.85],  // after sunset, cobalt
+ ['#081030','#c2521a',.8],   // the street's orange thrown up into the sky
+ ['#10061e','#a8221c',.85],  // the encounter, crimson
+ ['#0c0403','#c95a1a',.8],   // a room, inside
+ ['#04060e','#3c1e5e',.75],  // the dark hours, violet
+ ['#1a2a5c','#6c5c8e',.7],   // before dawn
+ ['#f4f2ee','#f4e4d0',1]].map(([a,b,i])=>[hex(a),hex(b),i]);
+luz({intro:4.5,fs:document.getElementById('fs').textContent,frame(st){
+ const a=P[st.n.i],b=P[Math.min(st.n.i+1,P.length-1)],f=st.n.f;
+ const br=st.reduced?1:1+.07*Math.sin(st.t*2*Math.PI/13)+.035*Math.sin(st.t*2*Math.PI/31+1);
+ return {uTop:mix(a[0],b[0],f),uLow:mix(a[1],b[1],f),uI:mix(a[2],b[2],f)*smooth(st.pow),uBreath:br,uHz:0,
+  uO:[st.W*.5+(st.focus[0]-st.W*.5)*.5,st.H*.5+(st.focus[1]-st.H*.5)*.4]}
+}});
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive 05, Hilo — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../archive.css">
+<style>
+/* 05 — Hilo. Tillmans puts side by side pictures that have nothing in common until they are side by side: a body in
+   the air and a face asleep, a sun in a windscreen and a sun behind a tower. Here there is always one picture, whole,
+   in the middle of a dark room, and at the edges of the room, cut by them, the pictures it calls. Each call is
+   Mar's: the same gesture, the same light, the same solitude. Follow one and it comes to the middle and calls others;
+   there is no first and no last, no map, only the thread the visitor spins, which the room keeps in the corner so
+   that it can be walked back. Getting lost here is following one's own eye through hers. */
+html,body{background:#000;color:#fff;overflow:hidden;overscroll-behavior:none}
+.ph{position:fixed;left:0;top:0;padding:0;display:block;transition:transform .95s cubic-bezier(.7,0,.2,1),width .95s cubic-bezier(.7,0,.2,1),height .95s cubic-bezier(.7,0,.2,1),opacity .6s ease}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph.call{cursor:pointer}
+.ph.call:hover,.ph.call:focus-visible{filter:none}
+.ph.call img{transition:opacity .4s}
+.ph.call:hover img{opacity:.86}
+.ph.main{cursor:default}
+.ph.gone{opacity:0;pointer-events:none}
+.ph.instant{transition:none}
+.thread{position:fixed;z-index:300;left:50%;transform:translateX(-50%);bottom:var(--m);display:flex;gap:4px;align-items:flex-end;flex-direction:row-reverse}
+.thread button{height:26px;display:block;opacity:.5;transition:opacity .3s}
+.thread button:hover,.thread button[aria-current=true]{opacity:1}
+.thread img{height:100%;width:auto}
+@media (max-width:760px){.thread{bottom:calc(var(--m) + 34px)}.thread button{height:20px}}
+@media (prefers-reduced-motion:reduce){.ph{transition:opacity .3s}}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Archive</h1>
+<div class="room"></div>
+<nav class="thread" aria-label="The way you came"></nav>
+<script type="module">
+import {photos,HILO,parse,pick,chrome} from '../world.js';
+const by=await photos();
+chrome(document.body);
+const room=document.querySelector('.room'),thread=document.querySelector('.thread');
+const CALLS={};parse(HILO,l=>{const [n,...rest]=l.split(/\s+/);CALLS[n]=rest.slice(0,4).filter(k=>by[k])});
+const els={};
+function el(n){if(els[n])return els[n];const b=document.createElement('button');b.type='button';b.className='ph gone instant';
+ const im=document.createElement('img');im.alt='';im.decoding='async';im.draggable=false;b.append(im);room.append(b);
+ b.addEventListener('click',()=>{if(b.classList.contains('call'))go(n)});return els[n]={b,im,n}}
+// The room: the picture whole in the middle; its four calls at the edges, each half out of the room.
+function slots(){const W=innerWidth,H=innerHeight,narrow=W<=760;
+ return narrow?{main:[.5,.47,W-32,H*.5],s:[[.16,.1,W*.46],[.9,.17,W*.36],[.1,.88,W*.4],[.86,.84,W*.42]]}
+ :{main:[.5,.5,W*.6,H*.74],s:[[.03,.3,W*.22],[.96,.2,W*.19],[.95,.82,W*.26],[.34,.02,W*.15]]}}
+function place(n,cx,cy,bw,bh,fit){const p=by[n],W=innerWidth,H=innerHeight;let w,h;
+ if(fit){w=Math.min(bw,bh*p.r);h=w/p.r}else{w=p.r>=1?bw:bw*.72;h=w/p.r}
+ const e=el(n),x=cx*W-w/2,y=cy*H-h/2;Object.assign(e.b.style,{transform:`translate3d(${x}px,${y}px,0)`,width:w+'px',height:h+'px'});
+ const s=pick(p,w);if(e.im.dataset.s!==s){const fresh=!e.im.dataset.s;e.im.dataset.s=s;if(fresh){e.im.src=p.sources[0].src}const b=new Image();b.onload=()=>{if(e.im.dataset.s===s)e.im.src=s};b.src=s}
+ return e}
+let here=null,way=[];
+function show(n,from){
+ const S=slots(),calls=CALLS[n]||[],keep=new Set([n,...calls]);
+ // a picture that was not in the room comes in from beyond the nearest edge
+ calls.forEach((k,i)=>{const e=el(k);if(e.b.classList.contains('gone')){const [cx,cy,w]=S.s[i];const p=by[k];
+  e.b.classList.add('instant');const ox=cx<.5?-.25:1.25,oy=cy;const ww=p.r>=1?w:w*.72;
+  Object.assign(e.b.style,{transform:`translate3d(${ox*innerWidth-ww/2}px,${oy*innerHeight-ww/p.r/2}px,0)`,width:ww+'px',height:ww/p.r+'px'});
+  e.b.offsetWidth;e.b.classList.remove('instant')}});
+ const m=place(n,S.main[0],S.main[1],S.main[2],S.main[3],true);
+ m.b.className='ph main';m.b.tabIndex=-1;m.b.style.zIndex=2;m.im.alt='Photograph';m.b.setAttribute('aria-label','Photograph');
+ calls.forEach((k,i)=>{const [cx,cy,w]=S.s[i];const e=place(k,cx,cy,w,0,false);e.b.className='ph call';e.b.tabIndex=0;e.b.style.zIndex=1;e.b.setAttribute('aria-label','Follow this photograph')});
+ Object.values(els).forEach(e=>{if(!keep.has(e.n)){e.b.classList.add('gone');e.b.classList.remove('call','main');e.b.tabIndex=-1}});
+ here=n;drawThread();
+ // the next ones are fetched while this one is looked at
+ calls.forEach(k=>(CALLS[k]||[]).forEach(j=>{const im=new Image();im.src=by[j].sources[0].src}));
+}
+function go(n,{push=true}={}){if(n===here)return;way=way.filter(k=>k!==n);way.push(n);if(way.length>9)way.shift();
+ if(push)history.pushState({n},'','#'+n);show(n)}
+function drawThread(){thread.replaceChildren(...way.slice().reverse().map(k=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Back to an earlier photograph');
+ b.setAttribute('aria-current',k===here);const im=document.createElement('img');im.alt='';im.src=by[k].sources[0].src;b.append(im);b.addEventListener('click',()=>go(k));return b}))}
+addEventListener('popstate',e=>{const n=(e.state&&e.state.n)||location.hash.slice(1)||'16';if(by[n])go(n,{push:false})});
+// Keys: the four calls are the four arrows, nearest to where they sit.
+addEventListener('keydown',e=>{const c=CALLS[here]||[];const i={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3}[e.key];if(i!==undefined&&c[i]){e.preventDefault();go(c[i])}
+ else if(e.key==='Backspace'||e.key==='Escape'){history.back()}});
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{Object.values(els).forEach(e=>e.b.classList.add('instant'));show(here);requestAnimationFrame(()=>Object.values(els).forEach(e=>e.b.classList.remove('instant')))},60)});
+const start=location.hash.slice(1);const first=by[start]&&CALLS[start]?start:'16';
+history.replaceState({n:first},'','#'+first);way=[first];show(first);
+requestAnimationFrame(()=>Object.values(els).forEach(e=>e.b.classList.remove('instant')));
+window.hilo={go,here:()=>here};
+</script>
+</body></html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact 05, Créditos — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../contact.css">
+<style>
+/* 05 — Créditos. A film's contact sheet is its end credits: who did what, in the order of the film. Somesuch and
+   Iconoclast lay their contact pages out that way, a role and a name, and at Somesuch the name itself is the
+   address. Here the last shot holds (a night road from Mar's archive, headlights coming) and the credits roll over
+   it, role on the left of the gutter, name on the right, each name its own mail. They roll on their own; the
+   wheel, a finger or the keys take over, and a name under the pointer stops them. When the roll ends, the shot
+   cuts to black and only her address is left. The credits fade before the top so they never run under the
+   signature. */
+html,body{background:#000;color:#fff;height:100%}
+:root{--ink:#fff;--inv:1}
+body{overflow:hidden}
+.shot{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+body.black .shot{visibility:hidden}
+.roll{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 15%,#000 27%,#000 88%,transparent 100%);
+ mask-image:linear-gradient(to bottom,transparent 0,transparent 15%,#000 27%,#000 88%,transparent 100%)}
+.roll::-webkit-scrollbar{display:none}
+.list{padding:100vh 0 0;margin:0;text-shadow:0 0 14px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.5)}
+.c{display:grid;grid-template-columns:1fr 1fr;column-gap:2.4em;margin:0 0 1.15em;font-size:clamp(17px,1.55vw,25px);line-height:1.3}
+.c dt{text-align:right;font-family:'Libre Caslon Text',serif;font-style:italic;opacity:.8}
+.c dd{margin:0;text-align:left;grid-column:2}
+.c dd a,.c dd span.n{font-weight:700;display:inline-block}
+.c dd small{display:block;font-size:.72em;opacity:.65;font-weight:400;letter-spacing:.01em}
+.c dd a:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.gap{height:22vh}
+.by{display:flex;flex-direction:column;align-items:center;margin-bottom:1.6em}
+.by .sig{display:flex;gap:3%;width:min(460px,64vw)}
+.by .sig img{width:48.5%;height:auto;filter:brightness(0) invert(1)}
+.by p{margin:.9em 0 0;font-family:'Libre Caslon Text',serif;font-style:italic;font-size:clamp(17px,1.4vw,22px)}
+.by p+p{margin-top:.3em;font-family:Syne,sans-serif;font-style:normal;font-size:13px;letter-spacing:.02em;opacity:.8}
+.end{height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--m)}
+.end .mail{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.end .mail a{display:inline-block}.end .mail a:hover{opacity:.8}
+.end .copy{margin-top:1.2em;font-size:12px;opacity:.55}.end .copy:hover{opacity:1}
+@media (max-width:760px){
+ .c{grid-template-columns:1fr;text-align:center;margin-bottom:1.4em}
+ .c dt,.c dd{text-align:center;grid-column:1}
+ .c dt{margin-bottom:.15em}
+ .gap{height:16vh}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Contact</h1>
+<img class="shot" alt="A car on a night road, headlights on, another car coming, from the photographic archive" src="/media/archive/home-31-768.webp">
+<div class="roll" tabindex="-1">
+ <div class="list"></div>
+ <section class="end" aria-label="Direct contact"><p class="mail"></p><button class="copy" type="button">Copy</button></section>
+</div>
+<script type="module">
+import {MAIL,ROLE,PLACE,REPS,SOCIAL,ext,chrome,copy,fit} from '../data.js';
+chrome(document.body);
+const $=s=>document.querySelector(s), roll=$('.roll'), list=$('.list'), shot=$('.shot'), narrow=()=>innerWidth<=760;
+
+// The last shot, sharp: the size the screen needs.
+fetch('/media/archive/catalog.json').then(r=>r.json()).then(c=>{
+ const items=Array.isArray(c)?c:(c.items||Object.values(c)), p=items.find(x=>x.id==='home-31');if(!p)return;
+ const need=innerWidth*Math.min(devicePixelRatio||1,2)*Math.max(1,(innerHeight/innerWidth)/(p.height/p.width));
+ const s=p.sources.filter(s=>/webp/.test(s.src)).sort((a,b)=>a.width-b.width), pick=s.find(s=>s.width>=need)||s[s.length-1];
+ const im=new Image();im.onload=()=>shot.src=im.src;im.src=pick.src;
+}).catch(()=>{});
+
+const mailLink=(n,m)=>`<a href="mailto:${m}">${n}<small>${m}</small></a>`;
+const row=(role,dd)=>`<dl class="c"><dt>${role}</dt>${dd.map(d=>`<dd>${d}</dd>`).join('')}</dl>`;
+const [spain,intl,fiction]=REPS;
+list.innerHTML=
+ `<div class="by"><span class="sig" role="img" aria-label="Mar del Corral"><img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/CORRAL.png"></span><p>${ROLE}</p><p>${PLACE}</p></div>`
+ +`<div class="gap"></div>`
+ +row('Direct contact',[`<a href="mailto:${MAIL}">${MAIL}</a>`])
+ +`<div class="gap"></div>`
+ +row('Repped by',[`<a href="${spain.href}" ${ext}>ROMA</a>`])
+ +row(spain.territory,spain.people.map(([n,m])=>mailLink(n,m)))
+ +row(intl.territory,intl.people.map(([n,m])=>mailLink(n,m)))
+ +`<div class="gap"></div>`
+ +row(fiction.territory,[`<span class="n">${fiction.company}</span>`,...fiction.people.map(([n])=>`<span class="n" style="font-weight:400">${n}</span>`)])
+ +`<div class="gap"></div>`
+ +`<dl class="c"><dt><span class="sr">Elsewhere</span></dt>${SOCIAL.map(([t,h])=>`<dd><a href="${h}" ${ext}>${t}</a></dd>`).join('')}</dl>`
+ +`<div class="gap"></div>`;
+const mailP=$('.end .mail');mailP.innerHTML=`<a href="mailto:${MAIL}">${MAIL}</a>`;
+$('.copy').onclick=e=>copy(MAIL,e.currentTarget);
+function lay(){const w=innerWidth-2*(narrow()?16:Math.max(20,innerWidth*.02))-4,a=mailP.firstElementChild;mailP.style.fontSize='100px';mailP.style.fontSize=Math.max(14,Math.min(innerHeight*.16,100*w/a.getBoundingClientRect().width))+'px'}
+document.fonts.ready.then(lay);addEventListener('resize',lay);
+
+// The roll: on its own at the pace of end credits; any hand on it takes over for a while.
+const SPEED=()=>narrow()?34:46; // px a second
+let held=0, hover=false, last=performance.now(), acc=0, ended=false;
+const hold=(ms=2600)=>{held=performance.now()+ms};
+['wheel','touchstart','pointerdown','keydown'].forEach(e=>addEventListener(e,()=>hold(),{passive:true}));
+roll.addEventListener('pointerover',e=>{hover=!!e.target.closest('a,button')});
+roll.addEventListener('pointerleave',()=>hover=false);
+addEventListener('focusin',()=>hold(6000));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){/* No roll: the credits stand, and the page scrolls by hand. */list.style.paddingTop='30vh'}
+hold(1800); // the shot holds before the credits start
+function tick(now){
+ const dt=Math.min(64,now-last);last=now;
+ const max=roll.scrollHeight-roll.clientHeight;
+ if(!reduce&&!hover&&now>held&&roll.scrollTop<max-1){acc+=SPEED()*dt/1000;const step=Math.floor(acc);if(step){roll.scrollTop+=step;acc-=step}}
+ // When the last credit has gone, the shot ends.
+ const endTop=$('.end').getBoundingClientRect().top;
+ document.body.classList.toggle('black',endTop<innerHeight*.35);
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+window.creditos={roll,hold};
+</script>
+</body></html>

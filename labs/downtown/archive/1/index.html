@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive 01, Proyección — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../archive.css">
+<style>
+/* 01 — Proyección. The archive as a slide show in a dark room, the way Nan Goldin first showed The Ballad of Sexual
+   Dependency in the clubs and lofts of downtown New York: a carousel tray, one picture at a time, the clack of the
+   projector between them. Each series is a tray. The tray is drawn as what it is, a ring of numbered slots turning
+   at the edge of the room (the circle Mar liked in View Films); the slide in the gate is the one at its lip. It runs
+   by itself at the projector's pace; the hand takes over at any moment. Nothing is done to the pictures: they are
+   shown whole, at their own proportions, as large as the room allows. */
+html,body{background:#000;color:#fff;overflow:hidden}
+.gate{position:fixed;left:0;top:0;transform-origin:0 0}
+.gate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gate .lamp{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.gate.clack .lamp{opacity:1}
+.gate.up .lamp{transition:opacity .16s ease-out}
+.ring{position:fixed;inset:0;pointer-events:none;z-index:20}
+.ring button{position:absolute;left:0;top:0;pointer-events:auto;font:400 12px/1 Syne,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#fff;padding:6px;transform-origin:50% 50%}
+.ring button.on{font-weight:800}
+.trays{position:fixed;z-index:30;top:var(--m);left:var(--m);display:flex;gap:1.1em;font-size:12px;letter-spacing:.01em;flex-wrap:wrap;max-width:60vw}
+.trays button{opacity:.42}.trays button:hover{opacity:1}
+.trays button[aria-pressed=true]{opacity:1;font-weight:800}
+.label{position:fixed;z-index:30;left:0;top:0;margin:0;font:400 12px/1.5 Syne,sans-serif;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.label b{font-weight:800}
+.label span{opacity:.5}
+.run{position:fixed;z-index:30;right:var(--m);bottom:var(--m);font-size:12px;letter-spacing:.01em}
+.run:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.hit{position:fixed;inset:0;z-index:10;cursor:e-resize}
+.hit.back{cursor:w-resize}
+@media (max-width:760px){.trays{font-size:11px;gap:.75em;max-width:none;right:var(--m);top:calc(var(--m) + 26px)}.ring button{font-size:11px}.label{font-size:11px}.run{font-size:11px}}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Archive</h1>
+<div class="hit" aria-hidden="true"></div>
+<div class="gate" aria-live="polite"><img alt=""><div class="lamp"></div></div>
+<div class="ring" aria-label="Slides"></div>
+<nav class="trays" aria-label="Trays"></nav>
+<p class="label" aria-hidden="true"></p>
+<button class="run" type="button">Pause</button>
+<script type="module">
+import {photos,SETS,pick,chrome,clamp,reduce} from '../photos.js';
+const P=await photos();
+const {sign}=chrome(document.body);
+// The trays: one per series, in the archive's order; the slides in the order the series was kept.
+const trays=Object.keys(SETS).map(k=>({k,name:SETS[k],slides:P.filter(p=>p.set===k)})).filter(t=>t.slides.length);
+const gate=document.querySelector('.gate'),img=gate.querySelector('img'),ring=document.querySelector('.ring'),label=document.querySelector('.label');
+const nav=document.querySelector('.trays'),run=document.querySelector('.run'),hit=document.querySelector('.hit');
+let T=0,S=0,turn=0,shown=0,playing=!reduce,timer=0,raf=0,box=null;
+const HOLD=4800;// the projector's pace
+
+trays.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t.name;b.addEventListener('click',()=>go(i,0));nav.append(b)});
+function buildRing(){
+ ring.replaceChildren();
+ trays[T].slides.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');
+  b.setAttribute('aria-label',`${trays[T].name}, slide ${i+1}`);b.addEventListener('click',()=>go(T,i));ring.append(b)});
+}
+// The gate: the picture whole, as large as the room allows beside the tray.
+function layout(){
+ const W=innerWidth,H=innerHeight,narrow=W<=760,p=trays[T].slides[S],m=narrow?16:Math.max(20,W*.02);
+ const bw=narrow?W-2*m:W*.74,bh=narrow?H*.58:H*.78;
+ let w=Math.min(bw,bh*p.r),h=w/p.r;
+ const x=narrow?(W-w)/2:W*.06+(bw-w)/2,y=narrow?H*.17+(bh-h)/2:(H-h)/2-H*.01;
+ box={x,y,w,h};
+ Object.assign(gate.style,{width:w+'px',height:h+'px',transform:`translate(${x}px,${y}px)`});
+ const want=pick(p,w);if(img.dataset.src!==want){img.dataset.src=want;img.src=want}
+ label.innerHTML=`<b>${trays[T].name}</b> <span>${String(S+1).padStart(2,'0')} / ${String(trays[T].slides.length).padStart(2,'0')}</span>`;
+ label.style.transform=`translate(${x}px,${y+h+10}px)`;
+}
+// The tray: a ring of slots whose centre is off the page, turning so that the slide in the gate is at its lip.
+function drawRing(){
+ const W=innerWidth,H=innerHeight,narrow=W<=760,n=trays[T].slides.length,btns=[...ring.children];
+ const R=narrow?W*.62:H*.44,cx=narrow?W/2:W+R*.42,cy=narrow?H+R*.6:H/2,lip=narrow?-Math.PI/2:Math.PI,step=Math.min(.26,2*Math.PI/Math.max(n,14));
+ btns.forEach((b,i)=>{let d=i-turn;const a=lip+d*step,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+  const o=Math.max(0,1-Math.abs(d)*.11);
+  b.style.transform=`translate(${x-14}px,${y-10}px)`;b.style.opacity=i===S?1:o*.5;b.classList.toggle('on',i===S);b.style.visibility=o>0?'visible':'hidden'});
+}
+function spin(){cancelAnimationFrame(raf);turn+=(S-turn)*(reduce?1:.16);if(Math.abs(S-turn)<.002)turn=S;drawRing();if(turn!==S)raf=requestAnimationFrame(spin)}
+// The clack: dark for an instant, then the lamp comes up on the next slide.
+function show(){
+ gate.classList.remove('up');gate.classList.add('clack');
+ const p=trays[T].slides[S],next=new Image();next.src=pick(p,innerWidth*.74);
+ const ready=next.decode?next.decode().catch(()=>{}):Promise.resolve();
+ Promise.race([ready,new Promise(r=>setTimeout(r,900))]).then(()=>setTimeout(()=>{layout();requestAnimationFrame(()=>{gate.classList.add('up');gate.classList.remove('clack')})},reduce?0:90));
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===T));
+ img.alt=`${trays[T].name}, slide ${S+1}`;
+ // The next slide is loaded while this one is on.
+ const q=trays[T].slides[S+1]||trays[(T+1)%trays.length].slides[0];new Image().src=pick(q,innerWidth*.74);
+ schedule();
+}
+function go(t,s){
+ const newTray=t!==T;T=(t+trays.length)%trays.length;S=s;if(newTray){buildRing();turn=S}
+ spin();show();
+}
+function step(k){
+ let t=T,s=S+k;
+ if(s>=trays[t].slides.length){t=(t+1)%trays.length;s=0}
+ else if(s<0){t=(t-1+trays.length)%trays.length;s=trays[t].slides.length-1}
+ go(t,s);
+}
+function schedule(){clearTimeout(timer);if(playing)timer=setTimeout(()=>step(1),HOLD)}
+function setPlay(on){playing=on;run.textContent=on?'Pause':'Play';schedule()}
+run.addEventListener('click',()=>setPlay(!playing));
+// The hand: a click on the right half goes on, on the left half goes back; wheel, keys and a swipe the same.
+hit.addEventListener('pointermove',e=>hit.classList.toggle('back',e.clientX<innerWidth*.4));
+hit.addEventListener('click',e=>{step(e.clientX<innerWidth*.4?-1:1)});
+gate.addEventListener('click',()=>step(1));
+let acc=0,lock=0;
+addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;acc+=d;
+ if(performance.now()<lock)return;if(Math.abs(acc)>70){step(Math.sign(acc));acc=0;lock=performance.now()+380}},{passive:false});
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();step(1)}
+ else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();step(-1)}
+ else if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();setPlay(!playing)}});
+let tx=null;
+addEventListener('touchstart',e=>{tx={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
+addEventListener('touchend',e=>{if(!tx)return;const t=e.changedTouches[0],dx=t.clientX-tx.x,dy=t.clientY-tx.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)step((Math.abs(dx)>Math.abs(dy)?-dx:-dy)>0?1:-1);tx=null});
+addEventListener('resize',()=>{layout();drawRing()});
+await document.fonts.ready;
+buildRing();layout();drawRing();show();setPlay(playing);
+window.proj={go,step};
+</script>
+</body></html>

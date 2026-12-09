@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>View Films 02, Travelling — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="../../base.css">
+<link rel="stylesheet" href="../../purple/purple.css">
+<link rel="stylesheet" href="../../inside/film.css">
+<link rel="stylesheet" href="../view.css">
+<style>
+/* 02 — Travelling. View Films is one camera move. The seven films hang in depth, one behind the other, at their
+   true formats, alternating sides of a corridor that only the films draw (Kubrick's one-point perspective): the
+   scroll is the dolly. The film in front plays; the next ones wait smaller towards the vanishing point; the one
+   just passed grows past the lens and leaves the frame, its title the size of the room for an instant. Choosing the
+   film in front is the same move carried on: the push-in, the masking, the film, Treatment. The corridor loops. */
+.title.vt{transition:none}
+.vt .t{text-wrap:balance}
+.lab .frame{background:#ecebe7}
+.dclient{position:fixed;left:0;top:0;margin:0;font:500 13px/1.5 Syne,sans-serif;letter-spacing:.01em;white-space:nowrap;pointer-events:none}
+.vindex{position:fixed;z-index:230;right:var(--m);bottom:var(--m);font-size:13px;line-height:1;text-align:right}
+.count{position:fixed;z-index:230;left:var(--m);top:var(--m);margin:0;font:400 12px/1 Syne,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.count b{font-weight:800}
+@media (max-width:760px){.vindex{font-size:12px}.dclient{font-size:11px}}
+</style></head>
+<body>
+<main class="lab" id="lab"><h1 class="sr">Mar del Corral — View Films</h1><div class="stage" aria-hidden="true"></div></main>
+<script type="module">
+import {viewFilms,treatment} from '../door.js';
+import {reel,titles,index,RATIOS,clamp,smooth,r2,inset} from '../reel.js';
+import {titleSize} from '../../purple/purple.js';
+
+// Where each film hangs: the side of the corridor (its centre, as a share of the page from the vanishing point) and
+// its height. Left and right in turn, at different heights, so that the films further in are seen past the nearer ones.
+// On a phone the corridor runs up and down.
+const HANG=[[-.37,.04],[.36,-.15],[-.33,.16],[.35,.21],[-.36,-.13],[.34,.08],[.33,-.24]];
+const HANG_N=[[-.02,-.25],[.05,.2],[-.06,-.21],[.04,.27],[-.05,-.27],[.06,.17],[.02,.26]];
+// Depth: a film one place further in is half the size, two places a third; it fades in far away and out past the lens.
+const scale=z=>1/(1+1.05*z);
+const fade=z=>smooth(-.62,-.24,z)*(1-smooth(2.6,3.4,z));
+
+async function view(root,{onOpen,blocked}){
+ const make=await treatment();
+ const sets=[],layer=document.createElement('div');
+ let L,idx,count,act=0;
+ L=await reel(root,{onOpen,blocked,
+  onActive:i=>{act=i;idx?.set(i);if(count)count.innerHTML=`<b>${i+1}</b> / 7`},
+  draw(s){
+   const {W,H,narrow,films,frames,rects,offset,pos}=s;
+   if(!sets.length)return;
+   const VP={x:W*(narrow?.5:.54),y:H*(narrow?.44:.46)},m=narrow?16:Math.max(20,W*.02),T=titleSize(W,H,narrow);
+   films.forEach((f,j)=>{
+    const z=offset(j,pos),o=fade(z),t=sets[j],a=frames[j];
+    if(o<=0||z<-.6){a.style.cssText='opacity:0;visibility:hidden';rects[j]={x:-1e4,y:0,w:1,h:1};for(const el of [t.ink.parentNode,t.lightBox,t.client])el.style.visibility='hidden';return}
+    const r=RATIOS[f.slug],k=scale(z),[ox,oy]=(narrow?HANG_N:HANG)[j];
+    const h0=narrow?Math.min(H*.3,W*.86/r):Math.min(H*.6,W*.5/r),w0=h0*r;
+    const c0={x:VP.x+ox*W,y:VP.y+oy*H};
+    const R={w:w0*k,h:h0*k};R.x=VP.x+(c0.x-w0/2-VP.x)*k;R.y=VP.y+(c0.y-h0/2-VP.y)*k;rects[j]=R;
+    const zi=100+Math.round((3.6-z)*20);
+    a.style.cssText=`left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0);opacity:${o};z-index:${zi+1}`;
+    // The title crosses the picture's edge, as on the approved page, and travels in depth with it.
+    // On the left wall the title runs out of the picture towards the corridor; on the right wall it runs into it.
+    const right=!narrow&&ox>0,x0=narrow?Math.max(m,c0.x-w0/2+w0*.12):right?Math.max(m,c0.x-w0/2-W*.17):c0.x-w0/2+w0*.6;
+    const y0=narrow?c0.y+h0/2-T*.55:c0.y-h0/2+h0*.58,room=narrow?W-x0-m:right?c0.x+w0/2-x0-W*.04:W-x0-m-Math.min(W*.16,220);
+    const box=t.place(VP.x+(x0-VP.x)*k,VP.y+(y0-VP.y)*k,T*k,room*k);
+    t.box=box;
+    // Only the film in front, and the next as it comes, carry their titles: further in, the pictures alone.
+    const to=o*(1-smooth(.45,.95,z));
+    t.ink.parentNode.style.cssText=`visibility:${to>0?'visible':'hidden'};opacity:${to};z-index:${zi}`;
+    t.lightBox.style.cssText=`visibility:${to>0?'visible':'hidden'};opacity:${to};z-index:${zi+2};clip-path:${inset(R,W,H)}`;
+    // Client and format only for the film in front, under its title.
+    const near=1-smooth(.12,.4,Math.abs(z)),line=narrow?16.5:19.5,cx=narrow||right?box.left:R.x+R.w+W*.02;
+    const cy=box.bottom+T*k*.3,fw=t.fmts[0].offsetWidth,cw=t.client.offsetWidth;
+    t.meta(cx,cy,Math.max(cx,cx+cw-fw),cy+line);
+    t.client.style.visibility=near>0?'visible':'hidden';t.client.style.opacity=near;t.client.style.zIndex=zi+2;
+    for(const el of t.fmts)el.style.opacity=near*.5;
+    t.lightBox.querySelector('.fmt').style.opacity=near;
+   });
+  }});
+ L.films.forEach((f,j)=>{const t=titles(root);t.set(f);t.client.classList.add('dclient');sets.push(t)});
+ idx=index(root,L.films,j=>L.choose(j));idx.set(L.active);
+ count=document.createElement('p');count.className='count vx';count.setAttribute('aria-hidden','true');root.append(count);count.innerHTML=`<b>${L.active+1}</b> / 7`;
+ L.redraw();
+ const cur=()=>sets[L.active];
+ return {L,ratios:RATIOS,base:100,
+  get ink(){return cur().ink},get light(){return cur().light},get lightBox(){return cur().lightBox},get fmts(){return cur().fmts},get client(){return cur().client},
+  get title(){return cur().box},
+  ui:[idx.el,count],
+  // Going in: the other films' titles leave with their pictures.
+  away(e){sets.forEach((t,j)=>{if(j===L.active)return;const v=e>0?String(Math.max(0,1-e*4)):'';for(const el of [t.ink.parentNode,t.lightBox,t.client])el.style.opacity=v})},
+  focus(){idx.items[L.active]?.firstChild.focus({preventScroll:true})},
+  build:make};
+}
+
+const root=document.getElementById('lab');
+let build;
+await viewFilms(root,{view:async(r,o)=>{const v=await view(r,o);build=v.build;return v},build:c=>build(c)});
+</script>
+</body></html>

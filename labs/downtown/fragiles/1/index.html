@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles 01, Una noche — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Una noche. The film has no picture yet, so the page has only light: one source, in a dark room, carried down the
+   page as the night goes on. What it reaches can be read; the rest waits in the dark. Its colour is the night's:
+   a cold white at first, the orange of the street, then the warm bulb of a room; and at the end the day comes in
+   and the warm light is still on. */
+:root{--bg:#050403;--ink:#efe7d8;--glow:255,180,107;--g:0;--dark:.9;--lx:50vw;--ly:46vh;--rx:62vw;--ry:44vh;--warm:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink)}
+.chrome{color:var(--ink)}
+/* The light, behind the words: its colour and strength. */
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(ellipse var(--rx) var(--ry) at var(--lx) var(--ly),rgba(var(--glow),calc(.26*var(--g))) 0,rgba(var(--glow),calc(.11*var(--g))) 42%,rgba(var(--glow),0) 100%)}
+/* The dark, over the words: clear where the light falls. */
+.dark{position:fixed;inset:0;z-index:2;pointer-events:none;
+ background:linear-gradient(rgba(5,4,3,var(--dark)) 0,rgba(5,4,3,0) 16vh),radial-gradient(ellipse var(--rx) var(--ry) at var(--lx) var(--ly),rgba(5,4,3,0) 0,rgba(5,4,3,0) 38%,rgba(5,4,3,var(--dark)) 100%)}
+/* In the day, the warm light is still on: a small warm presence where the bulb was. */
+.bulb{position:fixed;z-index:1;left:var(--lx);top:var(--ly);width:38vmin;height:38vmin;margin:-19vmin 0 0 -19vmin;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,rgba(255,170,90,calc(.55*var(--warm))) 0,rgba(255,170,90,calc(.18*var(--warm))) 35%,rgba(255,170,90,0) 70%);mix-blend-mode:multiply}
+.kelvin{position:fixed;z-index:6;right:var(--m);bottom:var(--m);font:400 11px/1.4 Syne,sans-serif;letter-spacing:.02em;opacity:.55;color:var(--ink);font-variant-numeric:tabular-nums}
+
+main{position:relative;z-index:1}
+section{position:relative;padding:0 var(--m)}
+.b{position:relative;opacity:0;transform:translateY(14px);transition:opacity 1.4s cubic-bezier(.2,.6,.2,1),transform 1.6s cubic-bezier(.2,.6,.2,1)}
+.b.lit{opacity:1;transform:none}
+.small{font:400 12px/1.5 Syne,sans-serif;letter-spacing:.01em}
+.cas{font-family:'Libre Caslon Text',Georgia,serif}
+
+.open{min-height:175svh;padding-top:38svh}
+.open .logline{font:400 clamp(30px,4.7vw,84px)/1.08 'Libre Caslon Text',Georgia,serif;letter-spacing:-.018em;max-width:16ch;margin:0 0 0 8vw;text-wrap:balance}
+.open .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:38svh 0 0 -.03em}
+.open .by{display:flex;gap:2.4em;flex-wrap:wrap;margin:5svh 0 0 1vw}
+
+.three{padding-top:34svh;min-height:150svh}
+.three h2{margin:0 0 9svh 8vw}
+.three ol{list-style:none;margin:0;padding:0}
+.three li{margin:0 0 13svh}
+.three li:nth-child(1){margin-left:4vw}.three li:nth-child(2){margin-left:34vw}.three li:nth-child(3){margin-left:16vw}
+.three b{display:block;font:800 clamp(44px,7.4vw,132px)/.92 Syne,sans-serif;letter-spacing:-.035em}
+.three span{display:block;margin-top:.7em;font:400 clamp(17px,1.4vw,23px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:24ch}
+.meet{padding-top:24svh;padding-bottom:30svh}
+.meet p{font:400 clamp(26px,3.3vw,58px)/1.16 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em;max-width:20ch;margin:0 0 0 30vw;text-wrap:balance}
+
+.note{padding-top:22svh;padding-bottom:18svh}
+.note h2{display:flex;gap:1.4em;align-items:baseline;margin:0 0 8svh}
+.note h2 b{font:italic 400 clamp(64px,10vw,180px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
+.note p{font:400 clamp(19px,1.62vw,27px)/1.48 'Libre Caslon Text',Georgia,serif;max-width:32ch;margin:0 0 1.2em}
+.care{margin-left:6vw}.care p{margin-left:30vw}
+.camera{margin-left:6vw}.camera h2{margin-left:34vw}.camera p:nth-of-type(1){margin-left:2vw}.camera p:nth-of-type(2){margin-left:22vw}.camera p:nth-of-type(3){margin-left:12vw}
+
+/* Morning. */
+.dev{padding-top:30svh;padding-bottom:12svh;display:grid;grid-template-columns:1fr 1fr;gap:6vh 6vw}
+.dev .head{grid-column:1/-1}
+.dev h2{font:italic 400 clamp(54px,7vw,124px)/.95 'Libre Caslon Text',Georgia,serif;letter-spacing:-.035em;margin:.25em 0 0}
+.dev .facts p{font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif;max-width:30ch;margin:0 0 .9em}
+.dev .facts .cimaText{font:400 13px/1.55 Syne,sans-serif;max-width:46ch;opacity:.7}
+.dev .facts a{display:block;width:fit-content;margin-top:.6em;font:400 13px/1.5 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em}
+.end{min-height:100svh;padding-top:16svh;padding-bottom:22svh;display:flex;flex-direction:column;justify-content:center}
+.end .title{font:italic 400 clamp(84px,17vw,300px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;margin:0 0 6svh -.03em}
+.end .ask{margin-left:44vw;max-width:34ch;font:400 clamp(18px,1.5vw,25px)/1.4 'Libre Caslon Text',Georgia,serif}
+.end .ask p{margin:0 0 .5em}
+.end .mail{display:inline-block;margin-top:1.1em;font:italic 400 clamp(26px,2.9vw,50px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
+
+@media (max-width:760px){
+ .open .logline{margin-left:0}
+ .three li:nth-child(n){margin-left:0}.three li:nth-child(2){margin-left:14vw}.three li:nth-child(3){margin-left:6vw}
+ .three h2{margin-left:0}
+ .meet p{margin-left:8vw}
+ .care,.camera{margin-left:0}.care p,.camera h2,.camera p:nth-of-type(n){margin-left:0}
+ .note h2{flex-direction:column;gap:.6em}
+ .dev{grid-template-columns:1fr}
+ .end .ask{margin-left:8vw}
+ :root{--rx:96vw;--ry:40vh}
+}
+@media (prefers-reduced-motion:reduce){.b{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="bulb" aria-hidden="true"></div>
+<main>
+ <section class="open" data-k="6500">
+  <p class="b logline" data-t="logline"></p>
+  <h1 class="b title" data-t="title"></h1>
+  <div class="b by small"><span data-t="author"></span><span data-t="kicker"></span></div>
+ </section>
+ <section class="three" data-k="2000" aria-labelledby="enc">
+  <h2 class="b small" id="enc" data-t="encounter"></h2>
+  <ol>
+   <li class="b"><b data-t="people.0.0"></b><span data-t="people.0.1"></span></li>
+   <li class="b"><b data-t="people.1.0"></b><span data-t="people.1.1"></span></li>
+   <li class="b"><b data-t="people.2.0"></b><span data-t="people.2.1"></span></li>
+  </ol>
+ </section>
+ <section class="meet" data-k="2300"><p class="b" data-t="meeting"></p></section>
+ <section class="note care" data-k="2700" aria-labelledby="care">
+  <h2 class="b" id="care"><b data-t="care"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="careText.0"></p><p class="b" data-t="careText.1"></p>
+ </section>
+ <section class="note camera" data-k="2400" aria-labelledby="cam">
+  <h2 class="b" id="cam"><b data-t="camera"></b><span class="small" data-t="note"></span></h2>
+  <p class="b" data-t="cameraText.0"></p><p class="b" data-t="cameraText.1"></p><p class="b" data-t="cameraText.2"></p>
+ </section>
+ <section class="dev" data-k="5200" aria-labelledby="dev">
+  <div class="head b"><p class="small" data-t="facts"></p><h2 id="dev" data-t="dev"></h2></div>
+  <div class="facts b">
+   <p data-t="producer"></p><p data-t="cima"></p><p class="cimaText" data-t="cimaText"></p>
+   <a href="" data-link="0" target="_blank" rel="noopener noreferrer" data-t="links.0.0"></a>
+   <a href="" data-link="1" target="_blank" rel="noopener noreferrer" data-t="links.1.0"></a>
+  </div>
+ </section>
+ <section class="end" data-k="6500" data-day aria-labelledby="enq">
+  <p class="b small" id="enq" data-t="enquiries"></p>
+  <p class="b title" data-t="title" aria-hidden="true"></p>
+  <div class="b ask"><p data-t="ask"></p><p data-t="more"></p><a class="mail" href=""></a></div>
+ </section>
+</main>
+<div class="dark" aria-hidden="true"></div>
+<div class="kelvin" aria-hidden="true"></div>
+<script type="module">
+import {T,EMAIL,MAILTO,chrome,fonts,reduced,clamp,setLang,lang} from '../shared.js';
+document.querySelectorAll('[data-link]').forEach(a=>a.href=T.links[+a.dataset.link][1]);
+const mail=document.querySelector('.mail');mail.href=MAILTO;mail.textContent=EMAIL;
+chrome();
+await fonts();
+
+// The colour of a light, from its temperature (after Tanner Helland's fit of the blackbody curve).
+function kelvin(k){k/=100;let r,g,b;
+ r=k<=66?255:329.7*Math.pow(k-60,-.1332);g=k<=66?99.47*Math.log(k)-161.12:288.12*Math.pow(k-60,-.0755);b=k>=66?255:k<=19?0:138.52*Math.log(k-10)-305.04;
+ return [r,g,b].map(v=>Math.round(clamp(v,0,255)))}
+const mix=(a,b,x)=>a.map((v,i)=>Math.round(v+(b[i]-v)*x));
+const root=document.documentElement.style,secs=[...document.querySelectorAll('main section')],kel=document.querySelector('.kelvin');
+const blocks=[...document.querySelectorAll('.b')];
+const NIGHT=[5,4,3],DAY=[246,243,236],IVORY=[239,231,216],INK=[22,20,18];
+
+// The light switches on as a tube does: two false starts, then it holds.
+let power=reduced?1:0;
+if(!reduced){const seq=[[500,.5],[560,0],[760,.8],[800,.15],[1100,1]];for(const [t,v] of seq)setTimeout(()=>{power=v;frame()},t)}
+
+let lx=innerWidth/2,mx=null;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mx=e.clientX},{passive:true});
+function frame(){
+ const H=innerHeight,ly=H*(innerWidth<=760?.5:.46);
+ // Where the night is: between the two sections around the light, by how far the light has gone into them.
+ let k=6500,day=0;
+ for(let i=0;i<secs.length;i++){const r=secs[i].getBoundingClientRect();if(r.top<=ly||i===0){const n=secs[i+1],f=n?clamp((ly-r.top)/(n.getBoundingClientRect().top-r.top)):0;
+  const ka=+secs[i].dataset.k,kb=n?+n.dataset.k:ka;k=ka+(kb-ka)*(f*f*(3-2*f));
+  day=i>=secs.length-2?clamp((ly-secs[secs.length-1].getBoundingClientRect().top+H*.55)/(H*.7)):0}}
+ // The light goes where the words are; the hand moves it a little.
+ let target=innerWidth/2,best=1e9;
+ for(const b of blocks){const r=b.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-ly);if(d<best){best=d;target=(r.left+Math.min(r.right,r.left+innerWidth*.6))/2}
+  if(!b.classList.contains('lit')&&r.top<H*.78&&r.bottom>0&&power>.5)b.classList.add('lit')}
+ if(mx!=null)target=target*.82+mx*.18;
+ lx+=(target-lx)*.08;
+ const c=kelvin(k),g=power*(1-day);
+ root.setProperty('--lx',lx+'px');root.setProperty('--ly',ly+'px');
+ root.setProperty('--glow',c.join(','));root.setProperty('--g',g.toFixed(3));
+ root.setProperty('--dark',(power<.05?1:.9*(1-day)).toFixed(3));
+ root.setProperty('--bg',`rgb(${mix(NIGHT,DAY,day)})`);
+ root.setProperty('--ink',`rgb(${mix(mix(IVORY,c,.22),INK,day)})`);
+ root.setProperty('--warm',(day*power).toFixed(3));root.setProperty('--inv',(1-day).toFixed(3));
+ kel.textContent=`${Math.round(k/100)*100} K`;
+ return Math.abs(target-lx)>.5;
+}
+let raf=0;const loop=()=>{raf=frame()?requestAnimationFrame(loop):0};
+const go=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+addEventListener('scroll',go,{passive:true});addEventListener('resize',go);addEventListener('pointermove',go,{passive:true});addEventListener('fragiles-lang',go);
+frame();go();
+</script>
+</body>
+</html>

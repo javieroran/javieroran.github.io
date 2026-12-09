@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Archive 04, Deriva — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=block">
+<link rel="stylesheet" href="../archive.css">
+<style>
+/* 04 — Deriva. Tillmans hangs a room so that there is no one way through it: a picture at eye level, another at the
+   ceiling, two touching, one alone on a whole wall, and the visitor makes the order by walking. Here the room is one
+   open territory larger than any screen, closing on itself so it has no edge. Mar's pictures are placed in it by
+   hand: encounters, a monumental one with a small one at its foot, a constellation, a picture alone in the white.
+   The hand walks it in any direction, steps back to see how far it goes, and goes close until a single picture is
+   the whole room. Nothing in it is arranged by a program. */
+html,body{background:#fff;overflow:hidden;overscroll-behavior:none;touch-action:none}
+.land{position:fixed;inset:0;cursor:grab}
+.land.drag{cursor:grabbing}
+.p{position:absolute;left:0;top:0;display:block;background:#eeece8;cursor:zoom-in}
+.p img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.p img.in{opacity:1}
+.focus .p{cursor:zoom-out}
+.hint{position:fixed;z-index:400;right:var(--m);bottom:var(--m);margin:0;font-size:12px;letter-spacing:.01em;color:#fff;mix-blend-mode:difference;transition:opacity .8s}
+.hint.gone{opacity:0}
+@media (max-width:760px){.hint{font-size:11px;max-width:12em;text-align:right}}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Archive</h1>
+<div class="land" role="application" aria-label="Archive. Drag to wander; click a picture to go close; Escape to step back."></div>
+<p class="hint">Drag to wander. <span class="c">Click</span> a picture to go close.</p>
+<script type="module">
+import {photos,DERIVA,LAND,parse,pick,chrome,clamp,lerp,ease,reduce} from '../world.js';
+const by=await photos();
+chrome(document.body);
+const land=document.querySelector('.land'),hint=document.querySelector('.hint');
+if(matchMedia('(pointer:coarse)').matches)hint.querySelector('.c').textContent='Tap';
+const items=parse(DERIVA,l=>{const [n,x,y,w]=l.split(/\s+/);return {p:by[n],x:+x,y:+y,w:+w}}).filter(t=>t.p).map(t=>{
+ t.h=t.w/t.p.r;const el=document.createElement('a');el.className='p';el.href='#'+t.p.n;el.setAttribute('aria-label','Photograph');
+ const im=document.createElement('img');im.alt='';im.decoding='async';im.draggable=false;im.addEventListener('load',()=>im.classList.add('in'));el.append(im);land.append(el);
+ el.addEventListener('click',e=>{e.preventDefault();if(!moved)focusOn(t)});
+ return Object.assign(t,{el,im,px:0,on:false})});
+const LW=LAND.w,LH=LAND.h,wrap=(d,L)=>d-L*Math.round(d/L);
+let W,H,cam={x:0,y:0,s:1},vel={x:0,y:0},goal=null,back=null,focused=null,raf=0;
+// s is pixels per unit; a unit is the room's width when standing at the usual distance.
+const sNear=()=>W,sFar=()=>Math.min(W,H*1.5)/16;
+function size(){W=innerWidth;H=innerHeight}
+function draw(){
+ const s=cam.s;
+ for(const t of items){
+  const dx=wrap(t.x-cam.x,LW),dy=wrap(t.y-cam.y,LH);
+  const w=t.w*s,h=t.h*s,x=W/2+dx*s-w/2,y=H/2+dy*s-h/2;
+  const on=x<W+40&&x+w>-40&&y<H+40&&y+h>-40&&w>2;
+  if(on!==t.on){t.el.style.display=on?'block':'none';t.on=on}
+  if(!on)continue;
+  t.el.style.transform=`translate3d(${x}px,${y}px,0)`;t.el.style.width=w+'px';t.el.style.height=h+'px';t.px=w;
+ }
+}
+// The sharp file is chosen once the hand rests, and a picture only ever goes sharper.
+let rest=0;
+function sharpen(){clearTimeout(rest);rest=setTimeout(()=>{for(const t of items){if(!t.on)continue;const s=pick(t.p,t.px);const k=t.p.sources.findIndex(q=>q.src===s);
+ if(k>(t.k??-1)){t.k=k;if(!t.im.src){t.im.src=t.p.sources[0].src;if(k>0){const b=new Image();b.onload=()=>t.im.src=s;b.src=s}}else{const b=new Image();b.onload=()=>t.im.src=s;b.src=s}}}},140)}
+function tick(){
+ raf=0;let moving=false;
+ if(goal){const k=reduce?1:.085;cam.x+=wrap(goal.x-cam.x,LW)*k;cam.y+=wrap(goal.y-cam.y,LH)*k;cam.s*=Math.pow(goal.s/cam.s,k);
+  if(Math.abs(wrap(goal.x-cam.x,LW))<.0005&&Math.abs(wrap(goal.y-cam.y,LH))<.0005&&Math.abs(goal.s/cam.s-1)<.001){cam={...goal};goal=null}else moving=true}
+ else if(!dragging&&(Math.abs(vel.x)+Math.abs(vel.y))>.00002){cam.x+=vel.x;cam.y+=vel.y;vel.x*=.93;vel.y*=.93;moving=true}
+ cam.x=wrap(cam.x,LW);cam.y=wrap(cam.y,LH);
+ draw();sharpen();if(moving)run();
+}
+const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+function zoomAt(f,cx,cy){const s0=cam.s,s1=clamp(s0*f,sFar(),sNear()*3.2);
+ // the point under the hand stays under the hand
+ cam.x+=(cx-W/2)*(1/s0-1/s1);cam.y+=(cy-H/2)*(1/s0-1/s1);cam.s=s1;goal=null;leaveFocus(false);run()}
+// Going close: the picture becomes the room. Going back: to where the hand was.
+function focusOn(t){
+ if(focused===t){leave();return}
+ if(!focused)back={...cam};focused=t;document.body.classList.add('focus');
+ const m=W<=760?.94:.86,s=Math.min(W*m/t.w,H*.84/t.h);
+ goal={x:t.x,y:t.y,s};vel={x:0,y:0};gone();run();
+}
+function leaveFocus(){if(focused){focused=null;document.body.classList.remove('focus')}}
+function leave(){if(!focused)return;const b=back||{...cam,s:W/3};goal={x:b.x,y:b.y,s:b.s};leaveFocus();run()}
+function gone(){hint.classList.add('gone')}
+// The hand: a drag walks; two fingers pinch; a trackpad's two fingers walk and its pinch goes close; a mouse wheel goes close.
+let dragging=false,moved=false,pts=new Map(),last=null,pinch=null;
+land.addEventListener('pointerdown',e=>{land.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;goal=null;vel={x:0,y:0};
+ if(pts.size===1){dragging=true;last={x:e.clientX,y:e.clientY,t:performance.now()};land.classList.add('drag')}
+ if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+land.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d;moved=true;return}
+ if(!dragging)return;const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+ if(Math.abs(e.clientX-last.x)+Math.abs(e.clientY-last.y)>5||moved){if(!moved){moved=true;leaveFocus();gone()}}
+ if(moved){cam.x-=dx/cam.s;cam.y-=dy/cam.s;const now=performance.now(),dt=Math.max(1,now-last.t);vel={x:-dx/cam.s*16/dt,y:-dy/cam.s*16/dt};last={x:e.clientX,y:e.clientY,t:now};run()}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===0){dragging=false;land.classList.remove('drag');if(performance.now()-(last?last.t:0)>80)vel={x:0,y:0};run();setTimeout(()=>moved=false,0)}};
+land.addEventListener('pointerup',up);land.addEventListener('pointercancel',up);
+land.addEventListener('click',e=>{if(!moved&&!e.target.closest('.p'))leave()});
+addEventListener('wheel',e=>{e.preventDefault();gone();
+ const mouse=!e.ctrlKey&&e.deltaX===0&&(e.deltaMode===1||Math.abs(e.deltaY)>=50&&Number.isInteger(e.deltaY));
+ if(e.ctrlKey||mouse){const d=e.deltaMode===1?e.deltaY*30:e.deltaY;zoomAt(Math.exp(-d*(e.ctrlKey?.012:.0016)),e.clientX,e.clientY)}
+ else{leaveFocus();goal=null;cam.x+=e.deltaX/cam.s;cam.y+=e.deltaY/cam.s;run()}},{passive:false});
+addEventListener('keydown',e=>{const k=e.key,st=120/cam.s;
+ if(k==='Escape'){leave();return}
+ const mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[k];
+ if(mv){e.preventDefault();leaveFocus();goal={x:cam.x+mv[0]*2,y:cam.y+mv[1]*2,s:cam.s};run();gone()}
+ else if(k==='+'||k==='='){zoomAt(1.4,W/2,H/2)}else if(k==='-'||k==='_'){zoomAt(1/1.4,W/2,H/2)}});
+addEventListener('resize',()=>{size();cam.s=clamp(cam.s,sFar(),sNear()*3.2);run()});
+size();cam={x:-.15,y:.12,s:W<=760?W/1.9:W/4.4};
+// The first moment: standing back a little further than this, then a step in, so the room is felt to go on.
+const first={...cam};cam={...cam,s:cam.s*.62};goal=first;
+await document.fonts.ready;run();
+window.deriva={cam:()=>cam,set:(x,y,s)=>{cam={x,y,s};goal=null;vel={x:0,y:0};tick()},focusOn:n=>focusOn(items.find(t=>t.p.n===n)),leave,items,go:(x,y,s)=>{goal={x,y,s:s||cam.s};run()}};
+</script>
+</body></html>

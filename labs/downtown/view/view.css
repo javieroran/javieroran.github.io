@@ -1,0 +1,10 @@
+/* View Films labs: what the three share, on top of the approved purple.css and inside/film.css. */
+.vt .t{left:0;top:0}
+.vt,.vx{pointer-events:none}
+.vx a,.vx button{pointer-events:auto}
+.lab.journey .vx{visibility:hidden}
+.vindex ol{list-style:none;margin:0;padding:0}
+.vindex a{display:block;padding:.18em 0;font-weight:400;color:#000;opacity:.42;transition:opacity .3s}
+.vindex a:hover{opacity:1}
+.vindex li.on a{font-weight:800;opacity:1}
+.frame:focus-visible{outline:none}

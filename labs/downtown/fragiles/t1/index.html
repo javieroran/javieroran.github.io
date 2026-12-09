@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles T1, Montaje — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Montaje. The page is edited, not laid out. Frágiles' own words are cut into shots, the way Godard cut a sentence
+   into intertitles and Pablo Ferro cut a title into a rhythm, and played on a full screen with hard cuts, as Corte
+   plays Mar's films. Each shot is its own composition: one fragment at the size it deserves, from a word that does
+   not fit the frame to a line the size of a credit. Black and paper alternate on the cut. It plays at a reading pace
+   by itself; the wheel, a finger, the keys or the timeline take the playhead, and it starts again on its own when
+   left alone. Every sentence is also shown whole, at a size to read. */
+:root{--black:#000;--paper:#fdfdfb;--ink:#111;--white:#fff;--grey:#8b8b86;--inv:1}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--black);color:var(--white)}
+body{touch-action:none;user-select:none;-webkit-user-select:none}
+body.p{background:var(--paper);color:var(--ink);--inv:0}
+.chrome{color:inherit}
+.screen{position:fixed;inset:0;cursor:pointer}
+.shot{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.shot.on{visibility:visible;pointer-events:auto}
+.shot .w{position:absolute;margin:0;will-change:transform}
+.cas{font-family:'Libre Caslon Text',Georgia,serif;font-weight:400}
+.it{font-style:italic}
+.sy{font-family:Syne,sans-serif}
+.g{color:var(--grey)}
+/* The compositions. */
+.tiny .w{left:var(--m);top:50%;transform:translateY(-50%);font:400 13px/1.4 Syne,sans-serif}
+.tiny.r .w{left:auto;top:auto;right:var(--m);bottom:calc(var(--m) + 64px);transform:none}
+.edge .w{left:0;bottom:-.17em;white-space:nowrap;font:italic 400 max(44vw,46vh)/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.05em}
+.wall .w{left:var(--m);right:var(--m);bottom:calc(var(--m) + 58px);font:800 100px/.86 Syne,sans-serif;letter-spacing:-.045em;text-wrap:balance;transform-origin:0 100%}
+.wall.t .w{bottom:auto;top:calc(var(--m) + 76px);transform-origin:0 0}
+.corner .w{right:var(--m);bottom:calc(var(--m) + 66px);font:400 clamp(20px,1.9vw,32px)/1.2 'Libre Caslon Text',Georgia,serif;text-align:right}
+.big .w{font:italic 400 100px/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
+.big.a .w{left:var(--m);top:calc(var(--m) + 70px);right:18vw}
+.big.b .w{right:var(--m);bottom:calc(var(--m) + 58px);left:30vw;text-align:right}
+.big.c .w{left:8vw;top:50%;right:8vw;transform:translateY(-50%)}
+.mid .w{left:8vw;top:30vh;max-width:15ch;font:400 clamp(34px,5.4vw,96px)/1.04 'Libre Caslon Text',Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+.mid.r .w{left:auto;right:8vw;text-align:right}
+.mid.lo .w{top:auto;bottom:calc(var(--m) + 76px)}
+.read .w{font:400 clamp(25px,3vw,50px)/1.16 'Libre Caslon Text',Georgia,serif;letter-spacing:-.014em;max-width:22ch;text-wrap:pretty}
+.read.l .w{left:8vw;top:22vh}
+.read.r .w{left:46vw;top:28vh}
+.read.c .w{left:22vw;top:38vh}
+.label .w{left:8vw;top:50%;font:400 13px/1.4 Syne,sans-serif}
+.cast .w{left:var(--m);right:var(--m);top:calc(var(--m) + 70px);font:italic 400 100px/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;transform-origin:0 0}
+.cast .d{position:absolute;right:var(--m);bottom:calc(var(--m) + 66px);max-width:22ch;margin:0;text-align:right;font:400 clamp(20px,1.9vw,32px)/1.2 'Libre Caslon Text',Georgia,serif}
+.title .w{left:var(--m);bottom:calc(var(--m) + 40px);font:italic 400 clamp(110px,20vw,380px)/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em}
+.title .s{position:absolute;left:var(--m);top:calc(var(--m) + 86px);margin:0;font:400 13px/1.4 Syne,sans-serif}
+/* Development: the facts, set to be read. */
+.facts .head{position:absolute;left:var(--m);top:calc(var(--m) + 86px);margin:0}
+.facts .head p{margin:0 0 .6em;font:400 13px/1.4 Syne,sans-serif}
+.facts .body{position:absolute;left:44vw;right:var(--m);top:calc(var(--m) + 86px);max-width:36ch}
+.facts .body p{margin:0 0 .8em;font:400 clamp(19px,1.6vw,27px)/1.34 'Libre Caslon Text',Georgia,serif}
+.facts .body .small{font:400 13px/1.55 Syne,sans-serif;max-width:46ch}
+.facts .body a{display:block;width:fit-content;margin-top:.5em;font:400 13px/1.5 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.facts .big{position:absolute;left:var(--m);bottom:calc(var(--m) + 58px);margin:0;font:800 clamp(54px,9vw,170px)/.86 Syne,sans-serif;letter-spacing:-.045em}
+/* The end: it stays. */
+.end .title2{position:absolute;left:var(--m);top:max(19vh,140px);margin:0;font:italic 400 clamp(100px,19vw,360px)/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em}
+.end .ask{position:absolute;left:44vw;bottom:calc(var(--m) + 74px);max-width:34ch;margin:0}
+.end .ask p{margin:0 0 .4em;font:400 clamp(18px,1.5vw,25px)/1.36 'Libre Caslon Text',Georgia,serif}
+.end .ask .small{font:400 13px/1.4 Syne,sans-serif;margin-bottom:1.4em}
+.end .mail{display:inline-block;margin-top:.7em;font:italic 400 clamp(28px,3.2vw,56px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em;cursor:pointer}
+.end .mail:hover,.facts .body a:hover{text-decoration-thickness:2px}
+
+/* The timeline: chapters are markers on it, the playhead moves along it, and it can be dragged. */
+.reel{position:fixed;z-index:20;left:var(--m);right:var(--m);bottom:calc(var(--m) - 6px);height:44px;cursor:ew-resize;touch-action:none}
+.reel .line{position:absolute;left:0;right:0;bottom:14px;height:1px;background:currentColor;opacity:.28}
+.reel .done{position:absolute;left:0;bottom:14px;height:1px;background:currentColor;width:0}
+.reel .head{position:absolute;bottom:8px;width:1px;height:13px;background:currentColor}
+.reel .ch{position:absolute;bottom:22px;font:400 12px/1 Syne,sans-serif;white-space:nowrap;opacity:.45;transition:opacity .2s;background:none;border:0;padding:4px 0;color:inherit;cursor:pointer}
+.reel .ch::before{content:'';position:absolute;left:0;top:calc(100% + 2px);width:1px;height:6px;background:currentColor}
+.reel .ch.on{opacity:1;font-weight:800}
+.reel .ch:hover{opacity:1}
+.tc{position:fixed;z-index:20;right:var(--m);bottom:calc(var(--m) + 34px);display:flex;gap:1.2em;align-items:baseline;font:400 12px/1 Syne,sans-serif;font-variant-numeric:tabular-nums}
+.tc button{font:inherit;color:inherit;opacity:.7}.tc button:hover{opacity:1}
+.tc .time{opacity:.45}
+@media (max-width:760px){
+ .edge .w{font-size:max(60vw,52vh)}
+ .wall .w{bottom:calc(var(--m) + 70px)}
+ .wall.t .w{top:150px}
+ .big.a .w{right:var(--m);top:150px}.big.b .w{left:var(--m)}
+ .mid .w{left:var(--m);right:var(--m);top:150px;max-width:none}.mid.r .w{right:var(--m)}
+ .mid.lo .w{bottom:calc(var(--m) + 90px)}
+ .read .w{left:var(--m)!important;right:var(--m);max-width:none;top:150px!important;font-size:27px}
+ .read.c .w{top:auto!important;bottom:calc(var(--m) + 90px)}
+ .label .w{left:var(--m)}
+ .cast .w{top:150px}
+ .cast .d{left:var(--m);right:var(--m);max-width:none;text-align:left;bottom:calc(var(--m) + 90px)}
+ .title .w{bottom:calc(var(--m) + 70px)}.title .s{top:150px}
+ .facts .head{top:142px}.facts .body{left:var(--m);top:200px;max-width:none}.facts .big{display:none}
+ .end .title2{top:140px}.end .ask{left:var(--m);right:var(--m);bottom:calc(var(--m) + 84px)}
+ .reel .ch{display:none}.reel .ch.on{display:block;left:0!important}
+ .tc{bottom:calc(var(--m) + 34px)}
+}
+</style>
+</head>
+<body>
+<article class="sr" id="text" aria-label="Frágiles"></article>
+<div class="screen" id="screen" aria-hidden="true"></div>
+<div class="reel" id="reel" aria-label="Timeline"><div class="line"></div><div class="done"></div><div class="head"></div></div>
+<div class="tc"><span class="time" aria-hidden="true"></span><button type="button" class="play"></button></div>
+<script type="module">
+import {T,EMAIL,MAILTO,chrome,fonts,reduced,clamp,t as tr,lang} from '../shared.js';
+
+const get=k=>tr(k.split('.').reduce((o,x)=>o[x],T));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+// A fragment of an approved text, never anything else: it must be found, word for word, in the text it is cut from.
+const cut=(k,en,es)=>{const s=lang()?es:en;if(!get(k).includes(s))console.warn('not in',k,s);return s};
+const sentences=k=>get(k).match(/[^.!?]+[.!?]+/g).map(s=>s.trim());
+const words=s=>s.split(/\s+/).length;
+const read=s=>clamp(1.3+words(s)*.3,2,11);
+
+// The edit. ch: the chapter it belongs to; g: black or paper; d: how long it holds, in seconds.
+function edit(){
+ const S=[],add=(ch,cls,g,d,html,extra={})=>S.push({ch,cls,g,d,html,...extra});
+ const w=(s,c='')=>`<p class="w ${c}">${esc(s)}</p>`;
+ // Fragile.
+ add('title','tiny','b',2.4,w(get('author')));
+ add('title','edge','b',3.6,w(get('title')));
+ add('title','tiny r','p',1.6,w(get('kicker')));
+ // The logline, cut.
+ add('logline','wall','b',1.7,w(cut('logline','One summer night','Una noche de verano')));
+ add('logline','corner','b',1.5,w(cut('logline','in Usera, Madrid,','en Usera, Madrid,')));
+ add('logline','big a','b',1.2,w(cut('logline','Léonie','Léonie')));
+ add('logline','big b','p',1.2,w(cut('logline','and Javi','y Javi')));
+ add('logline','mid','b',1.9,w(cut('logline','find themselves looking after','se encuentran al cuidado de')));
+ add('logline','wall t','p',2,w(cut('logline','a little girl.','una niña.')));
+ add('logline','read l','b',read(get('logline'))+.6,w(get('logline')));
+ // The encounter.
+ add('encounter','label','b',1.5,w(get('encounter')));
+ T.people.forEach((p,i)=>add('encounter','cast','bpb'[i],2.7,`${w(tr(p[0]))}<p class="d">${esc(tr(p[1]))}</p>`));
+ add('encounter','mid','b',2.1,w(cut('meeting','Over the course of a single night,','A lo largo de una sola noche,')));
+ add('encounter','wall','b',2.3,w(cut('meeting','an unexpected intimacy emerges','surge una intimidad inesperada')));
+ add('encounter','mid r lo','p',1.7,w(cut('meeting','between three people','entre tres personas')));
+ add('encounter','read c','b',2.6,w(cut('meeting','whose lives might otherwise never have crossed.','cuyas vidas quizá nunca se habrían cruzado.')));
+ // Care.
+ add('care','title','b',2.3,`${w(get('care'))}<p class="s">${esc(get('note'))}</p>`);
+ ['careText.0','careText.1'].flatMap(sentences).forEach((s,i)=>add('care','read '+'lrcl'[i%4],'b',read(s),w(s)));
+ // The camera.
+ add('camera','title','p',2.3,`${w(get('camera'))}<p class="s">${esc(get('note'))}</p>`);
+ ['cameraText.0','cameraText.1','cameraText.2'].flatMap(sentences).forEach((s,i)=>add('camera','read '+'rlcr'[i%4],'p',read(s),w(s)));
+ // In development.
+ add('dev','wall','b',1.8,w(get('dev')));
+ add('dev','facts','p',7,`<div class="head"><p>${esc(get('facts'))}</p></div>
+  <div class="body"><p>${esc(get('producer'))}</p><p>${esc(get('cima'))}</p><p class="small g">${esc(get('cimaText'))}</p>
+  ${T.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener noreferrer">${esc(tr(l[0]))}</a>`).join('')}</div>
+  <p class="big">${esc(get('dev'))}</p>`);
+ // Enquiries: the last shot holds.
+ add('contact','end','b',0,`<p class="title2">${esc(get('title'))}</p><div class="ask"><p class="small g">${esc(get('enquiries'))}</p><p>${esc(get('ask'))}</p><p>${esc(get('more'))}</p><a class="mail" href="${MAILTO}">${EMAIL}</a></div>`,{last:true});
+ return S;
+}
+const CH=[['title','title'],['logline',null],['encounter','encounter'],['care','care'],['camera','camera'],['dev','dev'],['contact','contact']];
+
+const screen=document.getElementById('screen'),reel=document.getElementById('reel'),text=document.getElementById('text');
+const timeEl=document.querySelector('.tc .time'),playBtn=document.querySelector('.tc .play');
+const done=reel.querySelector('.done'),head=reel.querySelector('.head');
+let SH=[],total=0,cur=-1,time=0,playing=!reduced,held=false,lastInput=0,W=innerWidth,H=innerHeight,M=0;
+
+// Fit a block to its box: as large as it can be without a word leaving the frame.
+function fit(el,w,h,max){
+ el.style.width=w+'px';let lo=10,hi=max;
+ for(let i=0;i<14;i++){const m=(lo+hi)/2;el.style.fontSize=m+'px';if(el.scrollWidth<=w+1&&el.offsetHeight<=h)lo=m;else hi=m}
+ el.style.fontSize=lo+'px';el.style.width='';
+}
+function build(){
+ SH=edit();screen.innerHTML='';total=0;
+ for(const s of SH){const d=document.createElement('div');d.className='shot '+s.cls;d.innerHTML=s.html;screen.append(d);s.el=d;s.w=d.querySelector('.w');s.t0=total;total+=s.d}
+ // The text, whole, for anyone who cannot watch it.
+ text.innerHTML=`<h1>${esc(get('title'))}</h1>`+['logline','author','kicker','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
+  T.people.map(p=>`<p>${esc(tr(p[0]))}. ${esc(tr(p[1]))}</p>`).join('')+
+  ['meeting','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
+  `<p><a href="${MAILTO}">${EMAIL}</a></p>`;
+ // The chapters, on the timeline.
+ reel.querySelectorAll('.ch').forEach(b=>b.remove());
+ for(const [c,k] of CH){if(!k)continue;const s=SH.find(x=>x.ch===c);const b=document.createElement('button');b.type='button';b.className='ch';b.textContent=get(k);b.dataset.ch=c;
+  b.style.left=(s.t0/total*100)+'%';b.addEventListener('click',e=>{e.stopPropagation();seek(s.t0+.001);hold()});reel.append(b)}
+ layout();cur=-1;render();
+}
+function layout(){
+ W=innerWidth;H=innerHeight;const N=W<=760,m=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m'))||18;M=m;
+ for(const s of SH){const c=s.cls.split(' ')[0],w=s.w;if(!w)continue;
+  if(c==='wall')fit(w,W-2*m,H*(N?.5:.56),N?140:H*.5);
+  else if(c==='big')fit(w,W*(N?1:.72)-2*m,H*(N?.4:.56),N?150:H*.42);
+  else if(c==='cast')fit(w,W-2*m,H*(N?.42:.6),N?160:H*.5);
+  else if(c==='read'){w.style.fontSize='';const top=w.getBoundingClientRect?0:0;let f=parseFloat(getComputedStyle(w).fontSize);
+   s.el.classList.add('on');for(let i=0;i<30&&w.getBoundingClientRect().bottom>H-(N?96:84);i++){f*=.96;w.style.fontSize=f+'px'}s.el.classList.remove('on')}
+  if(c==='edge'){s.el.classList.add('on');s.span=Math.max(0,w.offsetWidth-W+2*m);s.el.classList.remove('on')}
+ }
+ cur=-1;
+}
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function render(){
+ let i=SH.findIndex(s=>time<s.t0+s.d);if(i<0)i=SH.length-1;
+ const s=SH[i];
+ if(i!==cur){if(cur>=0)SH[cur]?.el.classList.remove('on');s.el.classList.add('on');cur=i;document.body.classList.toggle('p',s.g==='p');
+  reel.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',b.dataset.ch===s.ch))}
+ // Inside a shot, a small movement of the camera: a push on a wall of type, a pan across a word too big for the frame.
+ const f=s.d?clamp((time-s.t0)/s.d):1,c=s.cls.split(' ')[0];
+ if(!reduced&&s.w){
+  if(c==='edge')s.w.style.transform=`translate3d(${-(s.span||0)*ease(f)+M}px,0,0)`;
+  else if(c==='wall'||c==='cast')s.w.style.transform=`scale(${1+.035*f})`;
+  else if(c==='big')s.w.style.transform=`translate3d(${(s.cls.includes(' b')?-1:1)*f*W*.012}px,0,0)`;
+ }else if(s.w&&c==='edge')s.w.style.transform=`translate3d(${M}px,0,0)`;
+ const p=Math.min(time,total)/total;done.style.width=p*100+'%';head.style.left=p*100+'%';
+ const mmss=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+ timeEl.textContent=`${mmss(time)} / ${mmss(total)}`;
+ playBtn.textContent=playing?(lang()?'Pausa':'Pause'):(lang()?'Reproducir':'Play');
+}
+function seek(x){time=clamp(x,0,total);render()}
+// The visitor has the playhead; if they leave it alone it plays again.
+function hold(){playing=false;lastInput=performance.now()}
+let last=0;
+function tick(now){
+ const dt=Math.min(.1,(now-(last||now))/1000);last=now;
+ if(!playing&&!held&&!reduced&&now-lastInput>5200&&time<total)playing=true;
+ if(playing){time+=dt;if(time>=total){time=total;playing=false;held=true}}
+ render();requestAnimationFrame(tick);
+}
+// Wheel and trackpad, either axis: one screen of wheel moves the playhead about two seconds.
+addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();
+ const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?H:1);
+ hold();seek(time+d/H*2.2)},{passive:false});
+// A finger: drag to scrub, tap to play or pause.
+let touch=null;
+addEventListener('touchstart',e=>{if(e.target.closest?.('a,button,.reel'))return;const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:time,moved:false}},{passive:true});
+addEventListener('touchmove',e=>{if(!touch)return;const p=e.touches[0],dx=touch.x-p.clientX,dy=touch.y-p.clientY;
+ if(Math.hypot(dx,dy)>8)touch.moved=true;if(!touch.moved)return;e.preventDefault();hold();seek(touch.t+(Math.abs(dx)>Math.abs(dy)?dx/W:dy/H)*3.2)},{passive:false});
+addEventListener('touchend',e=>{if(touch&&!touch.moved){toggle();e.preventDefault()}touch=null});
+function toggle(){if(playing){playing=false;held=true}else{if(time>=total)time=0;playing=true;held=false}render()}
+screen.addEventListener('click',e=>{if(e.target.closest('a'))return;if(matchMedia('(pointer:coarse)').matches)return;toggle()});
+playBtn.addEventListener('click',e=>{e.stopPropagation();toggle()});
+// Keys: shot by shot; space plays and pauses.
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const s=SH[cur],k=e.key;
+ if(k===' '){e.preventDefault();toggle();return}
+ if(['ArrowRight','ArrowDown','PageDown'].includes(k)){e.preventDefault();hold();const n=SH[Math.min(cur+1,SH.length-1)];seek(n.t0+.001)}
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();hold();const back=time-s.t0>.6?s:SH[Math.max(cur-1,0)];seek(back.t0+.001)}
+ else if(k==='Home'){e.preventDefault();hold();seek(0)}else if(k==='End'){e.preventDefault();hold();seek(total)}});
+// The timeline: press and drag.
+let drag=false;
+const at=e=>{const r=reel.getBoundingClientRect();seek(clamp((e.clientX-r.left)/r.width)*total);hold()};
+reel.addEventListener('pointerdown',e=>{if(e.target.closest('.ch'))return;drag=true;reel.setPointerCapture(e.pointerId);at(e)});
+reel.addEventListener('pointermove',e=>{if(drag)at(e)});
+reel.addEventListener('pointerup',()=>drag=false);
+
+chrome();
+await fonts();
+build();
+addEventListener('fragiles-lang',()=>{const f=time/total;build();seek(f*total)});
+addEventListener('resize',()=>{layout();render()});
+window.montaje={seek:x=>{hold();held=true;seek(x)},shot:i=>{hold();held=true;seek(SH[i].t0+.01)},get shots(){return SH.length}};
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

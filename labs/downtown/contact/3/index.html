@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact 03, Cinta — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../contact.css">
+<style>
+/* 03 — Cinta. The zipper that has run round the corner of One Times Square since 1928, the news going by in lights,
+   and the marquees of the repertory houses downtown: words that pass and come back. Here everything that is needed
+   to reach Mar goes by in one line of Syne the height of the room, with her pictures set in it as words, the way
+   About sets them in its line. It never stops on its own; the hand stops it, pushes it, sends it back. Any name in
+   it is a door: point at it and the line slows and holds. Under the line, the same, still and small, for whoever
+   only wants the address. */
+html,body{background:#000;color:#fff;overflow:hidden;height:100%}
+:root{--ink:#fff;--inv:1}
+.tape{position:fixed;left:0;right:0;top:50%;transform:translateY(-56%);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tape.drag{cursor:grabbing}
+.run{display:flex;width:max-content;will-change:transform}
+.seq{display:flex;align-items:center;white-space:nowrap;font-weight:800;letter-spacing:-.035em;line-height:1;padding-right:.5em}
+.seq>*{margin-right:.32em;flex:none}
+.seq .t{font-weight:400;color:#6f6f6f;letter-spacing:-.03em}
+.seq a{transition:color .2s}
+.seq a:hover,.seq a:focus-visible{color:#9a9a9a;outline:none}
+.seq img{height:.74em;width:auto;align-self:center;pointer-events:none}
+.still{position:fixed;left:var(--m);right:var(--m);bottom:var(--m);display:grid;grid-template-columns:repeat(12,1fr);gap:var(--m);font-size:13px;line-height:1.45;letter-spacing:.005em}
+.still h2{margin:0 0 .5em;font-size:inherit;font-weight:400;color:#8a8a8a}
+.still p{margin:0}.still .co{font-weight:800}
+.still a.e{display:block;width:fit-content}
+.still a.e:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.s0{grid-column:1/4}.s1{grid-column:4/7}.s2{grid-column:7/9}.s3{grid-column:9/11}.s4{grid-column:11/13}
+.s0 .role{font:italic 400 19px/1.25 'Libre Caslon Text',serif;margin-bottom:.2em}
+.copy{margin-top:.8em;color:#8a8a8a;font-size:12px}.copy:hover{color:#fff}
+@media (max-width:760px){
+ html,body{overflow:auto;height:auto}
+ .tape{position:relative;top:auto;transform:none;margin-top:calc(var(--m)*6.5)}
+ .still{position:relative;left:auto;right:auto;bottom:auto;margin:calc(var(--m)*2) var(--m) var(--m);grid-template-columns:1fr 1fr;row-gap:calc(var(--m)*1.2)}
+ .s0{grid-column:1/3}.s1,.s3{grid-column:1/2}.s2,.s4{grid-column:2/3}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Contact</h1>
+<div class="tape" aria-label="Contact, running"><div class="run"></div></div>
+<section class="still" aria-label="Contact details"></section>
+<script type="module">
+import {MAIL,ROLE,PLACE,REPS,SOCIAL,ext,chrome,copy} from '../data.js';
+chrome(document.body);
+const tape=document.querySelector('.tape'),run=document.querySelector('.run'),still=document.querySelector('.still');
+// Pictures set in the line as words: four people of Mar's archive between the names.
+const pic=n=>`<img alt="" src="/media/archive/home-${n}-768.webp" srcset="/media/archive/home-${n}-768.webp 768w, /media/archive/home-${n}-1440.webp 1440w" sizes="30vw">`;
+const PICS=['16','30','44','49'];
+const parts=[`<a href="mailto:${MAIL}">${MAIL}</a>`,pic(PICS[0])];
+REPS.forEach((r,i)=>{parts.push(`<span class="t">${r.territory}</span>`,r.href?`<a href="${r.href}" ${ext}>${r.company}</a>`:`<span>${r.company}</span>`);
+ r.people.forEach(([n,e])=>parts.push(e?`<a href="mailto:${e}" title="${e}">${n}</a>`:`<span>${n}</span>`));parts.push(pic(PICS[i+1]))});
+SOCIAL.forEach(([t,h])=>parts.push(`<a href="${h}" ${ext}>${t}</a>`));
+const seq=()=>`<div class="seq">${parts.join('')}</div>`;
+run.innerHTML=seq()+seq()+seq();
+// The copies after the first are for the eye only.
+[...run.children].slice(1).forEach(s=>{s.setAttribute('aria-hidden','true');s.querySelectorAll('a').forEach(a=>a.tabIndex=-1)});
+still.innerHTML=`<div class="s0"><p class="role">${ROLE}</p><p>${PLACE}</p><a class="e" href="mailto:${MAIL}">${MAIL}</a><button class="copy" type="button">Copy</button></div>`+
+ REPS.map((r,i)=>`<div class="s${i+1}"><h2>${r.territory}</h2>${r.href?`<a class="co e" href="${r.href}" ${ext}>${r.company}</a>`:`<p class="co">${r.company}</p>`}`+
+ r.people.map(([n,e])=>`<p>${n}</p>${e?`<a class="e" href="mailto:${e}">${e}</a>`:''}`).join('')+`</div>`).join('')+
+ `<div class="s4"><h2>Follow</h2>${SOCIAL.map(([t,h])=>`<a class="e" href="${h}" ${ext}>${t}</a>`).join('')}</div>`;
+const cp=still.querySelector('.copy');cp.setAttribute('aria-label','Copy '+MAIL);cp.addEventListener('click',()=>copy(MAIL,cp));
+// The run: a steady pace of its own; the wheel and the hand push it either way; a name under the pointer holds it.
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L=0,x=0,v=0,pace=0,hold=false,drag=null,last=performance.now();
+function size(){const narrow=innerWidth<=760;run.querySelectorAll('.seq').forEach(s=>s.style.fontSize=(narrow?Math.min(innerWidth*.34,innerHeight*.2):Math.min(innerHeight*.22,innerWidth*.16))+'px');
+ L=run.firstElementChild.getBoundingClientRect().width;pace=reduce?0:-(narrow?1.3:2.2)}
+function frame(t){const dt=Math.min(50,t-last)/16.67;last=t;
+ if(!drag){const want=hold?0:pace;v+=(want-v)*(hold?.14:.035)*dt;x+=v*dt}
+ x=((x%L)-L)%L;run.style.transform=`translate3d(${x}px,0,0)`;requestAnimationFrame(frame)}
+tape.addEventListener('pointerover',e=>{if(e.target.closest('a'))hold=true});
+tape.addEventListener('pointerout',e=>{if(e.target.closest('a'))hold=false});
+addEventListener('wheel',e=>{if(innerWidth<=760&&Math.abs(e.deltaX)<Math.abs(e.deltaY))return;e.preventDefault();v-=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.09},{passive:false});
+tape.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,x0:x,moved:false,id:e.pointerId,lx:e.clientX,lt:performance.now()};tape.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;
+ if(!drag.moved&&Math.abs(dx)>6&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){drag.moved=true;tape.setPointerCapture(e.pointerId)}
+ if(drag.moved){x=drag.x0+dx;const now=performance.now();v=(e.clientX-drag.lx)/Math.max(1,now-drag.lt)*16.67;drag.lx=e.clientX;drag.lt=now}});
+const end=e=>{if(!drag||e.pointerId!==drag.id)return;const moved=drag.moved;drag=null;tape.classList.remove('drag');
+ if(moved){const stop=ev=>{ev.preventDefault();ev.stopPropagation()};tape.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>tape.removeEventListener('click',stop,{capture:true}),50)}};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+// A name reached with the keyboard is brought into the room and held there.
+run.firstElementChild.querySelectorAll('a').forEach(a=>{a.addEventListener('focus',()=>{hold=true;const r=a.getBoundingClientRect();x-=r.left-innerWidth*.2});a.addEventListener('blur',()=>hold=false)});
+addEventListener('resize',size);await document.fonts.ready;
+await Promise.all([...run.querySelectorAll('img')].slice(0,PICS.length).map(i=>i.decode?i.decode().catch(()=>{}):0));
+size();requestAnimationFrame(frame);
+</script>
+</body></html>
