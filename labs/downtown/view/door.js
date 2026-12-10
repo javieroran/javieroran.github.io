@@ -212,7 +212,8 @@ export async function viewFilms(root,{view:makeView,build}){
   others=L.frames.map((el,j)=>({el,j,r:{...L.rects[j]},o:parseFloat(el.style.opacity)||0})).filter(o=>o.el!==g.frame);
   // VIEW: the page's own furniture, besides the signature and the switcher
   ui=[...(view.ui||[]),root.querySelector('.sign'),root.querySelector('.switch')].filter(Boolean).map(el=>{el.style.transform='';return {el,b:el.getBoundingClientRect()}});
-  cw.textContent=view.client.textContent;
+  // The white copy of the client stays hidden until the way in places it (its first frame would be in the corner).
+  cw.textContent=view.client.textContent;cw.parentNode.style.clipPath='inset(100%)';
   prepare(g);label();place();layoutCtl();
   bar.setAttribute('aria-valuemax',Math.round(FILM[slug].dur));
  }
@@ -394,7 +395,10 @@ export async function viewFilms(root,{view:makeView,build}){
  // comes to that film and it opens, as if it had been clicked. The name is taken off first, so Back closes it.
  const want=decodeURIComponent(location.hash.slice(1)),wj=L.films.findIndex(f=>f.slug===want);
  if(wj>=0){history.replaceState(null,'',location.pathname+location.search);
-  if(L.active!==wj)L.jump(wj);setTimeout(()=>go(wj),L.active===wj?250:560)}
+  // It opens at the same moment as before (560 ms), but never before the wheel has really turned to it: a slower
+  // browser (Safari) can take longer than that, and the film would open with the previous film's client.
+  const at=L.active===wj;if(!at)L.jump(wj);const t0=performance.now();
+  const when=()=>L.active===wj||performance.now()-t0>3000?go(wj):setTimeout(when,40);setTimeout(when,at?250:560)}
  // For checking any moment of a visit: inside.go(), then inside.seek(p).
  window.door={go:()=>go(L.active),
   // The Home shows View Films behind a frame of a film with that film already in front (a cut, as the Home cuts).
