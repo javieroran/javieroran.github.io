@@ -134,9 +134,13 @@ def build(lab, folder, title, desc, image, alt):
     print('  /' + (folder + ('' if page else '/') if folder else ''), '<-', lab)
 
 
-# The old film pages stay whole: View Films reads each film's words, moments and credits from them. A visitor who
-# arrives at one is sent on to the film in View Films; the page's own sharing tags stay as they are.
-GO = '<script data-to-view>location.replace("/work/#{slug}")</script>'
+# The old film pages stay: View Films reads each film's words, moments and credits from them, and their addresses may
+# have been shared. A visitor who arrives at one is sent on to the film in View Films (which opens its room and waits
+# at Play film); without JavaScript, a refresh does the same. The page's own sharing tags stay as they are. What the
+# old site needed to show them itself (its code in /app/, its fonts) is no longer asked for: nobody sees these pages.
+GO = '<script data-to-view>location.replace("/work/#{slug}")</script><noscript><meta http-equiv="refresh" content="0;url=/work/#{slug}"></noscript>'
+OLD = re.compile(r'<link rel="preload" href="/assets/(intertight|librecaslontext|anton)\.woff2"[^>]*>\s*'
+                 r'|<link rel="stylesheet" href="/app/[^"]+">\s*|<script type="module" src="/app/[^"]+"></script>\s*')
 
 
 def films():
@@ -146,10 +150,11 @@ def films():
         if not os.path.isfile(path):
             continue
         s = open(path, encoding='utf-8').read()
-        if 'data-to-view' not in s:
-            s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GO.format(slug=slug), 1)
-            assert 'data-to-view' in s, slug
-            open(path, 'w', encoding='utf-8').write(s)
+        s = re.sub(r'<script data-to-view>.*?</script>(<noscript>.*?</noscript>)?', '', s, flags=re.S)
+        s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GO.format(slug=slug), 1)
+        s = OLD.sub('', s)
+        assert 'data-to-view' in s and '/app/' not in s, slug
+        open(path, 'w', encoding='utf-8').write(s)
         print('  /films/' + slug + '/ -> /work/#' + slug)
 
 

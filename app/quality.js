@@ -1,1 +1,0 @@
-export const has4K=false;
