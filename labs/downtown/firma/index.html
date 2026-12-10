@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio 02, La firma — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/fonts/0ada756e.css">
+<style>
+/* Exploración 02 — La firma como elemento de continuidad. Not a page of the site: a board to look at the signature
+   where it really is. Every public page is loaded here, live, at its real size and scaled down; the signature is
+   found in each one and outlined. Below, all the outlines on one screen (onion skin), so the families can be seen. */
+:root{--paper:#f4f3ef;--ink:#111;--m:clamp(18px,2.2vw,40px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 Syne,sans-serif}
+main{padding:var(--m);max-width:1680px;margin:0 auto}
+h1{font:italic 400 clamp(40px,6vw,92px)/1 'Libre Caslon Text',serif;margin:.2em 0 .35em;letter-spacing:-.01em}
+p,li{max-width:68ch}
+h2{font:800 18px/1.2 Syne,sans-serif;margin:3.2em 0 .8em}
+.sizes{display:flex;gap:1.2em;margin:.6em 0 1.4em}
+.sizes button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inherit;opacity:.45;text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
+.sizes button[aria-pressed=true]{opacity:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr));gap:28px 22px}
+figure{margin:0}
+.win{position:relative;width:var(--cw);height:var(--ch);overflow:hidden;background:#000;outline:1px solid rgba(0,0,0,.15)}
+.win iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
+.win .box{position:absolute;outline:1.5px solid #ff2d2d;outline-offset:1px;pointer-events:none}
+figcaption{margin-top:.55em;font-size:13px;line-height:1.45}
+figcaption b{font-weight:800}
+figcaption span{opacity:.6}
+.onion{position:relative;width:min(100%,960px);aspect-ratio:var(--ar);background:#fff;outline:1px solid rgba(0,0,0,.2);margin-top:.6em}
+.onion i{position:absolute;outline:1.5px solid var(--c);font:800 10px/1 Syne,sans-serif;font-style:normal;color:var(--c)}
+.onion i::after{content:attr(data-n);position:absolute;left:calc(100% + 8px);top:calc(var(--k,0) * 13px);white-space:nowrap}
+.key{font-size:13px;opacity:.7}
+@media (max-width:700px){h2{margin-top:2.4em}}
+</style>
+</head>
+<body>
+<main>
+<h1>La firma</h1>
+<p>Cada página publicada del sitio, cargada aquí tal como es, a escala. En rojo, la firma tal como la encuentra el navegador en cada una. Abajo, todas las firmas superpuestas en una misma pantalla.</p>
+<div class="sizes" role="group" aria-label="Tamaño de pantalla"><button data-s="1440x900" aria-pressed="true">1440 × 900</button><button data-s="1024x768">1024 × 768</button><button data-s="390x844">390 × 844</button></div>
+<div class="grid" id="grid"></div>
+<h2>Todas a la vez</h2>
+<div class="onion" id="onion"></div>
+<p class="key" id="key"></p>
+<h2>Lectura</h2>
+<p>La firma no está en el mismo sitio en todas las páginas, y casi siempre con razón. Hay cuatro familias, y cada una responde a lo que la página es:</p>
+<ul>
+<li><b>Arriba a la izquierda, grande y escrita a mano al llegar: Home y Frágiles.</b> Son las dos portadas, la del sitio y la del largometraje. La firma se escribe como en un cartón de título, antes que nada.</li>
+<li><b>Abajo a la izquierda, fija, sobre la imagen: View Films y Archive.</b> En las dos, la parte de arriba es de las imágenes (la película que sangra por arriba, el muro de fotografías), y la firma va al pie, como en una copia firmada.</li>
+<li><b>Arriba a la izquierda, más pequeña: Contact y 404.</b> Son páginas de papel. La firma es el membrete, y es más pequeña para que el protagonista sea el correo.</li>
+<li><b>About.</b> La firma es la primera palabra de su línea: deja de ser una marca y se convierte en voz.</li>
+</ul>
+<p>La única diferencia que no se explica es la de View Films y Archive. Las dos están en la misma esquina y a la misma distancia del borde, pero en Archive la firma es un 12 % más pequeña (216 frente a 245 px en 1440; 140 frente a 150 en un teléfono). Como el selector lleva de una a otra, al pasar entre ellas la firma encoge un poco en su sitio, y eso se lee como un fallo, no como una decisión. En un teléfono hay un caso menor del mismo tipo: la firma de Frágiles (132 px, a 18 del borde) es algo más pequeña que la de la Home (150 px, a 16). No llegan a verse una junto a otra, porque la firma desaparece durante la entrada.</p>
+<p>En las transiciones, la firma desaparece al entrar por las letras de la Home y aparece ya colocada en la página de destino. Hacerla viajar la convertiría en un elemento de navegación y competiría con el único movimiento que importa, el de la imagen (exploración 01).</p>
+<p>Propuesta: conservar las cuatro familias tal como están. El único cambio sería igualar la firma de Archive a la de View Films. No está aplicado: es un cambio de dirección de arte y espera vuestra aprobación.</p>
+</main>
+<script>
+const PAGES=[['Home','/'],['View Films','/work/'],['View Films, con una película elegida','/work/?film=altius'],['About','/about/'],['Archive','/archive/'],['Frágiles','/fragiles/'],['Contact','/contact/'],['404','/404.html']];
+const COLORS=['#ff2d2d','#0a7cff','#0a7cff','#00a35a','#c25cff','#ff8a00','#111','#888'];
+const grid=document.getElementById('grid'),onion=document.getElementById('onion'),key=document.getElementById('key');
+let run=0;
+function find(d){
+ const s=d.querySelector('.sign')||d.querySelector('.sigw');if(!s)return null;
+ const r=s.getBoundingClientRect(),cs=d.defaultView.getComputedStyle(s);
+ return {x:r.left,y:r.top,w:r.width,h:r.height,fixed:cs.position==='fixed',blend:cs.mixBlendMode,written:!!s.querySelector('svg,.sig')};
+}
+function build(W,H){
+ const me=++run,cw=Math.min(360,innerWidth-2*parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft)),k=cw/W;
+ document.documentElement.style.setProperty('--cw',cw+'px');document.documentElement.style.setProperty('--ch',H*k+'px');
+ onion.style.setProperty('--ar',W+'/'+H);onion.style.width=W<H?'min(100%,420px)':'';
+ grid.innerHTML='';onion.innerHTML='';key.textContent='';const seen={};
+ PAGES.forEach(([name,url],n)=>{
+  const f=document.createElement('figure');
+  f.innerHTML=`<div class="win"><iframe loading="eager" width="${W}" height="${H}" style="width:${W}px;height:${H}px;transform:scale(${k})" title="${name}"></iframe></div><figcaption><b>${name}</b> <span>buscando la firma…</span></figcaption>`;
+  grid.append(f);
+  const fr=f.querySelector('iframe'),cap=f.querySelector('span');
+  fr.addEventListener('load',()=>setTimeout(()=>{
+   if(me!==run)return;
+   let s=null;try{s=find(fr.contentDocument)}catch(e){}
+   if(!s){cap.textContent='sin firma';return}
+   const b=document.createElement('div');b.className='box';Object.assign(b.style,{left:s.x*k+'px',top:s.y*k+'px',width:s.w*k+'px',height:s.h*k+'px'});f.querySelector('.win').append(b);
+   cap.textContent=`${Math.round(s.w)} × ${Math.round(s.h)} px, a ${Math.round(s.x)} px del borde izquierdo y ${s.y<H/2?Math.round(s.y)+' px del borde superior':Math.round(H-s.y-s.h)+' px del borde inferior'}${s.fixed?', fija':', en la línea del texto'}${s.blend==='difference'?', en diferencia sobre la imagen':''}${s.written?', escrita a mano al llegar':''}.`;
+   const i=document.createElement('i');i.dataset.n=name;i.style.setProperty('--c',COLORS[n]);
+   const at=Math.round(s.x)+','+Math.round(s.y);seen[at]=(seen[at]||0)+1;i.style.setProperty('--k',seen[at]-1);
+   Object.assign(i.style,{left:s.x/W*100+'%',top:s.y/H*100+'%',width:s.w/W*100+'%',height:s.h/H*100+'%'});onion.append(i);
+  },4200));
+  fr.src=url;
+ });
+ key.textContent='Cada rectángulo es la firma de una página, en su sitio y a su tamaño, sobre una pantalla de '+W+' × '+H+'.';
+}
+document.querySelectorAll('.sizes button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.sizes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const [w,h]=b.dataset.s.split('x').map(Number);build(w,h);
+}));
+build(1440,900);
+</script>
+</body>
+</html>
