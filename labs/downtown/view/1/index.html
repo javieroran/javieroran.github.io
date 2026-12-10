@@ -127,7 +127,11 @@ async function view(root,{onOpen,blocked}){
    const HR=rects[k];
    ts.lightBox.style.clipPath=inset(HR,W,H);
    for(const e of [ts.ink.parentNode,ts.lightBox])e.style.opacity=o;
-   const line=narrow?16.5:19.5,cx=S.title.mx??box.left,cy=box.bottom+T*.3,fw=ts.fmts[0].offsetWidth,cw=ts.client.offsetWidth;
+   const line=narrow?16.5:19.5,cx=S.title.mx??box.left,fw=ts.fmts[0].offsetWidth,cw=ts.client.offsetWidth;
+   let cy=box.bottom+T*.3;
+   // Beside the picture (left hang), the client and format sit on the paper: never on the companion print below, where
+   // black on its picture could not be read. They stop just above it.
+   if(S.title.mx!=null){const N=S.R[mod(k+1)];if(N&&cx<N.x+N.w&&cx+Math.max(cw,fw)>N.x&&cy+line*2>N.y)cy=N.y-line*2-8}
    ts.meta(cx,cy,Math.max(cx,cx+cw-fw),cy+line);ts.client.style.opacity=o;
   }});
  L.films.forEach((f,j)=>{

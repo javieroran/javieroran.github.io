@@ -9,7 +9,7 @@ The old film pages (/films/<slug>/) stay whole (View Films reads their texts and
 
 To change a page, change its lab and run this again from the site's folder:  python3 labs/downtown/integrar.py
 """
-import os, re, html
+import os, re, html, json, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = 'https://javieroran.github.io'
@@ -56,6 +56,35 @@ def absolute(src, lab):
     return re.sub(r'(["\'`])(\.\.?/[^"\'`\s$]*)\1', fix, src)
 
 
+# GitHub Pages lets browsers keep every file for 10 minutes. After a new version is published, a returning visitor
+# could get the new page with some of the old code (or the reverse), and code split over several files that no longer
+# match can stop a page altogether. So each public page carries an import map: every module of labs/downtown is asked
+# for with a mark of its contents (?v=...), and a changed file is always fetched again, never mixed with an old one.
+# The same mark goes on the page's own style sheets.
+def version(path):
+    return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:10]
+
+
+def importmap():
+    base = os.path.join(ROOT, 'labs/downtown')
+    imports = {}
+    for d, _, files in os.walk(base):
+        for n in sorted(files):
+            if n.endswith('.js'):
+                p = os.path.join(d, n)
+                url = '/' + os.path.relpath(p, ROOT).replace(os.sep, '/')
+                imports[url] = url + '?v=' + version(p)
+    return '<script type="importmap">' + json.dumps({'imports': dict(sorted(imports.items()))}, separators=(',', ':')) + '</script>'
+
+
+def stamp_styles(out):
+    def fix(m):
+        url = m.group(2)
+        p = os.path.join(ROOT, url.lstrip('/'))
+        return m.group(1) + url + ('?v=' + version(p) if os.path.isfile(p) else '') + m.group(3)
+    return re.sub(r'(<link rel="stylesheet" href=")(/labs/downtown/[^"?]+\.css)(")', fix, out)
+
+
 def build(lab, folder, title, desc, image, alt):
     src = open(os.path.join(ROOT, 'labs/downtown', lab, 'index.html'), encoding='utf-8').read()
     out = absolute(src, lab)
@@ -63,6 +92,9 @@ def build(lab, folder, title, desc, image, alt):
     out, n = re.subn(r'<title>.*?</title>', lambda m: head_tags(folder, title, desc, image, alt), out, count=1, flags=re.S)
     assert n == 1, lab
     out = re.sub(r'<!DOCTYPE html>|<!doctype html>', f'<!DOCTYPE html>\n<!-- Built from labs/downtown/{lab} by labs/downtown/integrar.py. Edit the lab, then run it again. -->', out, count=1)
+    out, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + '\n' + importmap(), out, count=1, flags=re.I)
+    assert n == 1, lab
+    out = stamp_styles(out)
     left = re.findall(r'["\'`]\.\.?/', out)
     assert not left, (lab, left)
     path = os.path.join(ROOT, folder, 'index.html')

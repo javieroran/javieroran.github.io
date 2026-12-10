@@ -31,9 +31,12 @@ export async function reel(root,{draw,direct=false,unit=()=>Math.max(260,innerHe
  });
  // A film chosen: another one comes; the one already there opens.
  function choose(j){if(blocked())return;if(j!==active)jump(j);else onOpen?.(j)}
+ // Seen from the Home, through the letters of its door (the page is then inside a frame), the films stay as their
+ // stills: every cut of the Home would otherwise fetch another film's clip (4-5 MB each) that nobody is watching.
+ const seen=window.top!==window;
  function clips(){
   frames.forEach((a,j)=>{const v=a.querySelector('video');
-   if(j===active&&hoverable.matches&&!reduce.matches&&!blocked()){
+   if(j===active&&hoverable.matches&&!reduce.matches&&!blocked()&&!seen){
     if(!v.getAttribute('src')){v.src=films[j].video;v.preload='auto'}
     v.play().then(()=>{const on=()=>{if(j===active)v.classList.add('on')};v.readyState>=3?on():v.addEventListener('canplay',on,{once:true})},()=>{});
    }else if(!blocked()||j!==active){v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on'))v.pause()},400)}

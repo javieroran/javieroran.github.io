@@ -14,6 +14,8 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .switch{position:fixed;z-index:300;top:var(--m);right:var(--m);display:flex;gap:1.1em;font:400 12px/1 Syne,sans-serif;color:#fff;mix-blend-mode:difference}
 .switch a{opacity:.6}.switch a:hover,.switch a[aria-current]{opacity:1}
 .home{position:fixed;z-index:300;top:var(--m);left:var(--m);font:800 12px/1 Syne,sans-serif;color:#fff;mix-blend-mode:difference}
+/* On a narrow phone the name and the switcher would run into each other: the name goes down one line. */
+@media (max-width:440px){.home{top:calc(var(--m) + 22px)}}
 .rail{position:fixed;z-index:300;left:50%;bottom:calc(var(--m) - 6px);transform:translateX(-50%);display:flex;align-items:baseline;gap:clamp(8px,1.4vw,22px);color:#fff;mix-blend-mode:difference}
 .rail button{font:400 11px/1 Syne,sans-serif;color:inherit;background:none;border:0;padding:8px 2px;cursor:pointer;opacity:.55;font-variant-numeric:tabular-nums}
 .rail button[aria-current=true]{font-weight:800;font-size:15px;opacity:1}
