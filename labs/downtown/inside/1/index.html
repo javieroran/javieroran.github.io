@@ -348,9 +348,11 @@ function rolling(c,make){
  for(const cr of c.content.credits.flat()){const b=c.el('div','cr',roll);c.el('span','',b,cr.role);c.el('p','',b,cr.names.join('\n'))}
  const end=c.el('div','end',roll);c.el('span','t',end,c.content.title);c.el('span','c',end,c.content.client);
  const rh=roll.offsetHeight,pages=[...c.under.children,...c.over.children].filter(e=>e.i!=null);
- // Full: the picture covering the whole room. One screen of scroll moves the names one screen.
- const full={x:0,y:0,w:W,h:H},r0=5.1,rEnd=r0+(H+rh)/H,S=rEnd+.9;
- return {length:S,speed:J.speed,marks:{...J.marks,credits:5.2},
+ // Full: the picture covering the whole room. One screen of scroll moves the names one screen. When the last name has
+ // gone, the film stays whole a moment and then goes back to its place from the whole room, with no black round it
+ // (out:'room', read by View Films).
+ const full={x:0,y:0,w:W,h:H},r0=5.1,rEnd=r0+(H+rh)/H,S=rEnd+.35;
+ return {length:S,speed:J.speed,marks:{...J.marks,credits:5.2},out:'room',
   draw(s){
    if(s<5){mute=s>4;
     // Past the last spread the film no longer follows its own journey (which would take it towards its credits page,
@@ -362,8 +364,7 @@ function rolling(c,make){
     roll.style.visibility='hidden';return}
    // Past the last spread, no page of the journey stays behind or over the names.
    for(const e of pages)e.style.visibility='hidden';
-   let R=full;
-   if(s>rEnd){const e=ease(step(rEnd,rEnd+.6,s));R=lerpRect(full,F,e);c.masking(R,step(rEnd+.05,S-.08,s))}else c.masking(R,0);
+   const R=full;c.masking(R,0);
    c.screen(R,[.5,.5]);
    const y=H-(s-r0)*H;roll.style.transform=`translate3d(0,${y}px,0)`;roll.style.visibility=y<H&&y>-rh?'visible':'hidden';
    c.controls(narrow?12:16,R.y+R.h-(narrow?30:36),'white');

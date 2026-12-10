@@ -212,27 +212,29 @@ export async function insideFilm(root,{slug:only='for-hemma',all=false,build}){
   screenAt=R;
  }
  // The way in: the approved move, untouched.
- function entry(q){
-  const {A,F,W,H,frame}=geo,e=step(0,1,q);
+ // room: on the way out of a journey that ends with the film filling the room (the credits roll over it, ?roll), the
+ // film goes straight from the whole room back to its place among the films, with no black round it.
+ function entry(q,room=false){
+  const {A,F,W,H,frame}=geo,e=step(0,1,q),T=room?{x:0,y:0,w:W,h:H}:F;
   if(q>.97&&!begun){begun=true;begin(0)}
   if(q<.95&&state!=='clip')stop(true);
-  const R=lerpRect(A,F,e),rot=(A.rot||0)*(1-e);
+  const R=lerpRect(A,T,e),rot=(A.rot||0)*(1-e);
   frame.style.cssText=`left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0) rotate(${rot}deg);opacity:1;z-index:300`;
   const k=1+e*1.9;
   for(const o of others){const r=o.r,cx=P.x+(r.x+r.w/2-P.x)*k,cy=P.y+(r.y+r.h/2-P.y)*k,w=r.w*k,h=r.h*k;
    o.el.style.cssText=`left:0;top:0;width:${w}px;height:${h}px;transform:translate3d(${cx-w/2}px,${cy-h/2}px,0) rotate(${r.rot||0}deg);opacity:${o.o};z-index:${o.el.style.zIndex||50}`}
   for(const u of ui){u.el.style.transformOrigin=`${P.x-u.b.left}px ${P.y-u.b.top}px`;u.el.style.transform=`scale(${k})`;u.el.style.zIndex=u.el.matches('.switch')?245:''}
-  const D=Math.max(0,R.x,R.y,W-R.x-R.w,H-R.y-R.h),M=D*step(0,.8,q)+1;
+  const D=Math.max(0,R.x,R.y,W-R.x-R.w,H-R.y-R.h),M=room?0:D*step(0,.8,q)+1;
   const O={x:R.x-M,y:R.y-M,w:R.w+2*M,h:R.h+2*M};
-  box(mask,O);
+  room?box(mask,{x:0,y:0,w:0,h:0}):box(mask,O);
   view.move(e);
   view.lightBox.style.zIndex=320;view.lightBox.style.clipPath=inset(O,W,H);
   cw.style.transform=view.client.style.transform;cw.parentNode.style.clipPath=inset(O,W,H);
-  placeScreen(F);
+  placeScreen(room?R:F);
   ctl.style.transform=`translate(${geo.ctlAt.x}px,${geo.ctlAt.y}px)`;ctl.classList.remove('ink');
   const there=q>.9;
-  ctl.style.opacity=step(.82,1,q);ctl.style.pointerEvents=there?'auto':'none';
-  fnav.style.opacity=step(.82,1,q);
+  ctl.style.opacity=room?0:step(.82,1,q);ctl.style.pointerEvents=there&&!room?'auto':'none';
+  fnav.style.opacity=room?0:step(.82,1,q);
   set('there',there);chrome(there);
  }
  // In the journey the links read black on the paper and white wherever the film or the black is behind them.
@@ -290,7 +292,7 @@ export async function insideFilm(root,{slug:only='for-hemma',all=false,build}){
   if(!geo)return;
   if(p<=1||p>=1+S||!S){
    if(jmode)outOfJourney();
-   entry(p<=1?p:1-(p-1-S));
+   entry(p<=1?p:1-(p-1-S),p>1&&J?.out==='room');
   }else{
    if(!jmode)intoJourney();
    const s=p-1;
