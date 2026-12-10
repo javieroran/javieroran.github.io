@@ -95,7 +95,8 @@ export async function corte(opts={}){
  ];
  S.sort((a,b)=>ORDER.indexOf(a.door)-ORDER.indexOf(b.door));
  const credit={a01:'photo by Nuria Rius'};
- const to=i=>S[i].kind==='film'?`${DOORS.work.href}#${S[i].slug}`:DOORS[S[i].door].href;
+ // A frame of a film leads to View Films with that film chosen in front (not into the film: that is the visitor's choice there).
+ const to=i=>S[i].kind==='film'?`${DOORS.work.href}?film=${S[i].slug}`:DOORS[S[i].door].href;
  const zones=ORDER.map(d=>S.map((s,i)=>s.door===d?i:-1).filter(i=>i>=0));
 
  const els=S.map(s=>{
@@ -215,10 +216,10 @@ export async function corte(opts={}){
 }
 
 // What is behind each door: the section itself, loaded quietly in a frame that cannot be touched, so a lab can show
-// it before you go in. A film's door shows View Films (the film opens once you are there).
+// it before you go in. A film's door shows View Films, one room for all the films (see choose()).
 const frames=new Map();
 export function behind(host,href){
- const url=href.split('#')[0];
+ const url=href.split(/[?#]/)[0];
  let f=frames.get(url);
  if(!f){f=document.createElement('iframe');f.src=url;f.className='behind';f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('inert','');f.title='';
   f.ready=new Promise(r=>f.addEventListener('load',()=>setTimeout(r,250),{once:true}));
@@ -238,6 +239,15 @@ export function returning(){
   const nav=performance.getEntriesByType('navigation')[0];
   if(v&&v.path===location.pathname&&nav?.type==='back_forward')return v;}catch(e){}
  return null;
+}
+// In the room behind a frame of a film, that film is put in front, as it will be on arriving.
+export function choose(frame,href){
+ const slug=new URLSearchParams((href.split('?')[1]||'').split('#')[0]).get('film');
+ if(!slug)return;
+ // View Films gets ready a moment after its page has loaded: try again until it answers (for up to 4 s).
+ const put=(n=0)=>{let done=false;try{const d=frame.contentWindow.door;if(d?.select){d.select(slug);done=true}}catch(e){}
+  if(!done&&n<20)setTimeout(()=>put(n+1),200)};
+ frame.ready.then(()=>put());
 }
 export const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));

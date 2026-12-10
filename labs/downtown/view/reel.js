@@ -75,7 +75,9 @@ export async function reel(root,{draw,direct=false,unit=()=>Math.max(260,innerHe
  await document.fonts?.ready;frame();
  // For checking any moment: reel.seek(p).
  window.reel={seek(p){blend=null;pos=goal=p;frame()},get pos(){return pos}};
- return {films,frames,rects,choose,jump,by,
+ // A film put in front at once, with no move: for arriving with it already chosen.
+ function set(j){blend=null;pos=goal=nearest(j);frame()}
+ return {films,frames,rects,choose,jump,by,set,
   redraw(){frame();clips()},
   get active(){return active},get pos(){return pos},N,mod,offset};
 }

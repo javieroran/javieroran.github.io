@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built from labs/downtown/entrance/3 by labs/downtown/integrar.py. Edit the lab, then run it again. -->
+<!-- Built from labs/downtown/enter/1b by labs/downtown/integrar.py. Edit the lab, then run it again. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -16,215 +16,47 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://javieroran.github.io/media/social/site-card.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style id="corte"></style>
 <style>
-:root{--m:max(18px,2.2vw);--ink:#fff}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;overscroll-behavior:none}
-body{font:400 13px/1.4 Syne,sans-serif;-webkit-font-smoothing:antialiased;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
-a{color:inherit;text-decoration:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-/* Every shot is in place from the start; a cut only changes which one is visible. */
-.shot{position:fixed;inset:0;overflow:hidden;visibility:hidden;background:#000}
-.shot.on{visibility:visible}
-.shot img{display:block;pointer-events:none}
-.card{display:flex;flex-direction:column;justify-content:center;padding:0 var(--m) 14vh}
-.card.night{background:#000;color:#fff}.card.day{background:#fdfdfb;color:#111}
-.cas{font-family:'Libre Caslon Text',Georgia,serif}
-.card .big{font:italic 400 clamp(72px,19vw,330px)/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.03em;margin-left:-.04em}
-.card .line{font:400 clamp(26px,4.3vw,72px)/1.12 'Libre Caslon Text',Georgia,serif;max-width:15em;letter-spacing:-.01em}
-.card .mail{font:italic 400 100px/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.02em;margin-left:-.03em;white-space:nowrap}
-.card small{display:block;font:400 13px/1.5 Syne,sans-serif;color:#8b8b86;margin-top:2.2em}
-.card .reps{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.2em 2.4em;font:800 clamp(30px,6vw,104px)/1 Syne,sans-serif;letter-spacing:-.02em}
-.card .reps span{font:400 13px/1 Syne,sans-serif;color:#8b8b86;align-self:end;padding-bottom:.6em}
-/* The ink over the picture: black or white, whichever the picture leaves room for. */
-.ui{position:fixed;z-index:5;color:var(--ink);pointer-events:none}
-.sign{top:var(--m);left:var(--m);width:clamp(150px,17vw,250px);pointer-events:auto}
-.sign .sig{display:flex;align-items:center;gap:2%}
-.sign img,.sign svg{width:49%;height:auto;display:block}
-body.light .sign{filter:none}body:not(.light) .sign img,body:not(.light) .sign svg{filter:invert(1)}
-.cap{top:var(--m);right:var(--m);text-align:right;font-size:12px;line-height:1.45;max-width:46vw}
-.cap i{font:italic 400 15px/1.3 'Libre Caslon Text',Georgia,serif}
-.cap span{display:block;opacity:.62}
-.word{left:calc(var(--m) - .05em);bottom:calc(var(--m) + 30px);font:800 clamp(54px,13.4vw,236px)/.8 Syne,sans-serif;letter-spacing:-.045em;white-space:nowrap}
-/* The edit: five lengths of the screen, one for each door. The hand over a length is the playhead in it. */
-.edit{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:0 var(--m) calc(var(--m) - 6px);color:var(--ink)}
-.edit a{position:relative;padding:12px 0 8px;font:400 12px/1 Syne,sans-serif;opacity:.62;white-space:nowrap}
-.edit a::after{content:'';position:absolute;left:0;right:6px;bottom:0;height:1px;background:currentColor;opacity:.5}
-.edit a[aria-current]{opacity:1;font-weight:800}
-.edit a[aria-current]::after{opacity:1}
-.edit a:focus-visible{outline:1px solid currentColor;outline-offset:3px}
-.head{position:absolute;bottom:-2px;width:1px;height:5px;background:currentColor}
-.cut{position:fixed;z-index:4;top:0;bottom:0;width:1px;background:var(--ink);opacity:0;pointer-events:none}
-body.hand .cut{opacity:.45}
-.count{position:fixed;z-index:5;right:var(--m);bottom:calc(var(--m) + 34px);font:400 12px/1 Syne,sans-serif;color:var(--ink);opacity:.62;font-variant-numeric:tabular-nums;pointer-events:none}
-@media (max-width:760px){
- :root{--m:16px}
- .edit{grid-template-columns:repeat(5,auto);justify-content:space-between;gap:6px}
- .edit a{font-size:11px}
- .word{white-space:normal;bottom:calc(var(--m) + 38px);line-height:.84}
- .cap{max-width:52vw}
- .card{padding-bottom:22vh}
- .card .big{font-size:27vw}.card .line{font-size:8.2vw}
- .card .reps{font-size:10.5vw;grid-template-columns:1fr;gap:.1em}.card .reps span{padding:0 0 .9em}
-}
-@media (hover:none){body{cursor:auto}}
+/* 01B — Etiqueta. The pointer is the invitation. ENTER, in Syne 800 on a solid block of ink, the way a strip of tape
+   is stuck on a door downtown, travels with the hand wherever it goes: since the hand is always somewhere on the
+   picture, the word is always under the eye, and it is never more true than where it is, because a click anywhere
+   goes in. A small square marks the exact point. Before the hand arrives, and on a phone where there is no hand,
+   the label is stuck on the corner of the name, so the first frame already says it; when the hand comes in it
+   peels off and follows, and when the hand leaves it goes back to the name. Over the edit's own links and the
+   signature it steps aside and the ordinary pointer returns: those are not the door on screen. Pressing, the label
+   is pressed in. */
+body{cursor:none}
+.edit,.edit a,.sign{cursor:pointer}
+.tag{position:fixed;z-index:7;left:0;top:0;pointer-events:none;background:var(--ink);color:#000;font:800 clamp(24px,2.5vw,40px)/1 Syne,sans-serif;letter-spacing:-.01em;padding:.2em .3em .14em;white-space:nowrap;will-change:transform;transition:opacity .2s}
+body.light .tag{color:#fdfdfb}
+.tag b{display:block;font-weight:800;transform-origin:0 50%;transition:transform .18s}
+body.press .tag b{transform:scale(.9)}
+.dot{position:fixed;z-index:7;left:-3px;top:-3px;width:6px;height:6px;background:var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
+body.follow .dot{opacity:1}
+body.aside .tag,body.aside .dot,body.going .tag,body.going .dot{opacity:0}
+@media (hover:none){body{cursor:auto}.tag{font-size:clamp(20px,6.2vw,30px)}}
 </style>
 </head>
 <body>
-<h1 class="sr">Mar del Corral, director and writer</h1>
-<a class="ui sign" href="/" aria-label="Mar del Corral, home"><span class="sig"></span></a>
-<div class="ui cap" aria-live="polite"></div>
-<a class="ui word" tabindex="-1" aria-hidden="true"></a>
-<div class="count" aria-hidden="true"></div>
-<div class="cut" aria-hidden="true"></div>
-<nav class="edit" aria-label="Site"></nav>
 <script type="module">
-import {DOORS,ORDER,WORDS,still,photo,mar,catalog,img,cover,kept,light,write,reduced} from '/labs/downtown/entrance/doors.js';
-await catalog();
-
-// The edit, in the order of the doors. Each shot belongs to the door it opens. d: how long it holds when the edit
-// plays itself (a face is given time; gestures and the street go by fast; the night runner is three frames in a row).
-// focus: where the eye goes in the picture, kept in view whatever the screen.
-const F=(slug,n,d,focus,o={})=>({...still(slug,n,{...o,focus}),d});
-const P=(id,d,focus)=>({...photo(id),d,focus});
-const M=(k,d,focus)=>({...mar(k),d,focus});
-const S=[
- F('no-es-un-lugar',10,1500,[.4,.38]),F('for-hemma',8,420,[.5,.45]),F('just-ball',4,900,[.58,.32]),
- F('altius',6,800,[.5,.3]),F('for-hemma',38,380,[.5,.4]),F('meet-cycle',48,700,[.55,.42]),
- F('no-es-un-lugar',21,1300,[.55,.4]),F('the-del-pieros',30,600,[.55,.4]),F('just-ball',7,650,[.45,.4]),
- F('for-hemma',47,1400,[.5,.45]),F('where-dreams-find-their-way',39,750,[.5,.35]),
- F('for-hemma','dance',380,[.5,.4],{size:[2048,873]}),F('no-es-un-lugar',3,900,[.55,.42]),
- F('where-dreams-find-their-way',26,450,[.5,.5]),F('meet-cycle',42,1100,[.5,.35],{cut:{l:.24,t:.037}}),
- M('img_8613',1700,[.45,.34]),M('a01',1200,[.45,.22]),M('a02',1000,[.45,.42]),M('img_5274',1400,[.5,.45]),
- M('do01061759',1000,[.5,.42]),M('a09',900,[.5,.5]),
- P(16,1400,[.5,.45]),P(13,600,[.5,.5]),P(6,700,[.5,.4]),P(4,480,[.45,.5]),P(44,900,[.6,.5]),P(22,500,[.4,.5]),
- P(0,650,[.4,.5]),P(28,260,[.5,.55]),P(29,260,[.5,.55]),P(30,700,[.5,.55]),P(43,900,[.5,.4]),P(49,600,[.5,.5]),
- P(37,700,[.4,.5]),P(46,800,[.4,.6]),
- {door:'fragiles',kind:'card',d:2600,html:`<p class="big">Frágiles</p><small>${WORDS.stage}</small>`,tone:'night'},
- {door:'fragiles',kind:'card',d:3400,html:`<p class="line">${WORDS.logline}</p>`,tone:'night'},
- {door:'fragiles',kind:'card',d:2400,html:`<p class="line">${WORDS.byline}</p><small>${WORDS.cima}</small>`,tone:'night'},
- {door:'contact',kind:'card',d:2600,html:`<p class="mail">${WORDS.email}</p><small>${WORDS.place}</small>`,tone:'day'},
- {door:'contact',kind:'card',d:2400,html:`<p class="reps">${WORDS.reps.map(([a,b])=>`${a}<span>${b}</span>`).join('')}</p>`,tone:'day'},
-];
-S.sort((a,b)=>ORDER.indexOf(a.door)-ORDER.indexOf(b.door));
-const credit={a01:'photo by Nuria Rius'};
-// Where a shot leads: a frame of a film opens that film in View Films; every other shot opens its door.
-const to=i=>S[i].kind==='film'?`${DOORS.work.href}#${S[i].slug}`:DOORS[S[i].door].href;
-const zones=ORDER.map(d=>S.map((s,i)=>s.door===d?i:-1).filter(i=>i>=0));
-
-// Build every shot now, at the size the scrub can afford; the full-size picture replaces it once a shot is held.
-const els=S.map(s=>{
- const el=document.createElement('div');el.className='shot';
- if(s.kind==='card'){el.classList.add('card',s.tone);el.innerHTML=s.html}
- else{s.low=img({...s,srcset:null,src:s.srcset.split(', ')[0].split(' ')[0]});el.append(s.low)}
- document.body.prepend(el);return el;
-});
-const W=()=>innerWidth,H=()=>innerHeight;
-function frame(i){const s=S[i];if(s.kind==='card')return;
- // A shot fills the screen only if that keeps most of Mar's framing. When filling would cut away about half of it
- // (an upright portrait on a wide screen, a wide frame on a phone), the shot is shown whole, on black, as in a cinema.
- const whole=kept(s,W(),H())<.55;
- for(const im of [s.low,s.high])if(im)cover(im,s,W(),H(),s.focus,whole);
-}
-addEventListener('resize',()=>{S.forEach((_,i)=>frame(i));place()});
-// One size for every door's name: the longest one fills the width of the page.
-const word0=document.querySelector('.word');
-function fitWord(){word0.style.fontSize='100px';let w=0;const narrow=W()<=760;
- // On a phone a name may take two lines: the longest single word fills the width.
- for(const d of ORDER)for(const part of narrow?DOORS[d].label.split(' '):[DOORS[d].label]){word0.textContent=part;w=Math.max(w,word0.getBoundingClientRect().width)}
- word0.style.fontSize=Math.min(100*(W()-2*(W()>760?Math.max(18,W()*.022):16)-(W()>760?60:4))/w,H()*.3)+'px';if(cur>=0)word0.textContent=DOORS[S[cur].door].label;
- // Her address on one line, as wide as the page allows.
- const m=W()>760?Math.max(18,W()*.022):16;for(const p of document.querySelectorAll('.mail')){p.style.fontSize='100px';p.style.fontSize=Math.min(160,100*(W()-2*m-8)/p.scrollWidth)+'px'}}
-addEventListener('resize',fitWord);
-S.forEach((_,i)=>frame(i));
-
-// The ink for each shot, read from the picture where the type sits: top corners and the bottom band.
-const ink=S.map(()=>null);
-function inkOf(i){
- const s=S[i];if(s.kind==='card')return s.tone==='day';
- if(ink[i]==null&&s.low.complete&&s.low.naturalWidth){
-  // The parts of the picture on screen, in the picture's own coordinates.
-  const b=s.low.getBoundingClientRect(),u=x=>(x-b.left)/b.width,v=y=>(y-b.top)/b.height;
-  const top=light(s.low,[u(0),v(0),u(W()),v(H()*.12)]),low=light(s.low,[u(0),v(H()*.62),u(W()*.7),v(H())]);
-  ink[i]=(top+low)/2>.56;
- }
- return !!ink[i];
-}
-
-const nav=document.querySelector('.edit'),word=document.querySelector('.word'),cap=document.querySelector('.cap'),count=document.querySelector('.count'),cut=document.querySelector('.cut');
-nav.innerHTML=ORDER.map(d=>`<a href="${DOORS[d].href}" data-door="${d}">${DOORS[d].label}<i class="head"></i></a>`).join('');
-const links=[...nav.querySelectorAll('a')];
-
-let cur=-1,hold=0;
-function show(i){
- i=(i+S.length)%S.length;if(i===cur)return;
- if(cur>=0)els[cur].classList.remove('on');cur=i;els[i].classList.add('on');
- const s=S[i],d=s.door,z=ORDER.indexOf(d);
- document.body.classList.toggle('light',inkOf(i));
- document.documentElement.style.setProperty('--ink',inkOf(i)?'#111':'#fff');
- word.textContent=DOORS[d].label;word.href=to(i);
- // A card speaks for itself: the door's name is only set over pictures.
- word.style.visibility=s.kind==='card'?'hidden':'';
- links.forEach((a,k)=>a.toggleAttribute('aria-current',k===z));
- cap.innerHTML=s.kind==='film'?`<i>${s.title}</i>`:s.kind==='mar'?`Mar del Corral${credit[s.k]?`<span>${credit[s.k]}</span>`:''}`:s.kind==='photo'?`<span>Photograph by Mar</span>`:'';
- count.textContent=String(i+1).padStart(2,'0')+' / '+S.length;
- place();
- // Held for a moment: the picture at full size.
- clearTimeout(hold);hold=setTimeout(()=>sharpen(i),220);
-}
-function sharpen(i){
- const s=S[i];if(s.kind==='card'||s.high)return;
- s.high=img(s,'100vw');s.high.style.opacity=0;els[i].append(s.high);frame(i);
- s.high.decode().then(()=>{s.high.style.opacity=1}).catch(()=>{});
-}
-// The playhead in its length of the edit.
-function place(){
- const s=S[cur],z=ORDER.indexOf(s.door),list=zones[z],k=list.indexOf(cur);
- const a=links[z],h=a.querySelector('.head'),w=a.getBoundingClientRect().width-6;
- h.style.left=((k+.5)/list.length*w)+'px';
-}
-
-// Where the hand is on the screen is where it is in the edit.
-function at(x){
- const f=Math.min(.9999,Math.max(0,x/W())),z=Math.floor(f*5),g=f*5-z,list=zones[z];
- return list[Math.min(list.length-1,Math.floor(g*list.length))];
-}
-
-// When nobody is holding it, the edit plays itself, at the rhythm of each kind of shot.
-let auto=true,timer=0,idle=0;
-function play(){clearTimeout(timer);if(!auto||document.hidden||cur<0)return;
- const d=S[cur].d;
- timer=setTimeout(()=>{show(cur+1);play()},d)}
-function takeOver(){auto=false;clearTimeout(timer);clearTimeout(idle);document.body.classList.add('hand')}
-function letGo(ms=3500){clearTimeout(idle);idle=setTimeout(()=>{auto=true;document.body.classList.remove('hand');play()},ms)}
-document.addEventListener('visibilitychange',play);
-
-let down=null;
-addEventListener('pointermove',e=>{
- if(e.pointerType==='mouse'){takeOver();show(at(e.clientX));cut.style.transform=`translateX(${e.clientX}px)`;letGo()}
- else if(down){if(Math.abs(e.clientX-down.x)>8||Math.abs(e.clientY-down.y)>8)down.moved=true;if(down.moved){takeOver();show(at(e.clientX))}}
-});
-addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};takeOver();if(!e.target.closest('a'))show(at(e.clientX))}});
-addEventListener('pointerup',e=>{
- if(e.pointerType==='mouse'){if(e.button===0&&!e.target.closest('a'))location.href=to(cur);return}
- if(!down)return;const tap=!down.moved&&performance.now()-down.t<400;down=null;
- // On a phone a tap on the picture opens the door it belongs to only when the hand has been editing; otherwise it plays on.
- if(tap&&!e.target.closest('a')&&word.contains(document.elementFromPoint(e.clientX,e.clientY)))location.href=word.href;
- letGo(2600);
-});
-document.body.addEventListener('mouseleave',()=>{document.body.classList.remove('hand');letGo(600)});
-// Keys: the arrows cut, Enter goes in.
-addEventListener('keydown',e=>{
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){takeOver();show(cur+(e.key==='ArrowRight'?1:-1));letGo(6000)}
- else if(e.key==='Enter'&&document.activeElement===document.body)location.href=to(cur);
-});
-nav.addEventListener('focusin',e=>{const a=e.target.closest('a');if(!a)return;takeOver();show(zones[ORDER.indexOf(a.dataset.door)][0])});
-nav.addEventListener('focusout',()=>letGo());
-word.style.pointerEvents='auto';
-
-await Promise.all(S.filter(s=>s.low).slice(0,3).map(s=>s.low.decode().catch(()=>{})));
-fitWord();show(0);if(!reduced)play();else auto=false;
-write(document.querySelector('.sign .sig'),{speed:1.1});
+import {mirilla,reduced} from '/labs/downtown/enter/mirilla.js';
+document.body.insertAdjacentHTML('beforeend','<div class="tag" aria-hidden="true"><b>ENTER</b></div><div class="dot" aria-hidden="true"></div>');
+const tag=document.querySelector('.tag'),dot=document.querySelector('.dot');
+let rest=[0,0],at=null,hand=null,raf=0;
+const set=([x,y])=>{at=[x,y];tag.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`};
+// Where it rests: stuck on the top right corner of the name, a little over its last letter.
+function stick(r){const b=tag.getBoundingClientRect();rest=[Math.min(innerWidth-b.width-8,r.right-b.width*.55),r.top-b.height*.62]}
+function tick(){const goal=hand?[hand[0]+16,hand[1]+16]:rest;
+ if(!at||reduced){set(goal);raf=0;return}
+ const k=hand?.55:.14,n=[at[0]+(goal[0]-at[0])*k,at[1]+(goal[1]-at[1])*k];set(n);
+ raf=Math.hypot(goal[0]-n[0],goal[1]-n[1])>.4?requestAnimationFrame(tick):0}
+const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+ const off=!!e.target.closest?.('.edit,.sign');document.body.classList.toggle('aside',off);
+ hand=[e.clientX,e.clientY];document.body.classList.add('follow');dot.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;run()},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{hand=null;document.body.classList.remove('follow','aside');run()});
+await mirilla({laid:r=>{stick(r);if(!hand){at?run():set(rest)}}});
 </script>
 </body>
 </html>

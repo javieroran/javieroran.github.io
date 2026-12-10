@@ -18,7 +18,7 @@ DESC = 'Director and writer based in Madrid, working worldwide.'
 
 PAGES = [
     # lab, public folder, title, description, og image, image alt
-    ('entrance/3', '', 'Mar del Corral — Director & Writer', 'Mar del Corral — Director & Writer. ' + DESC, CARD, 'Mar del Corral — director & writer'),
+    ('enter/1b', '', 'Mar del Corral — Director & Writer', 'Mar del Corral — Director & Writer. ' + DESC, CARD, 'Mar del Corral — director & writer'),
     ('view/1', 'work', 'View Films — Mar del Corral', 'Mar del Corral — View Films. ' + DESC, CARD, 'Mar del Corral — films'),
     ('about/3', 'about', 'About — Mar del Corral', 'Mar del Corral — About. ' + DESC, CARD, 'Mar del Corral — director & writer'),
     ('archive/2', 'archive', 'Archive — Mar del Corral', 'Mar del Corral — Archive. ' + DESC, CARD, 'Mar del Corral — photographs'),

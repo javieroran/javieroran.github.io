@@ -385,13 +385,21 @@ export async function viewFilms(root,{view:makeView,build}){
   const unit=innerHeight*(touch.t<1||touch.t>1+S?.9:(J?.speed||1)*.8);target=clamp(touch.t+d/unit,0,2+S);run()}},{passive:false});
  addEventListener('touchend',()=>{if(touch)settle();touch=null});
  addEventListener('resize',async()=>{if(!open()||film<0)return;L.redraw();const keep=p;measure();enter();await journey();p=Math.min(keep,2+S);target=Math.min(target,2+S);if(jmode){jmode=false;intoJourney()}draw()});
- // Arriving with a film's name (/#for-hemma, from a frame of it on the Home): the wheel comes to that film and it
- // opens, as if it had been clicked. The name is taken off first, so that Back closes the film onto View Films.
+ // Arriving from a frame of a film on the Home (/work/?film=for-hemma): that film is already in front, chosen, with
+ // its title and client, and nothing opens; going in is the visitor's choice. The address keeps the film, so a reload
+ // or Forward comes back to it.
+ const pick=new URLSearchParams(location.search).get('film'),pj=L.films.findIndex(f=>f.slug===pick);
+ if(pj>=0&&L.active!==pj)L.set(pj);
+ // Arriving with a film's name after # (/work/#for-hemma, the old film addresses /films/<slug>/ send there): the wheel
+ // comes to that film and it opens, as if it had been clicked. The name is taken off first, so Back closes it.
  const want=decodeURIComponent(location.hash.slice(1)),wj=L.films.findIndex(f=>f.slug===want);
  if(wj>=0){history.replaceState(null,'',location.pathname+location.search);
   if(L.active!==wj)L.jump(wj);setTimeout(()=>go(wj),L.active===wj?250:560)}
  // For checking any moment of a visit: inside.go(), then inside.seek(p).
- window.door={go:()=>go(L.active),seek(x){cancelAnimationFrame(raf);raf=0;p=target=clamp(x,0,2+S);v=0;draw();if(p===0)reset()},get p(){return p},get S(){return S},get state(){return state},moment};
+ window.door={go:()=>go(L.active),
+  // The Home shows View Films behind a frame of a film with that film already in front (a cut, as the Home cuts).
+  select(slug){const j=L.films.findIndex(f=>f.slug===slug);if(j>=0&&!open()&&L.active!==j)L.set(j)},
+ seek(x){cancelAnimationFrame(raf);raf=0;p=target=clamp(x,0,2+S);v=0;draw();if(p===0)reset()},get p(){return p},get S(){return S},get state(){return state},moment};
 }
 
 // The film's path through a journey: resting rectangles at given points of s, eased from one to the next.

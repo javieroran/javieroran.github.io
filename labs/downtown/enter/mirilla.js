@@ -8,7 +8,7 @@
 //  - opts.tapAnywhere: on a phone, a tap anywhere on the picture goes in;
 //  - opts.laid(rect) is told where the name is whenever it is set; opts.phase(u) follows the way in (u 0 → 1) and the
 //    way back (1 → 0); body.press is on while the hand presses.
-import {STYLE,MARKUP,corte,behind,leaving,returning,ease,tween,clamp,reduced} from './corte.js';
+import {STYLE,MARKUP,corte,behind,choose,leaving,returning,ease,tween,clamp,reduced} from './corte.js';
 export {ease,tween,clamp,reduced};
 
 const CSS=`
@@ -88,13 +88,13 @@ export async function mirilla(o={}){
  }
  function room4(i){
   clearTimeout(loadT);
-  loadT=setTimeout(()=>{here=behind(inside,C.to(i));here.ready.then(()=>here.classList.add('ready'))},back?0:380);
+  loadT=setTimeout(()=>{here=behind(inside,C.to(i));choose(here,C.to(i));here.ready.then(()=>here.classList.add('ready'))},back?0:380);
  }
  const zoom=(smax,u)=>Math.exp(Math.log(smax)*u);
  const rims=on=>document.querySelectorAll('.peep .rim').forEach(r=>r.style.opacity=on?'':0);
  async function go(href,i){
   if(going)return;going=true;C.lock(true);document.body.classList.add('going');document.body.classList.remove('press');
-  here=behind(inside,href);
+  here=behind(inside,href);choose(here,href);
   await Promise.race([here.ready,new Promise(r=>setTimeout(r,1200))]);here.classList.add('ready');
   const {P,smax}=deep();rims(false);
   await tween(1150,u=>{const e=ease(u);lensK=1-clamp(u/.3);o.phase?.(u);pose(zoom(smax,e),P,e)});
@@ -118,7 +118,7 @@ export async function mirilla(o={}){
  word.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();api.go()});
  C=await corte({cards:false,go,tapAnywhere:o.tapAnywhere!==false,start:()=>back?.i??0,
   shown:i=>{setWord();room4(i);o.shown?.(i)},fitted:()=>setWord()});
- if(back){here=behind(inside,C.to(back.i));out()}
+ if(back){here=behind(inside,C.to(back.i));choose(here,C.to(back.i));out()}
  addEventListener('pageshow',e=>{if(e.persisted&&going)out()});
  return api;
 }
