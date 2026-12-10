@@ -27,6 +27,8 @@ PAGES = [
      'A feature film in development by Mar del Corral, selected for CIMA Impulsa VII.',
      SITE + '/media/social/fragiles-card.jpg', 'Fragile — a feature film by Mar del Corral'),
     ('contact/2', 'contact', 'Contact — Mar del Corral', 'Mar del Corral — Contact. ' + DESC, CARD, 'Mar del Corral — director & writer'),
+    # The page GitHub Pages gives for any address that is not on the site: not indexed, no sharing card.
+    ('404', '404.html', 'Out of frame — Mar del Corral', None, None, None),
 ]
 
 
@@ -85,22 +87,51 @@ def stamp_styles(out):
     return re.sub(r'(<link rel="stylesheet" href=")(/labs/downtown/[^"?]+\.css)(")', fix, out)
 
 
+# The fonts are served by the site itself: each page keeps exactly the faces it asked Google for (assets/fonts/<key>.css
+# is the same style sheet with the same files, saved once), so nothing about the type changes, and no visit asks Google
+# for anything. The Latin files of Syne and of Caslon (upright and italic) are asked for at once, before the page needs
+# them.
+PRELOAD = ['syne-8vIH7w4qzmVxm2BL9G78HEY.woff2', 'librecaslontext-DdT878IGsGw1aF1JU10PUbTvNNaDMfq41-JJHRO0.woff2',
+           'librecaslontext-DdT678IGsGw1aF1JU10PUbTvNNaDMfq95-BDGjG2u9s.woff2']
+
+
+def local_fonts(out, lab):
+    out = re.sub(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"( crossorigin)?>\s*', '', out)
+    def fix(m):
+        url = html.unescape(m.group(1) or m.group(2))
+        key = hashlib.sha1(url.encode()).hexdigest()[:8]
+        css = os.path.join(ROOT, 'assets/fonts', key + '.css')
+        assert os.path.isfile(css), (lab, url)
+        pre = ''.join(f'<link rel="preload" href="/assets/fonts/{n}" as="font" type="font/woff2" crossorigin>' for n in PRELOAD)
+        return pre + f'<link rel="stylesheet" href="/assets/fonts/{key}.css?v={version(css)}">'
+    google = r'(https://fonts\.googleapis\.com/css2\?[^"]+)'
+    out, n = re.subn(r'<link (?:rel="stylesheet" href="' + google + r'"|href="' + google + r'" rel="stylesheet")>', fix, out)
+    assert n == 1 and 'fonts.g' not in out, (lab, n)
+    return out
+
+
 def build(lab, folder, title, desc, image, alt):
     src = open(os.path.join(ROOT, 'labs/downtown', lab, 'index.html'), encoding='utf-8').read()
     out = absolute(src, lab)
-    out = re.sub(r'<meta name="robots" content="noindex">\s*', '', out)
-    out, n = re.subn(r'<title>.*?</title>', lambda m: head_tags(folder, title, desc, image, alt), out, count=1, flags=re.S)
+    page = folder.endswith('.html')
+    if page:
+        tags = f'<title>{html.escape(title)}</title>\n<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">'
+    else:
+        out = re.sub(r'<meta name="robots" content="noindex">\s*', '', out)
+        tags = head_tags(folder, title, desc, image, alt)
+    out, n = re.subn(r'<title>.*?</title>', lambda m: tags, out, count=1, flags=re.S)
     assert n == 1, lab
     out = re.sub(r'<!DOCTYPE html>|<!doctype html>', f'<!DOCTYPE html>\n<!-- Built from labs/downtown/{lab} by labs/downtown/integrar.py. Edit the lab, then run it again. -->', out, count=1)
     out, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + '\n' + importmap(), out, count=1, flags=re.I)
     assert n == 1, lab
     out = stamp_styles(out)
+    out = local_fonts(out, lab)
     left = re.findall(r'["\'`]\.\.?/', out)
     assert not left, (lab, left)
-    path = os.path.join(ROOT, folder, 'index.html')
+    path = os.path.join(ROOT, folder) if page else os.path.join(ROOT, folder, 'index.html')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8').write(out)
-    print('  /' + (folder + '/' if folder else ''), '<-', lab)
+    print('  /' + (folder + ('' if page else '/') if folder else ''), '<-', lab)
 
 
 # The old film pages stay whole: View Films reads each film's words, moments and credits from them. A visitor who

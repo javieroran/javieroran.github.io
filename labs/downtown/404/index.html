@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Out of frame — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../contact/contact.css">
+<style>
+/* The page that is not there. The words the old site already had for it, "Out of frame", set in the site's own
+   voice, Caslon italic, on paper, and taken at their word: the line is a little wider than the page, so its last
+   letter leaves the frame on the right. The signature and the switcher are where Contact has them; one line in Syne
+   says what happened and gives the way back to the films. No motion. Every address on it is absolute, since this
+   page answers at any address of the site. */
+html,body{background:#fdfdfb;color:#000;height:100%}
+body{overflow:hidden}
+.page{position:fixed;inset:0}
+.out{position:absolute;left:var(--m);top:50%;margin:0;transform:translateY(-58%);font:italic 400 100px/.92 'Libre Caslon Text',Georgia,serif;letter-spacing:-.035em;white-space:nowrap}
+.out span{display:block}
+.say{position:absolute;left:var(--m);bottom:var(--m);margin:0;font:400 13px/1.5 Syne,sans-serif;letter-spacing:.005em}
+.say a{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+.say a:hover{text-decoration-thickness:2px}
+@media (max-width:760px){.say{font-size:12.5px;bottom:calc(var(--m) + env(safe-area-inset-bottom))}}
+</style></head>
+<body>
+<main class="page">
+ <h1 class="out" aria-label="Out of frame"><span>Out of frame</span></h1>
+ <p class="say">This page does not exist. <a href="/work/">View Films</a></p>
+</main>
+<script type="module">
+import {switcher} from '/labs/downtown/routes.js';
+const nav=document.createElement('nav');nav.className='switch';nav.setAttribute('aria-label','Site');nav.innerHTML=switcher(null);
+const sign=document.createElement('a');sign.className='sign';sign.href='/';sign.setAttribute('aria-label','Mar del Corral, home');
+sign.innerHTML='<img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/CORRAL.png">';
+document.body.append(nav,sign);
+// The line is set so that it is 6% wider than the page from its left margin: the e of frame is half out of frame.
+// On a phone it is two lines, and "frame", set in under "Out of", does the same.
+const out=document.querySelector('.out');
+function set(){
+ const W=document.documentElement.clientWidth,H=innerHeight,narrow=W<=760,m=parseFloat(getComputedStyle(out).left);
+ out.innerHTML=narrow?'<span>Out of</span><span>frame</span>':'<span>Out of frame</span>';
+ out.style.fontSize='100px';
+ const ws=[...out.children].map(s=>s.getBoundingClientRect().width),last=ws[ws.length-1];
+ let fs=100*(W-m)*1.06/last;
+ if(ws.length>1)fs=Math.min(fs,100*(W-2*m)/ws[0]);// only the last line leaves the frame
+ fs=Math.min(fs,H*(narrow?.36:.62));// never taller than the room
+ out.style.fontSize=fs+'px';
+ // on a phone the second line is set in from the left until its last letter, too, is half out of the frame
+ if(ws.length>1){const sp=out.lastChild,w=sp.getBoundingClientRect().width;sp.style.marginLeft=Math.max(0,(W-m)*1.06-w)+'px'}
+}
+await Promise.race([document.fonts.load("italic 400 100px 'Libre Caslon Text'"),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+set();addEventListener('resize',set);
+</script>
+</body></html>
