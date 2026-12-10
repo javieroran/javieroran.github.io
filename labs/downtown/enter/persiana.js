@@ -10,7 +10,9 @@
 //  - The name of the door is solid type, white or black by the picture under it (the edit's own ink): no Mirilla, no
 //    mask, no hole, nothing of the section is seen through it. The section is loaded quietly under the gate, which
 //    hides it whole, and it is seen only once the gate starts to rise.
+//  - Each element's ink is read from the picture under it (tinta.js), not one ink for the whole shot.
 import {STYLE,MARKUP,corte,choose,leaving,returning,ease,tween,clamp,reduced,DOORS} from './corte.js';
+import {tinta} from './tinta.js';
 export {ease,tween,clamp,reduced};
 
 const CSS=`
@@ -23,6 +25,10 @@ const CSS=`
 .under{position:fixed;inset:0;z-index:0;background:#fdfdfb;overflow:hidden}
 .under iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
 .under iframe.ready{opacity:1}
+/* Tinta (tinta.js): each element's own ink, read from the picture under it. */
+html body .sign.ink-w img,html body .sign.ink-w svg{filter:invert(1)}
+html body .sign.ink-k img,html body .sign.ink-k svg{filter:none}
+html body .tag.ink-w{color:#000}html body .tag.ink-k{color:#fdfdfb}
 @media (max-width:760px){.card{padding-top:20vh}}`;
 
 export async function mirilla(o={}){
@@ -33,7 +39,7 @@ export async function mirilla(o={}){
  const word=document.querySelector('.word');
  const W=()=>innerWidth,H=()=>innerHeight,narrow=()=>W()<=760;
  const back=returning();
- let C=null,going=false,lines=[],loadT=0;
+ let C=null,going=false,lines=[],loadT=0,ink=null;
  const api={get C(){return C},get going(){return going},word,W,H,narrow,rect:null};
 
  function setWord(){
@@ -99,7 +105,8 @@ export async function mirilla(o={}){
  // Coming back, the gate is up before anything is drawn: the Home is not seen until it comes down.
  if(back)gate.style.transform=`translate3d(0,${-(H()+60)}px,0)`;
  C=await corte({cards:false,go,root:gate,tapAnywhere:o.tapAnywhere!==false,start:()=>back?.i??0,
-  shown:i=>{setWord();room4(i);o.shown?.(i)},fitted:()=>setWord()});
+  shown:i=>{setWord();ink?.apply(i);room4(i);o.shown?.(i)},fitted:()=>{setWord();if(C)ink?.apply(C.cur)}});
+ ink=tinta({C,word});ink.apply(C.cur);
  if(back)down(back.i);
  addEventListener('pageshow',e=>{if(e.persisted&&going)down(C.cur)});
  return api;
