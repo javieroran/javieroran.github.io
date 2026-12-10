@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar 01B · Persiana — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style id="corte"></style>
+<style>
+/* 01B · Persiana. 01B — Etiqueta exactly as it is, with one change: its way in and its way back are the vertical
+   movement of the Persiana lab (enter/2), and nothing else of that lab. At rest the Home is closed: the gate is at 0
+   and nothing raises it, not the hand moving or resting, not the wheel, not a first visit. A click or a tap (and
+   Enter, and the doors' links) raises the whole surface of the Home at once, and the section is under it; there is
+   no way through the letters. Back brings the gate down from the top over the section being left, onto the shot
+   the visitor went in from. The engine is persiana.js; mirilla.js, which runs the Home, is untouched.
+
+   01B — Etiqueta. The pointer is the invitation. ENTER, in Syne 800 on a solid block of ink, the way a strip of tape
+   is stuck on a door downtown, travels with the hand wherever it goes: since the hand is always somewhere on the
+   picture, the word is always under the eye, and it is never more true than where it is, because a click anywhere
+   goes in. A small square marks the exact point. Before the hand arrives, and on a phone where there is no hand,
+   the label is stuck on the corner of the name, so the first frame already says it; when the hand comes in it
+   peels off and follows, and when the hand leaves it goes back to the name. Over the edit's own links and the
+   signature it steps aside and the ordinary pointer returns: those are not the door on screen. Pressing, the label
+   is pressed in. */
+body{cursor:none}
+.edit,.edit a,.sign{cursor:pointer}
+.tag{position:fixed;z-index:7;left:0;top:0;pointer-events:none;background:var(--ink);color:#000;font:800 clamp(24px,2.5vw,40px)/1 Syne,sans-serif;letter-spacing:-.01em;padding:.2em .3em .14em;white-space:nowrap;will-change:transform;transition:opacity .2s}
+body.light .tag{color:#fdfdfb}
+.tag b{display:block;font-weight:800;transform-origin:0 50%;transition:transform .18s}
+body.press .tag b{transform:scale(.9)}
+.dot{position:fixed;z-index:7;left:-3px;top:-3px;width:6px;height:6px;background:var(--ink);pointer-events:none;opacity:0;transition:opacity .2s}
+body.follow .dot{opacity:1}
+body.aside .tag,body.aside .dot,body.going .tag,body.going .dot{opacity:0}
+@media (hover:none){body{cursor:auto}.tag{font-size:clamp(20px,6.2vw,30px)}}
+</style>
+</head>
+<body>
+<script type="module">
+import {mirilla,reduced} from '../persiana.js';
+document.body.insertAdjacentHTML('beforeend','<div class="tag" aria-hidden="true"><b>ENTER</b></div><div class="dot" aria-hidden="true"></div>');
+const tag=document.querySelector('.tag'),dot=document.querySelector('.dot');
+let rest=[0,0],at=null,hand=null,raf=0;
+const set=([x,y])=>{at=[x,y];tag.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`};
+// Where it rests: stuck on the top right corner of the name, a little over its last letter.
+function stick(r){const b=tag.getBoundingClientRect();rest=[Math.min(innerWidth-b.width-8,r.right-b.width*.55),r.top-b.height*.62]}
+function tick(){const goal=hand?[hand[0]+16,hand[1]+16]:rest;
+ if(!at||reduced){set(goal);raf=0;return}
+ const k=hand?.55:.14,n=[at[0]+(goal[0]-at[0])*k,at[1]+(goal[1]-at[1])*k];set(n);
+ raf=Math.hypot(goal[0]-n[0],goal[1]-n[1])>.4?requestAnimationFrame(tick):0}
+const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+ const off=!!e.target.closest?.('.edit,.sign');document.body.classList.toggle('aside',off);
+ hand=[e.clientX,e.clientY];document.body.classList.add('follow');dot.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;run()},{passive:true});
+document.documentElement.addEventListener('mouseleave',()=>{hand=null;document.body.classList.remove('follow','aside');run()});
+await mirilla({laid:r=>{stick(r);if(!hand){at?run():set(rest)}}});
+</script>
+</body>
+</html>
