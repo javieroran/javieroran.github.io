@@ -19,6 +19,81 @@ Resueltos esos dos, quedan pocos puntos concretos, la mayoría de decisión vues
 
 ---
 
+## Actualización — segunda pasada (refinamientos aprobados)
+
+Hecho en `refinamiento-global`, en commits separados. **No se ha subido ni publicado nada.**
+
+### Resuelto
+
+| Hallazgo | Commit | Qué se ha hecho | Cómo se ha comprobado |
+|---|---|---|---|
+| T1 · Menú de Archive | `6e08339` | Cada enlace del menú, cada mitad de la firma y cada nombre de serie eligen su tinta según lo que tienen debajo (negro sobre la pared, blanco sobre foto oscura). | Chrome: nunca blanco sobre la pared en 1012×817, 1440×900 y 390×844. **Safari: pendiente.** |
+| A2 · Título de Frágiles sobre los números | `6e08339` | Los títulos grandes apoyados abajo suben lo justo para que su descendente quede a 10 px de los números. En los demás tamaños no se mueve nada. | Chrome, varias alturas de ventana. |
+| T6 · Marca blanca de Frágiles en Safari | `6e08339` | **Causa:** el pie de la «F» itálica sobresalía de su caja y Safari no repintaba esa parte. **Arreglo:** las cajas de los títulos itálicos grandes contienen ahora toda su tinta, sin mover ninguna letra (posiciones verificadas al subpíxel). | Chrome. **Falta confirmarlo en Safari**, que es donde ocurría. |
+| T2 · Instante negro antes de Vimeo | `6e08339` | El clip sigue en pantalla mientras se prepara la película. La película entra fundida sobre él y solo después el fondo pasa a negro. | Chrome. **Safari: pendiente.** |
+| F3 · Direcciones directas de películas | `6e08339` | `/work/#slug` y `/films/<slug>/` abren la experiencia de la película y esperan en «Play film» (vuestra opción b). Desde la Home se entra siempre a View Films con la película elegida, sin abrirla. Desde View Films, pulsar una película sigue abriéndola y reproduciéndola. | Chrome: las 7 direcciones antiguas llegan a su película y no reproducen nada. |
+| Vimeo sin poder reproducir | `6e08339` | **Estado de error nuevo:** si en 9 segundos el reproductor no está listo, «Play film» deja paso a una línea discreta («The film can’t play here just now») y a «Watch on Vimeo». Si el reproductor se recupera más tarde, «Play film» vuelve. Hace falta esperar porque Vimeo no avisa: cuando bloquea un vídeo por dominio, su reproductor no da error, simplemente no llega a estar listo. | Chrome, con las 5 películas bloqueadas hoy. No he comprobado si «Watch on Vimeo» abre esas películas en vimeo.com: depende de la privacidad que tengan allí. |
+| T3 · Fuentes | `b215c9b` | Syne y Libre Caslon se sirven desde el propio sitio (`assets/fonts/`). Son los mismos archivos, los mismos pesos y el mismo modo de carga que se pedían a Google. Ninguna visita pide nada a Google. | Capturas idénticas píxel a píxel con las de Google en Home, View Films, About, Archive y Frágiles, escritorio y móvil emulado. |
+| A1 / F4 · 404 | `b215c9b` | Nueva 404 en el lenguaje actual: papel, «Out of frame» en Caslon itálica saliéndose del encuadre, firma, menú y enlace a View Films. Usa solo palabras que ya existían. No se indexa. | Chrome, escritorio y móvil emulado. GitHub Pages la sirve como `/404.html`; el servidor local de pruebas no, así que la he probado abriendo esa dirección directamente. |
+| A5 · Contact en anchos intermedios | `b215c9b` | De 761 a 1179 px, el colofón va en dos pisos, para que MAMMA TEAM no se parta. En ventanas bajas, el correo grande se reduce lo justo para no tocar el colofón. | Chrome de 761 a 2560 px y 390 px: nada se parte ni se solapa, y la separación mínima es de 15 px. |
+| T4 · Restos de la web anterior | `6eb8c0c` | Fuera `/app/`, `anton.woff2` y su licencia, `hemma-title.png` y `_redirects`. Las páginas `/films/<slug>/` se conservan, porque View Films lee de ellas textos y créditos y sus direcciones pueden estar compartidas. Ya no piden el código ni las fuentes antiguas y conservan sus etiquetas para compartir. `/feature-film/` sigue llevando a Frágiles. | Contenido leído idéntico antes y después: 7 películas, 5 textos cada una, todos los créditos. Responden sin errores todas las direcciones de la V009: `/`, `/work/`, `/about/`, `/contact/`, `/fragiles/`, `/feature-film/` y las siete `/films/<slug>/`. |
+
+**Sin tocar, como pedisteis:**
+- los vídeos;
+- los permisos de Vimeo;
+- el dominio y el correo;
+- los datos de contacto;
+- el cartón de cierre y las anotaciones manuscritas de Treatment.
+
+### Exploraciones, para vuestra valoración (no integradas)
+
+**01 — Raccord Home / View Films** (`363f012`). Dos laboratorios sobre 01B, que sigue intacto en la Home y en `labs/downtown/enter/1b/` para comparar.
+
+En los dos:
+- el fotograma de una película baja exactamente a la posición y la escala que tiene esa película en View Films, que ya espera detrás de las letras;
+- las letras de Mirilla viajan dentro de la imagen;
+- al aterrizar se ve, a través de las letras, el propio fotograma de View Films, y la imagen se funde en él; con ella desaparecen las letras;
+- «Atrás» deshace el mismo movimiento;
+- fotografías y cartones entran como hoy.
+
+Es la entrada a Inside the Film al revés: allí un fotograma crece hasta llenar la sala; aquí la sala entera se recoge en su fotograma.
+
+- `labs/downtown/enter/1b-r1/` · **A través y en su sitio.** Las letras se abren como hoy y la imagen baja con ellas abiertas. Es la versión más visible de las letras, y también la más cargada a mitad del movimiento.
+- `labs/downtown/enter/1b-r2/` · **Retroceso.** Las letras conservan el tamaño del nombre y toda la imagen retrocede con ellas. Es la más limpia y precisa. **Es mi recomendación.**
+
+Comprobado en Chrome, grabando fotograma a fotograma (escritorio 1440×900 y móvil emulado 390×844), a la ida y a la vuelta. En móvil, donde la Home muestra la imagen entera sobre negro, el negro se cierra mientras la imagen cubre su fotograma.
+
+**No probado** en Safari, iPhone ni Android. El movimiento dibuja la imagen en un lienzo a cada fotograma y hay que verlo en un iPhone real antes de decidir.
+
+**02 — La firma** (`a50f4f1`). Un tablero en `labs/downtown/firma/` que carga cada página publicada a escala y marca dónde está la firma, en 1440, 1024 y 390 px, y las superpone todas.
+
+**Conclusión:** las diferencias están justificadas y conviene conservarlas. Forman cuatro familias:
+- **Portadas** (Home, Frágiles): arriba, grande, escrita al llegar.
+- **Páginas de imagen** (View Films, Archive): al pie, como una copia firmada.
+- **Páginas de papel** (Contact, 404): membrete pequeño.
+- **About:** la primera palabra de su línea.
+
+La única diferencia que se lee como fallo es que en Archive la firma es un 12 % más pequeña que en View Films, en la misma esquina. Propongo igualarla. **No está aplicado: espera vuestra aprobación.**
+
+Hacer viajar la firma en las transiciones la convertiría en un elemento de navegación y competiría con el raccord, así que no lo propongo.
+
+### Pendiente
+
+- **F1 · Vimeo:** 5 de las 7 películas siguen bloqueadas por dominio. Lo gestionáis vosotros. Mientras tanto, se ve el estado de error nuevo en lugar de una pantalla que no responde.
+- **F2 · Correo y dominio:** lo gestionáis vosotros. Siguen sin confirmar MAMMA TEAM y `albert@salveroma.tv`.
+- **T5 · URL absolutas** hacia `javieroran.github.io`: cambiar `SITE` en `integrar.py` cuando haya dominio definitivo.
+- **`CAMBIOS-V012.md` está publicado.** Es un registro interno de cambios y se sirve en `/CAMBIOS-V012.md` y `/CAMBIOS-V012.html`. No lo he borrado: decidid si debe salir del sitio o pasar a una carpeta con guion bajo.
+- **A3 · Firma en Archive:** propuesta de la exploración 02.
+- **A4 · Título y tarjeta para compartir de Frágiles en inglés:** sin cambios.
+
+### Límites de esta segunda pasada
+
+- Todo lo anterior se ha comprobado en **Chrome sin interfaz** (navegador real) y en **emulación móvil** (simulación).
+- **Nada de esta pasada se ha visto todavía en Safari.** Los cambios que nacían de Safari (T2, T6 y la tinta de Archive) necesitan esa confirmación.
+- Siguen sin probarse: iPhone, Android y Firefox reales, trackpad con inercia, sonido escuchado, pantalla completa de Vimeo y lectores de pantalla.
+
+---
+
 ## 1. Qué se ha implementado
 
 Solo lo aprobado y los errores funcionales inequívocos. Cada cambio está en su propio commit.
@@ -116,6 +191,8 @@ Todo correo a la dirección principal de Contact rebota. Además, cualquiera pod
 
 #### F3 · P1 · Las direcciones antiguas reproducen la película completa sin que el visitante lo decida
 
+> **Resuelto en `6e08339`** (opción b, a vuestra elección): ver la actualización al principio.
+
 **Qué ocurre:** `/films/<slug>/` redirige a `/work/#slug`. Esa dirección abre la película como si se hubiera pulsado y **empieza la reproducción completa**:
 - con sonido si el navegador lo permite;
 - en Safari, en silencio y con el botón de sonido.
@@ -136,6 +213,8 @@ Afecta a cualquiera que llegue desde un enlace antiguo o compartido.
 - **b)** Se abre la película, pero se queda en «Play film».
 
 #### F4 · P2 · La página 404 es del diseño antiguo
+
+> **Resuelto en `b215c9b`.**
 
 **Qué ocurre:**
 - Título «Out of frame».
@@ -179,6 +258,8 @@ Captura: `capturas/chrome-404-diseno-antiguo.jpg`.
 
 #### T1 · P1 · Archive: el menú y la serie se vuelven ilegibles a medias
 
+> **Resuelto en `6e08339`.** Falta verlo en Safari.
+
 **Qué ocurre:** el color del menú (negro o blanco) se decide por el **centro** del bloque. Cuando el menú cae entre una foto y el papel, la mitad queda blanco sobre blanco.
 
 Captura: `capturas/safari-archive-menu.jpg`: faltan «Frágiles» y «Contact». Ocurre igual en Chrome, y en la fila de series de abajo.
@@ -186,6 +267,8 @@ Captura: `capturas/safari-archive-menu.jpg`: faltan «Frágiles» y «Contact».
 **Solución:** decidir el color **por cada enlace**. Es el mismo criterio aprobado (negro sobre papel, blanco sobre foto), aplicado con más precisión. Puedo hacerlo si lo confirmáis.
 
 #### T2 · P2 · Inside the Film en Safari: un instante en negro al arrancar Vimeo
+
+> **Resuelto en `6e08339`.** Falta verlo en Safari.
 
 **Qué ocurre:** entre el clip y la primera imagen del reproductor, la pantalla queda negra un momento.
 
@@ -197,6 +280,8 @@ Captura: `capturas/safari-inside-altius-2-negro.jpg`.
 
 #### T3 · P2 · Fuentes desde Google Fonts con `display=block`
 
+> **Resuelto en `b215c9b`.**
+
 **Qué ocurre:** con conexiones lentas el texto queda invisible hasta 3 segundos.
 
 **Implicación de privacidad:** cargar fuentes desde Google envía la IP del visitante a Google. En la UE hay sentencias en contra (LG München, 2022).
@@ -204,6 +289,8 @@ Captura: `capturas/safari-inside-altius-2-negro.jpg`.
 **Solución:** servir Syne y Libre Caslon desde el propio sitio, en woff2 y con precarga. Es idéntico visualmente.
 
 #### T4 · P2 · Restos de la web antigua todavía publicados
+
+> **Resuelto en `6eb8c0c`.**
 
 - `/app/*`: código antiguo.
 - `_redirects`: solo sirve en Netlify; GitHub Pages lo ignora.
@@ -218,6 +305,8 @@ Captura: `capturas/safari-inside-altius-2-negro.jpg`.
 **Cuándo importa:** al pasar al dominio definitivo. Hay que cambiar la constante `SITE` de `integrar.py` y regenerar.
 
 #### T6 · P3 · Frágiles en Safari: una pequeña marca blanca en el borde izquierdo
+
+> **Causa identificada y corregida en `6e08339`.** Falta verlo en Safari.
 
 **Dónde:** abajo a la izquierda, sobre la altura de «Frágiles».
 
@@ -245,11 +334,15 @@ No pido uniformar las secciones: solo señalo lo que parece accidental, no inten
 
 #### A1 · P1 · La 404 no habla el idioma del sitio
 
+> **Resuelto en `b215c9b`.**
+
 **Qué falta:** el menú en Syne 400 en minúsculas, los nombres actuales (View Films, Frágiles) y la Caslon itálica como voz.
 
 **Propuesta:** una 404 breve con el mismo menú y la firma, en el lenguaje del sitio.
 
 #### A2 · P1 · Frágiles: la «g» del título tapa los números de capítulo
+
+> **Resuelto en `6e08339`.**
 
 **Cuándo:** en pantallas bajas (1280×720 y Safari 1012×817), los números 02–06 quedan blanco sobre blanco.
 
@@ -260,6 +353,8 @@ No pido uniformar las secciones: solo señalo lo que parece accidental, no inten
 **Propuesta:** con poca altura, subir el título lo que mide su descendente.
 
 #### A3 · P3 · Tamaño de la firma manuscrita según la página
+
+> **Estudiado en la exploración 02:** se propone solo igualar Archive a View Films.
 
 | Página | Tamaño y posición |
 |---|---|
@@ -279,6 +374,8 @@ La posición distinta parece composición de cada sección. Los **tres tamaños 
 **Qué hay que confirmar:** si es el título internacional aprobado.
 
 #### A5 · P3 · Contact hacia 1000 px de ancho
+
+> **Resuelto en `b215c9b`.**
 
 **Qué ocurre:** «MAMMA TEAM» parte en dos líneas y el pie llega justo al borde inferior.
 
@@ -381,12 +478,11 @@ Es más personal que la media de sitios premiados de directores.
 
 ## 7. Decisiones que os corresponden
 
-1. Vimeo: añadir los dominios autorizados en los 5 vídeos (lo hace quien gestione la cuenta).
-2. Correo y dominio de contacto (F2), y el contacto de MAMMA TEAM y de Albert Soler.
-3. Direcciones antiguas `/films/<slug>/` (F3): opción a o b.
-4. Color del menú de Archive por enlace (T1).
-5. Título de Frágiles frente a los números en pantallas bajas (A2).
-6. Nueva 404 (A1).
-7. Fuentes servidas desde el propio sitio (T3).
-8. Limpieza de `/app/`, `_redirects` y `/feature-film/` (T4).
-9. Una prueba en iPhone y Android reales. Puedo guiarla, pero alguien tiene que tener el teléfono en la mano.
+Puntos 3 a 8 de la primera lista: resueltos (ver la actualización al principio). Quedan:
+
+1. Vimeo: autorizar el dominio en los 5 vídeos.
+2. Correo y dominio de contacto (F2), y los contactos de MAMMA TEAM y de Albert Soler.
+3. Exploración 01: quedarse con 01B tal como está, o pasar a R1 o R2 (recomiendo R2, tras verlo en un iPhone real).
+4. Exploración 02: igualar o no la firma de Archive a la de View Films.
+5. `CAMBIOS-V012.md`: si debe dejar de publicarse.
+6. Una prueba en Safari de esta segunda pasada, y otra en iPhone y Android reales.
