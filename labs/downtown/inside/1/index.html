@@ -352,8 +352,12 @@ function rolling(c,make){
  const full={x:0,y:0,w:W,h:H},r0=5.1,rEnd=r0+(H+rh)/H,S=rEnd+.9;
  return {length:S,speed:J.speed,marks:{...J.marks,credits:5.2},
   draw(s){
-   if(s<5){mute=s>4;J.draw(s);mute=false;
-    if(s>4){const e=ease(step(4.15,4.95,s)),R=lerpRect(cap.R,full,e),f=cap.f;c.screen(R,f);c.masking(R,0);
+   if(s<5){mute=s>4;
+    // Past the last spread the film no longer follows its own journey (which would take it towards its credits page,
+    // smaller): it grows from where it rests on the last spread, and never shrinks first.
+    let R0=null,f0=null;if(s>4){J.draw(4);R0=cap.R;f0=cap.f}
+    J.draw(s);mute=false;
+    if(s>4){const e=ease(step(4.15,4.95,s)),R=lerpRect(R0,full,e),f=[f0[0]+(.5-f0[0])*e,f0[1]+(.5-f0[1])*e];c.screen(R,f);c.masking(R,0);
      R.y+R.h+40<H&&e<.5?c.controls(R.x,R.y+R.h+10,'black'):c.controls(R.x+(narrow?12:16),R.y+R.h-(narrow?30:36),'white')}
     roll.style.visibility='hidden';return}
    // Past the last spread, no page of the journey stays behind or over the names.
