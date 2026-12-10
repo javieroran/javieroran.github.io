@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Built from labs/downtown/archive/2 by labs/downtown/integrar.py. Edit the lab, then run it again. -->
 <html lang="en"><head><meta charset="utf-8">
-<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=d908079cdc","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=c846a25d1f","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=59d91e26bb","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=d44f5035b9","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=c5827af334","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=eb8210b904","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=11c5d4bbcb","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=0abf9e992b","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=34b64f6d90","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=67e9dae249","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=104379bba7","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=644181ca26","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=cd9eead7b7"}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=d908079cdc","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=c846a25d1f","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=59d91e26bb","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=d44f5035b9","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=c5827af334","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=eb8210b904","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=11c5d4bbcb","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=0abf9e992b","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=34b64f6d90","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=67e9dae249","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=104379bba7","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=9cf8e19d43","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=cd9eead7b7"}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Archive — Mar del Corral</title>
 <meta name="description" content="Mar del Corral — Archive. Director and writer based in Madrid, working worldwide.">
 <link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -31,10 +31,11 @@ body:not(.x) .wall{overflow:hidden}
 .it img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
 .it img.in{opacity:1}
 .word{position:absolute;margin:0;font:800 1px/1 Syne,sans-serif;letter-spacing:-.04em;white-space:nowrap;pointer-events:none;color:#000}
-.ui .switch,.ui .sign{mix-blend-mode:normal;transition:color .25s}
-.ui .switch{color:var(--ink,#000)}
-.ui .sign img{filter:brightness(0) invert(var(--inv,0));transition:filter .25s}
-.where{position:fixed;z-index:400;right:var(--m);bottom:var(--m);display:flex;gap:1.1em;font-size:12px;letter-spacing:.01em;color:var(--ink2,#000)}
+.ui .switch,.ui .sign{mix-blend-mode:normal}
+.ui .switch{color:#000}
+.ui .switch a,.where button{transition:color .25s}
+.ui .sign img{filter:brightness(0);transition:filter .25s}
+.where{position:fixed;z-index:400;right:var(--m);bottom:var(--m);display:flex;gap:1.1em;font-size:12px;letter-spacing:.01em;color:#000}
 .where button{opacity:.42}.where button:hover{opacity:1}.where button[aria-current=true]{opacity:1;font-weight:800}
 .stand{position:fixed;inset:0;z-index:600;display:none;cursor:zoom-out}
 .stand.on{display:block}
@@ -113,6 +114,8 @@ function load(){
  items.forEach(t=>{const {a,along,across}=t.r;if(a+along>at-span*.6&&a<at+span*1.8){const px=X?along:across;const s=pick(t.p,px);if(t.im.dataset.s!==s){t.im.dataset.s=s;t.im.src=s}}});
 }
 // The ink of the switch, the signature and the series follows what is under them: black on the wall, white on a dark picture.
+// Each link, each half of the signature and each series' name decides for itself, so that one lying across the edge
+// of a picture is never left white on the wall (or black on the picture).
 function under(el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,at=scrollPos();
  let best=null;for(const t of items){const {a,c,along,across}=t.r;const x0=X?a-at:c,y0=X?c:a-at,w=X?along:across,h=X?across:along;
   if(cx>=x0&&cx<=x0+w&&cy>=y0&&cy<=y0+h&&(!best||+t.b.style.zIndex>+best.b.style.zIndex))best=t}
@@ -120,9 +123,12 @@ function under(el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.t
  // the painted word is black too
  for(const {w} of words){const q=w.getBoundingClientRect();if(cx>=q.left&&cx<=q.right&&cy>=q.top+q.height*.2&&cy<=q.bottom-q.height*.15)return 0}
  return 1}
+const inked=new Map();
+function paint(el,dark,prop,on,off){const v=dark?on:off;if(inked.get(el)!==v){inked.set(el,v);el.style[prop]=v}}
 function ink(){
- const n=under(nav)<.5,s=under(sign)<.5,w=under(where)<.5;
- nav.style.setProperty('--ink',n?'#fff':'#000');sign.style.setProperty('--inv',s?1:0);where.style.setProperty('--ink2',w?'#fff':'#000');
+ for(const a of nav.querySelectorAll('a'))paint(a,under(a)<.5,'color','#fff','#000');
+ for(const im of sign.querySelectorAll('img'))paint(im,under(im)<.5,'filter','brightness(0) invert(1)','brightness(0)');
+ for(const b of where.children)paint(b,under(b)<.5,'color','#fff','#000');
  const at=scrollPos();let cur=keys[0];for(const k of keys)if(starts[k]-(X?W*.5:H*.5)<=at)cur=k;
  [...where.children].forEach((b,i)=>b.setAttribute('aria-current',keys[i]===cur));
 }
@@ -147,7 +153,8 @@ function open(i){
  const inSet=items.filter(x=>x.p.set===p.set),n=inSet.indexOf(t)+1;
  stand.querySelector('p').innerHTML=`<b>${SETS[p.set]}</b> ${String(n).padStart(2,'0')} / ${String(inSet.length).padStart(2,'0')}`;
  if(!stand.classList.contains('on')){last=document.activeElement;stand.classList.add('on');stand.querySelector('[data-k="1"]').focus({preventScroll:true})}
- nav.style.setProperty('--ink',stand.style.color);sign.style.setProperty('--inv',p.l<.42?1:0);
+ // in front of a picture the whole page is its colour: one ink for all
+ const d=p.l<.42;for(const x of nav.querySelectorAll('a'))paint(x,d,'color','#fff','#000');for(const im of sign.querySelectorAll('img'))paint(im,d,'filter','brightness(0) invert(1)','brightness(0)');
 }
 function close(){stand.classList.remove('on');const t=items[at];at=-1;ink();
  // the wall comes back with this picture in view

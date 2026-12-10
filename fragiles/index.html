@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=d908079cdc","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=c846a25d1f","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=59d91e26bb","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=d44f5035b9","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=c5827af334","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=eb8210b904","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=11c5d4bbcb","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=0abf9e992b","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=34b64f6d90","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=67e9dae249","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=104379bba7","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=644181ca26","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=cd9eead7b7"}}</script>
+<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=d908079cdc","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=c846a25d1f","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=59d91e26bb","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=d44f5035b9","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=c5827af334","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=eb8210b904","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=11c5d4bbcb","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=0abf9e992b","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=34b64f6d90","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=67e9dae249","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=104379bba7","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=9cf8e19d43","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=cd9eead7b7"}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fragile — A Feature Film by Mar del Corral</title>
 <meta name="description" content="One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl. A feature film in development by Mar del Corral, selected for CIMA Impulsa VII.">
@@ -33,6 +33,11 @@ body{touch-action:none}
 .chrome{color:var(--white)}
 .stage{position:fixed;inset:0;overflow:hidden}
 .blk{position:absolute;margin:0;visibility:hidden}
+/* The big italic words reach outside their own box (the foot of the F to the left, descenders below, accents above,
+   on a line height under 1). Safari does not repaint what lies outside the box when a block is hidden, and left a
+   white mark of the F behind. So these boxes are made larger by a margin they give back: their ink is inside, and
+   not one letter moves. */
+.blk.ttl,.blk.head,.blk.devH,.blk.endT,.blk.name,.blk.camL{box-sizing:content-box;padding:.3em .25em;margin:-.3em -.25em}
 .wd{display:inline-block}
 .k{white-space:nowrap}
 .cas{font-family:'Libre Caslon Text',Georgia,serif}
@@ -163,7 +168,8 @@ function script(){
 const CHAPTERS=[[0,'title'],[1,'logline'],[2,'encounter'],[3,'meeting'],[4,'care'],[5,'careText.0'],[6,'careText.1'],[7,'camera'],[8,'cameraText.0'],[9,'cameraText.1'],[10,'cameraText.2'],[11,'dev'],[12,'producer'],[13,'enquiries']];
 
 let W,H,M,N;
-function fit(el,w,max){let lo=10,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;el.style.fontSize=m+'px';if(el.offsetWidth<=w)lo=m;else hi=m}el.style.fontSize=lo+'px'}
+const inner=el=>{const c=getComputedStyle(el);return el.offsetWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};
+function fit(el,w,max){let lo=10,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;el.style.fontSize=m+'px';if(inner(el)<=w)lo=m;else hi=m}el.style.fontSize=lo+'px'}
 function build(){
  script();stage.innerHTML='';
  for(const b of BL){const e=document.createElement('div');e.className='blk '+b.cls;e.innerHTML=b.html;stage.append(e);b.el=e;b.state='';
@@ -176,10 +182,24 @@ function build(){
  document.getElementById('text').innerHTML=`<h1>${esc(get('title'))}</h1>`+['logline','author','kicker','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
   T.people.map(p=>`<p>${esc(tr(p[0]))}. ${esc(tr(p[1]))}</p>`).join('')+['meeting','note','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+`<p><a href="${MAILTO}">${EMAIL}</a></p>`;
 }
+// The big words that stand on the bottom of the page (the title, the headings) keep their descenders off the chapter
+// numbers: on a low window the g of Frágiles came down over them. Only a word that would touch them is lifted, by
+// exactly what it needs; everywhere else the composition is as it was.
+const ruler=document.createElement('canvas').getContext('2d');
+function clearRail(){
+ const rail=document.querySelector('.rail');if(!rail)return;const top=rail.getBoundingClientRect().top-10;
+ for(const b of BL){if(!/\b(ttl|head|devH)\b/.test(b.el.className))continue;
+  b.el.style.bottom='';const cs=getComputedStyle(b.el),fs=parseFloat(cs.fontSize);
+  ruler.font=`${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;const m=ruler.measureText(b.el.textContent.trim());
+  const r=b.el.getBoundingClientRect(),lh=parseFloat(cs.lineHeight)||fs*.86;
+  const base=r.top+parseFloat(cs.paddingTop)+(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
+  const over=base+m.actualBoundingBoxDescent-top;if(over>0)b.el.style.bottom=(parseFloat(cs.bottom)+over)+'px'}
+}
 function layout(){
  W=innerWidth;H=innerHeight;N=W<=760;M=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m'))||18;
  for(const b of BL){b.el.style.visibility='hidden';b.state='';b.el.querySelectorAll('.wd').forEach(w=>{w.style.transform='';w.style.opacity='';w.style.visibility='';w._v=undefined})}
  for(const b of BL)if(b.fit){b.el.style.fontSize='';fit(b.el,(W-2*M)*b.fit,N?H*.3:H*.42)}
+ clearRail();
  // Lines: the words of a block that share a line move together.
  for(const b of BL){const ws=[...b.el.querySelectorAll('.wd')],tops=[];b.lines=[];
   for(const w of ws){const y=Math.round(w.getBoundingClientRect().top);let i=tops.findIndex(t=>Math.abs(t-y)<6);if(i<0){tops.push(y);i=tops.length-1;b.lines[i]=[]}b.lines[i].push(w)}

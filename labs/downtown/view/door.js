@@ -56,7 +56,7 @@ const MARKUP=`<div class="mask"></div>
  <div class="j over"></div>
  <div class="cw" aria-hidden="true"><p class="client"></p></div>
  <button class="hit" type="button" tabindex="-1" aria-label="Play or pause the film"></button>
- <div class="ctl"><div class="row"><button class="play" type="button" tabindex="-1">Play film</button><span class="time"></span><button class="again" type="button" tabindex="-1" hidden>From the beginning</button><button class="sound" type="button" tabindex="-1" hidden>Sound on</button></div></div>
+ <div class="ctl"><div class="row"><button class="play" type="button" tabindex="-1">Play film</button><span class="time"></span><button class="again" type="button" tabindex="-1" hidden>From the beginning</button><button class="sound" type="button" tabindex="-1" hidden>Sound on</button><span class="nofilm">The film can’t play here just now</span><a class="elsewhere" target="_blank" rel="noopener noreferrer">Watch on Vimeo</a></div></div>
  <div class="bar" role="slider" aria-label="Position in the film" aria-valuemin="0" tabindex="-1"><span class="done"></span></div>
  <nav class="fnav" aria-label="Film"><a href="#note" data-to="note">Behind the Film<i class="arrow" aria-hidden="true"></i></a></nav>
  <button class="note-back" type="button" hidden>Return to note</button>`;
@@ -77,7 +77,7 @@ export async function viewFilms(root,{view:makeView,build}){
  const $=s=>root.querySelector(s);
  const mask=$('.mask'),under=$('.j.under'),over=$('.j.over'),scr=$('.screen'),pic=$('.pic'),loop=$('.loop'),cw=$('.cw .client');
  const hit=$('.hit'),ctl=$('.ctl'),bar=$('.bar'),done=bar.querySelector('.done'),fnav=$('.fnav'),noteBack=$('.note-back');
- const playBtn=ctl.querySelector('.play'),time=ctl.querySelector('.time'),again=ctl.querySelector('.again'),sound=ctl.querySelector('.sound');
+ const playBtn=ctl.querySelector('.play'),time=ctl.querySelector('.time'),again=ctl.querySelector('.again'),sound=ctl.querySelector('.sound'),elsewhere=ctl.querySelector('.elsewhere');
  const set=(cls,on)=>root.classList.toggle(cls,on);
  let p=0,v=0,target=0,raf=0,last=0,dir=1,timer=0,film=-1,geo=null,P,others=[],ui=[],J=null,S=0,jmode=false,ignorePop=false,touch=null;
  const open=()=>p>0||target>0;
@@ -92,7 +92,7 @@ export async function viewFilms(root,{view:makeView,build}){
  if(all)for(const f of L.films)content(f.slug).catch(()=>null);
 
  // ---------- The film (Vimeo, the whole film with its sound) ----------
- let api=null,player=null,iframe=null,slug=null,state='clip',playing=false,sec=0,stamp=0,from=0,downAt=0,give=0,titles=0,wake=0,begun=false;
+ let api=null,player=null,iframe=null,slug=null,state='clip',playing=false,sec=0,stamp=0,from=0,downAt=0,give=0,titles=0,wake=0,begun=false,failed=false,limit=0;
  const loadApi=()=>api||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://player.vimeo.com/api/player.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  function prepare(g){
   if(slug===g.film.slug)return;
@@ -104,11 +104,24 @@ export async function viewFilms(root,{view:makeView,build}){
   pic.append(iframe);place();
   loop.src=g.film.video;
   const mine=iframe;
+  // The film's page on Vimeo, for when it cannot play here.
+  const [vid,q]=id.split('?'),h=new URLSearchParams(q||'').get('h');elsewhere.href=`https://vimeo.com/${vid}${h?'/'+h:''}`;
   player=loadApi().then(()=>{if(mine!==iframe)return null;const p=new Vimeo.Player(mine);
    p.on('timeupdate',d=>{sec=d.seconds;stamp=performance.now();if(state==='cue'&&playing&&sec>from+.04)show()});
    p.on('play',()=>{playing=true;label()});p.on('playing',()=>{playing=true;stamp=performance.now()});
    p.on('pause',()=>{playing=false;titlesBack();label()});p.on('ended',()=>{playing=false;stop(false)});
-   return p.ready().then(()=>{p.setCurrentTime(0).catch(()=>{});return p})}).catch(()=>null);
+   return p.ready().then(()=>{ok=true;if(failed&&mine===iframe){failed=false;set('failed',false);label()}p.setCurrentTime(0).catch(()=>{});return p})}).catch(()=>null);
+  // When Vimeo will not play a film here (a film kept to other sites answers nothing at all), the player never gets
+  // ready. After 9 s it is taken as unable to play: Play film gives way to a quiet line and the film's page on Vimeo.
+  // If it does get ready later, Play film comes back.
+  let ok=false;clearTimeout(limit);
+  limit=setTimeout(()=>{if(!ok&&mine===iframe){failed=true;if(state==='cue')fail();else label()}},9000);
+  player.then(p=>{if(!p&&mine===iframe){failed=true;if(state==='cue')fail();else label()}});
+ }
+ function fail(){
+  clearTimeout(give);clearTimeout(titles);state='clip';playing=false;failed=true;
+  for(const k of ['cue','onfilm','rolling'])set(k,false);set('failed',true);sound.hidden=true;
+  if(jmode)loop.play().catch(()=>{});else clip()?.play().catch(()=>{});label();
  }
  // The iframe is the master's whole frame, at the size of the picture filling the room; the screen crops its bars.
  function place(){
@@ -116,19 +129,22 @@ export async function viewFilms(root,{view:makeView,build}){
   Object.assign(pic.style,{width:F.w+'px',height:F.h+'px'});
   Object.assign(iframe.style,{width:w+'px',height:h+'px',left:(F.w-w)/2+'px',top:(F.h-h)/2+'px'});
  }
- function drop(){stop(true);if(iframe){iframe.remove();iframe=null}player=null;slug=null;loop.removeAttribute('src');loop.load()}
+ function drop(){stop(true);clearTimeout(limit);failed=false;set('failed',false);if(iframe){iframe.remove();iframe=null}player=null;slug=null;loop.removeAttribute('src');loop.load()}
  const clip=()=>geo?.frame.querySelector('video');
  async function begin(at=0){
+  if(failed){fail();return}
   from=at;state='cue';downAt=performance.now();set('cue',true);label();
   clearTimeout(give);give=setTimeout(()=>{if(state==='cue')stop(false)},10000);
   const p=await player;if(!p||state!=='cue'){if(state==='cue')stop(false);return}
   try{await seekTo(p,at);await p.setMuted(false);await p.play();sound.hidden=true}
-  catch{try{await p.setMuted(true);await p.play();sound.hidden=false}catch{stop(false)}}
+  catch{try{await p.setMuted(true);await p.play();sound.hidden=false}catch{fail()}}
  }
  function show(){
   const wait=550-(performance.now()-downAt);if(wait>0){setTimeout(show,wait);return}
   if(state!=='cue')return;
-  clearTimeout(give);state='film';set('cue',false);set('onfilm',true);clip()?.pause();loop.pause();label();
+  clearTimeout(give);state='film';set('cue',false);set('onfilm',true);label();
+  // the clip goes on under the film while the film fades in over it, then rests
+  setTimeout(()=>{if(state==='film'){clip()?.pause();loop.pause()}},750);
   clearTimeout(titles);titles=setTimeout(()=>{if(state==='film'&&playing)set('rolling',true)},1600);
  }
  function titlesBack(){clearTimeout(titles);set('rolling',false)}
@@ -146,7 +162,7 @@ export async function viewFilms(root,{view:makeView,build}){
  }
  const now=()=>state==='film'?Math.min(FILM[slug].dur,sec+(playing?(performance.now()-stamp)/1000:0)):0;
  function label(){
-  if(!slug)return;const d=FILM[slug].dur;
+  if(!slug)return;const d=FILM[slug].dur;set('failed',failed);
   playBtn.textContent=state==='film'?(playing?'Pause':'Play'):'Play film';
   time.textContent=state==='film'?clock(now())+' / '+clock(d):clock(d);
   again.hidden=state!=='film';
@@ -257,7 +273,7 @@ export async function viewFilms(root,{view:makeView,build}){
  const within=(x,y,R)=>R&&x>=R.x&&x<=R.x+R.w&&y>=R.y&&y<=R.y+R.h;
  function maskBox(){if(mask.style.width==='0px'||!mask.style.width)return null;const m=/translate3d\(([-\d.]+)px,\s*([-\d.]+)px/.exec(mask.style.transform);return m?{x:+m[1],y:+m[2],w:parseFloat(mask.style.width),h:parseFloat(mask.style.height)}:null}
  function ink(){const M=maskBox();for(const el of [back,fnav,noteBack]){const r=el.getBoundingClientRect();if(!r.width)continue;const x=r.left+r.width/2,y=r.top+r.height/2;el.classList.toggle('lite',within(x,y,screenAt)||within(x,y,M))}}
- function chrome(on){for(const el of [playBtn,again,sound,bar,hit,...fnav.querySelectorAll('a')])el.tabIndex=on?0:-1;fnav.style.pointerEvents=on?'auto':'none'}
+ function chrome(on){for(const el of [playBtn,again,sound,elsewhere,bar,hit,...fnav.querySelectorAll('a')])el.tabIndex=on?0:-1;fnav.style.pointerEvents=on?'auto':'none'}
 
  // ---------- The journey (drawn by the lab) ----------
  const titleEls=()=>[view.ink.parentNode,view.lightBox,view.client,cw.parentNode];// VIEW
@@ -342,9 +358,11 @@ export async function viewFilms(root,{view:makeView,build}){
   if(history.state?.film){ignorePop=true;history.back()}
   view.focus?.();// VIEW
  }
- async function go(j){
+ async function go(j,wait=false){
   if(open())return;
   film=j;measure();
+  // A film's own address opens its room and waits there, at Play film: playing is the visitor's choice.
+  begun=wait;
   const vid=L.frames[j].querySelector('video');if(!vid.getAttribute('src')){vid.src=L.films[j].video;vid.preload='auto'}
   vid.play().then(()=>{const on=()=>vid.classList.add('on');vid.readyState>=3?on():vid.addEventListener('canplay',on,{once:true})},()=>{});
   root.classList.add('inside');enter();journey();
@@ -392,13 +410,14 @@ export async function viewFilms(root,{view:makeView,build}){
  const pick=new URLSearchParams(location.search).get('film'),pj=L.films.findIndex(f=>f.slug===pick);
  if(pj>=0&&L.active!==pj)L.set(pj);
  // Arriving with a film's name after # (/work/#for-hemma, the old film addresses /films/<slug>/ send there): the wheel
- // comes to that film and it opens, as if it had been clicked. The name is taken off first, so Back closes it.
+ // comes to that film and it opens, as if it had been clicked, but it waits at Play film. The name is taken off first, so
+ // Back closes it.
  const want=decodeURIComponent(location.hash.slice(1)),wj=L.films.findIndex(f=>f.slug===want);
  if(wj>=0){history.replaceState(null,'',location.pathname+location.search);
   // It opens at the same moment as before (560 ms), but never before the wheel has really turned to it: a slower
   // browser (Safari) can take longer than that, and the film would open with the previous film's client.
   const at=L.active===wj;if(!at)L.jump(wj);const t0=performance.now();
-  const when=()=>L.active===wj||performance.now()-t0>3000?go(wj):setTimeout(when,40);setTimeout(when,at?250:560)}
+  const when=()=>L.active===wj||performance.now()-t0>3000?go(wj,true):setTimeout(when,40);setTimeout(when,at?250:560)}
  // For checking any moment of a visit: inside.go(), then inside.seek(p).
  window.door={go:()=>go(L.active),
   // The Home shows View Films behind a frame of a film with that film already in front (a cut, as the Home cuts).

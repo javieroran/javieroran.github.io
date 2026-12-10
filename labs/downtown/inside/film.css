@@ -27,7 +27,9 @@ html.arriving{background:#000}html.arriving body{visibility:hidden}
 .pic .loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .lab.journey .pic .loop{opacity:1}
 .pic .dip{position:absolute;inset:-2px;background:#000;opacity:0;transition:opacity .55s ease-in}
-.lab.cue .pic .dip,.lab.onfilm .pic .dip{opacity:1}
+/* No black between the clip and the film: the clip stays while the film is being cued, the film fades in over it, and
+   only once the film covers it does the room behind go black (for the film's own bars). */
+.lab.onfilm .pic .dip{opacity:1;transition:opacity .2s linear .7s}
 .pic iframe.film{position:absolute;border:0;background:#000;opacity:0;pointer-events:none;transition:opacity .7s ease-out}
 .lab.onfilm .pic iframe.film{opacity:1}
 .lab.hard .pic .dip,.lab.hard .pic iframe.film{transition:none}
@@ -54,6 +56,12 @@ html.arriving{background:#000}html.arriving body{visibility:hidden}
 .ctl .play{font-weight:500}
 .ctl .time{opacity:.62;font-variant-numeric:tabular-nums lining-nums}
 .ctl [hidden]{display:none}
+/* When the film cannot play here: a quiet line in place of Play film, and the film's page on Vimeo. */
+.ctl .nofilm,.ctl .elsewhere{display:none}
+.lab.failed .ctl .play,.lab.failed .ctl .time,.lab.failed .ctl .again{display:none}
+.lab.failed .ctl .row{flex-direction:column;gap:.15em}
+.lab.failed .ctl .nofilm{display:inline;opacity:.62}
+.lab.failed .ctl .elsewhere{display:inline;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
 .lab.cue .ctl .play{animation:cue .8s ease-in-out infinite alternate}
 @keyframes cue{to{opacity:.35}}
 .bar{position:fixed;left:0;top:0;z-index:310;height:15px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .6s ease}
