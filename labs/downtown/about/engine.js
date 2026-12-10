@@ -70,7 +70,11 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true}
  if(rail&&marks.length){bar=document.createElement('nav');bar.className='rail';bar.setAttribute('aria-label','About chapters');
   marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',m.label);b.onclick=()=>go(m.at);bar.append(b)});
   document.body.append(bar)}
- function mark(){if(!bar)return;let i=0;marks.forEach((m,j)=>{if(t>=m.at-.5)i=j});if(i===cur)return;cur=i;
+ // A chapter is the current one from the moment its first thing is half a screen from the left edge, but never
+ // before the page is halfway from the chapter before it: on a wide, low window the second chapter can already be
+ // in the left half of the first screen, and the page must still begin on chapter 01. So the page at rest is on 01,
+ // and each number, chosen, is the current one where its glide ends.
+ function mark(){if(!bar)return;let i=0;marks.forEach((m,j)=>{if(j&&t>=Math.max(m.at-.5,(marks[j-1].at+m.at)/2)-1e-6)i=j});if(i===cur)return;cur=i;
   [...bar.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));document.body.dataset.chapter=marks[i].label}
 
  const remeasure=()=>{const f=L?t/L:0;layout();L=length();t=target=clamp(f*L,0,L);draw(t);mark()};
