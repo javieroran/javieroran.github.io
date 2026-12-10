@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar 01A, Mirilla · Titular — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style id="corte"></style>
+<style>
+/* 01A — Titular. The invitation is part of the title. Over the door's name, cut out of the picture, the verb stands in
+   solid ink: Enter. Read together they are one sentence, an order and a place, "Enter View Films", "Enter Archive",
+   set like the title card of a film: the verb in Caslon italic, the voice of her film titles, the place in Syne 800.
+   It is there from the first frame, it does not move when the hand moves and it is the same on a phone. The ink of
+   "Enter" and the window of the name say the two halves of the sentence: the word you read, the room you see.
+   Pressing anywhere, the verb leans in and the letters start to open before the way in. */
+.verb{position:fixed;z-index:6;left:0;top:0;pointer-events:none;color:var(--ink);font:italic 400 100px/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.03em;white-space:nowrap;transform-origin:0 100%;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .3s}
+body.press .verb{transform:translateX(.08em) skewX(-4deg)}
+body.going .verb{opacity:0}
+</style>
+</head>
+<body>
+<script type="module">
+import {mirilla} from '../mirilla.js';
+document.body.insertAdjacentHTML('beforeend','<div class="verb" aria-hidden="true">Enter</div>');
+const verb=document.querySelector('.verb');
+// "Enter" sits on the name like the first line of a title: its size a half of the name's, its baseline just over
+// the tops of the capitals, its first letter on the name's first stem.
+await mirilla({laid:r=>{
+ const fs=r.size*(innerWidth<=760?.56:.54);verb.style.fontSize=fs+'px';
+ verb.style.transform='';const b=verb.getBoundingClientRect();
+ verb.style.left=(r.left+r.size*.02)+'px';verb.style.top=(r.top-b.height*.86)+'px';verb.style.transform='';
+}});
+</script>
+</body>
+</html>

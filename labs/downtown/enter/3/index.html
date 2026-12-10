@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar 03, Encuadre — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style id="corte"></style>
+<style>
+/* 03 — Encuadre. Corte has two states and this lab makes them visible. While the hand moves, it is editing: the shots
+   run to the edges, as in Corte. When the hand stops, it is looking: black masking is born on the edges of the shot,
+   as when a film opens in View Films ("Into the masking"), and the shot becomes a screen with its door's name under
+   it and one word, Enter. That framed shot is the door. Going in, the masking goes back into the edges and the shot
+   pushes in past them; then a hard cut to the section. Back plays it the other way and the shot settles in its frame.
+   When nobody is holding the edit, it plays framed; on a phone it is framed except while the finger is cutting, and
+   a tap on the framed shot goes in. */
+.reel{position:fixed;inset:0;z-index:0;transform:translateZ(0);will-change:clip-path,transform}
+.enter{position:fixed;z-index:6;right:var(--m);font:400 12px/1 Syne,sans-serif;letter-spacing:.01em;color:#fff;opacity:0;pointer-events:none;white-space:nowrap}
+.enter b{font-weight:800}
+body.framed .ui,body.framed .edit,body.framed .count{--ink:#fff;color:#fff}
+body.framed .sign img,body.framed .sign svg{filter:invert(1)!important}
+body.going .edit,body.going .cap,body.going .count,body.going .cut,body.going .enter,body.going .word,body.going .sign{opacity:0!important;transition:opacity .25s}
+</style>
+</head>
+<body>
+<script type="module">
+import {STYLE,MARKUP,corte,leaving,returning,ease,tween,clamp,reduced} from '../corte.js';
+document.getElementById('corte').textContent=STYLE;
+document.body.insertAdjacentHTML('afterbegin',`<div class="reel"></div>`+MARKUP+`<div class="enter" aria-hidden="true">Enter</div>`);
+const reel=document.querySelector('.reel'),word=document.querySelector('.word'),label=document.querySelector('.enter');
+const W=()=>innerWidth,H=()=>innerHeight,narrow=()=>W()<=760;
+const back=returning();
+let k=0,kt=0,push=back?1:0,raf=0,going=false,dwell=0,C=null,moving=false;
+
+// The frame: black above, at the sides, and under the shot a band that holds the door's name.
+function geo(){const r=word.getBoundingClientRect(),m=narrow()?16:Math.max(18,W()*.022);
+ return {t:narrow()?H()*.12:H()*.115,s:narrow()?m:W()*.075,b:Math.max(H()*.2,H()-r.top+(narrow()?14:20))}}
+function draw(){
+ const g=geo(),f=k*(1-push),t=g.t*f,s=g.s*f,b=g.b*f;
+ reel.style.clipPath=`inset(${t.toFixed(1)}px ${s.toFixed(1)}px ${b.toFixed(1)}px ${s.toFixed(1)}px)`;
+ const cx=W()/2,cy=t+(H()-t-b)/2;reel.style.transformOrigin=`${cx}px ${cy}px`;
+ reel.style.transform=push?`translateZ(0) scale(${(1+.09*ease(push)).toFixed(4)})`:'translateZ(0)';
+ label.style.opacity=(k*(1-push)).toFixed(3);label.style.top=(H()-b+(narrow()?9:11)).toFixed(1)+'px';label.style.right=s.toFixed(1)+'px';
+ document.body.classList.toggle('framed',k>.5&&!going);
+}
+function tick(){const d=kt-k;if(Math.abs(d)<.002){k=kt;draw();raf=0;return}k+=d*(kt>k?.11:.2);draw();raf=requestAnimationFrame(tick)}
+const aim=v=>{kt=v;if(!raf)raf=requestAnimationFrame(tick)};
+
+async function go(href,i){
+ if(going)return;going=true;C.lock(true);clearTimeout(dwell);cancelAnimationFrame(raf);raf=0;
+ // Not framed yet (the hand was cutting): the frame comes first, quickly, so that you see the door you chose.
+ if(k<.95){const a=k;await tween(240,u=>{k=a+(1-a)*ease(u);draw()})}
+ document.body.classList.add('going');
+ await tween(720,u=>{push=u*u*(3-2*u);draw()});
+ leaving(i);location.href=href;
+}
+async function settle(){
+ going=true;C.lock(true);document.body.classList.add('going');k=kt=1;push=1;draw();
+ await new Promise(r=>setTimeout(r,120));
+ await tween(900,u=>{push=1-ease(u);draw()});
+ push=0;going=false;document.body.classList.remove('going');C.lock(false);draw();
+}
+
+// The hand: moving cuts (full bleed); resting looks (framed).
+addEventListener('pointermove',e=>{if(going)return;
+ if(e.pointerType==='mouse'){moving=true;aim(0);clearTimeout(dwell);
+  if(e.clientY<H()-70)dwell=setTimeout(()=>{moving=false;aim(1)},380)}
+ else if(e.buttons){aim(0);clearTimeout(dwell)}},{passive:true});
+addEventListener('pointerup',e=>{if(going||e.pointerType==='mouse')return;clearTimeout(dwell);dwell=setTimeout(()=>aim(1),280)});
+document.body.addEventListener('mouseleave',()=>{clearTimeout(dwell);if(!going)aim(1)});
+
+C=await corte({go,root:reel,cards:true,tapAnywhere:true,start:()=>back?.i??0,
+ shown:()=>{if(!raf)draw()},fitted:()=>draw(),
+ // When nobody is holding the edit, it plays framed.
+ hand:on=>{if(!on&&!going)aim(1)}});
+addEventListener('resize',()=>draw());
+if(back)settle();
+else{k=0;draw();setTimeout(()=>{if(!going&&!moving)aim(1)},reduced?0:1500)}
+addEventListener('pageshow',e=>{if(e.persisted&&going)settle()});
+</script>
+</body>
+</html>

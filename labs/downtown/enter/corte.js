@@ -1,0 +1,245 @@
+// Corte, the Home Mar chose (entrance/3), as an engine the three "way in" labs share. It is entrance/3's script line
+// for line; entrance/3 itself is not touched. What changed:
+//  - going through a door calls opts.go(href, i) instead of setting location.href, so each lab can stage the way in;
+//  - opts.shown(i) is told every cut, opts.hand(on) when a hand takes over or lets go;
+//  - opts.cards: false keeps the door's name over the cards too (Corte hides it there);
+//  - opts.tapAnywhere: on a phone, a tap on the picture goes in (Corte only goes in on a tap on the name).
+//    The touch itself then does not cut to the shot under the finger: what you see is where you go; dragging cuts.
+// The labs add their own markup and styles around the same page.
+import {DOORS,ORDER,WORDS,still,photo,mar,catalog,img,cover,kept,light,write,reduced} from '../entrance/doors.js';
+export {DOORS,ORDER,reduced};
+
+export const STYLE=`
+:root{--m:max(18px,2.2vw);--ink:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;overscroll-behavior:none}
+body{font:400 13px/1.4 Syne,sans-serif;-webkit-font-smoothing:antialiased;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+a{color:inherit;text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.shot{position:fixed;inset:0;overflow:hidden;visibility:hidden;background:#000}
+.shot.on{visibility:visible}
+.shot img{display:block;pointer-events:none}
+.card{display:flex;flex-direction:column;justify-content:center;padding:0 var(--m) 14vh}
+.card.night{background:#000;color:#fff}.card.day{background:#fdfdfb;color:#111}
+.card .big{font:italic 400 clamp(72px,19vw,330px)/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.03em;margin-left:-.04em}
+.card .line{font:400 clamp(26px,4.3vw,72px)/1.12 'Libre Caslon Text',Georgia,serif;max-width:15em;letter-spacing:-.01em}
+.card .mail{font:italic 400 100px/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.02em;margin-left:-.03em;white-space:nowrap}
+.card small{display:block;font:400 13px/1.5 Syne,sans-serif;color:#8b8b86;margin-top:2.2em}
+.card .reps{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.2em 2.4em;font:800 clamp(30px,6vw,104px)/1 Syne,sans-serif;letter-spacing:-.02em}
+.card .reps span{font:400 13px/1 Syne,sans-serif;color:#8b8b86;align-self:end;padding-bottom:.6em}
+.ui{position:fixed;z-index:5;color:var(--ink);pointer-events:none}
+.sign{top:var(--m);left:var(--m);width:clamp(150px,17vw,250px);pointer-events:auto}
+.sign .sig{display:flex;align-items:center;gap:2%}
+.sign img,.sign svg{width:49%;height:auto;display:block}
+body.light .sign{filter:none}body:not(.light) .sign img,body:not(.light) .sign svg{filter:invert(1)}
+.cap{top:var(--m);right:var(--m);text-align:right;font-size:12px;line-height:1.45;max-width:46vw}
+.cap i{font:italic 400 15px/1.3 'Libre Caslon Text',Georgia,serif}
+.cap span{display:block;opacity:.62}
+.word{left:calc(var(--m) - .05em);bottom:calc(var(--m) + 30px);font:800 clamp(54px,13.4vw,236px)/.8 Syne,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.edit{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:0 var(--m) calc(var(--m) - 6px);color:var(--ink)}
+.edit a{position:relative;padding:12px 0 8px;font:400 12px/1 Syne,sans-serif;opacity:.62;white-space:nowrap}
+.edit a::after{content:'';position:absolute;left:0;right:6px;bottom:0;height:1px;background:currentColor;opacity:.5}
+.edit a[aria-current]{opacity:1;font-weight:800}
+.edit a[aria-current]::after{opacity:1}
+.edit a:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+.head{position:absolute;bottom:-2px;width:1px;height:5px;background:currentColor}
+.cut{position:fixed;z-index:4;top:0;bottom:0;width:1px;background:var(--ink);opacity:0;pointer-events:none}
+body.hand .cut{opacity:.45}
+.count{position:fixed;z-index:5;right:var(--m);bottom:calc(var(--m) + 34px);font:400 12px/1 Syne,sans-serif;color:var(--ink);opacity:.62;font-variant-numeric:tabular-nums;pointer-events:none}
+@media (max-width:760px){
+ :root{--m:16px}
+ .edit{grid-template-columns:repeat(5,auto);justify-content:space-between;gap:6px}
+ .edit a{font-size:11px}
+ .word{white-space:normal;bottom:calc(var(--m) + 38px);line-height:.84}
+ .cap{max-width:52vw}
+ .card{padding-bottom:22vh}
+ .card .big{font-size:27vw}.card .line{font-size:8.2vw}
+ .card .reps{font-size:10.5vw;grid-template-columns:1fr;gap:.1em}.card .reps span{padding:0 0 .9em}
+}
+@media (hover:none){body{cursor:auto}}`;
+
+export const MARKUP=`<h1 class="sr">Mar del Corral, director and writer</h1>
+<a class="ui sign" href="/" aria-label="Mar del Corral, home"><span class="sig"></span></a>
+<div class="ui cap" aria-live="polite"></div>
+<a class="ui word" tabindex="-1" aria-hidden="true"></a>
+<div class="count" aria-hidden="true"></div>
+<div class="cut" aria-hidden="true"></div>
+<nav class="edit" aria-label="Site"></nav>`;
+
+export async function corte(opts={}){
+ const go=opts.go||((href)=>{location.href=href});
+ const shown=opts.shown||(()=>{});
+ const hand=opts.hand||(()=>{});
+ const root=opts.root||document.body;
+ await catalog();
+ const F=(slug,n,d,focus,o={})=>({...still(slug,n,{...o,focus}),d});
+ const P=(id,d,focus)=>({...photo(id),d,focus});
+ const M=(k,d,focus)=>({...mar(k),d,focus});
+ const S=[
+  F('no-es-un-lugar',10,1500,[.4,.38]),F('for-hemma',8,420,[.5,.45]),F('just-ball',4,900,[.58,.32]),
+  F('altius',6,800,[.5,.3]),F('for-hemma',38,380,[.5,.4]),F('meet-cycle',48,700,[.55,.42]),
+  F('no-es-un-lugar',21,1300,[.55,.4]),F('the-del-pieros',30,600,[.55,.4]),F('just-ball',7,650,[.45,.4]),
+  F('for-hemma',47,1400,[.5,.45]),F('where-dreams-find-their-way',39,750,[.5,.35]),
+  F('for-hemma','dance',380,[.5,.4],{size:[2048,873]}),F('no-es-un-lugar',3,900,[.55,.42]),
+  F('where-dreams-find-their-way',26,450,[.5,.5]),F('meet-cycle',42,1100,[.5,.35],{cut:{l:.24,t:.037}}),
+  M('img_8613',1700,[.45,.34]),M('a01',1200,[.45,.22]),M('a02',1000,[.45,.42]),M('img_5274',1400,[.5,.45]),
+  M('do01061759',1000,[.5,.42]),M('a09',900,[.5,.5]),
+  P(16,1400,[.5,.45]),P(13,600,[.5,.5]),P(6,700,[.5,.4]),P(4,480,[.45,.5]),P(44,900,[.6,.5]),P(22,500,[.4,.5]),
+  P(0,650,[.4,.5]),P(28,260,[.5,.55]),P(29,260,[.5,.55]),P(30,700,[.5,.55]),P(43,900,[.5,.4]),P(49,600,[.5,.5]),
+  P(37,700,[.4,.5]),P(46,800,[.4,.6]),
+  {door:'fragiles',kind:'card',d:2600,html:`<p class="big">Frágiles</p><small>${WORDS.stage}</small>`,tone:'night'},
+  {door:'fragiles',kind:'card',d:3400,html:`<p class="line">${WORDS.logline}</p>`,tone:'night'},
+  {door:'fragiles',kind:'card',d:2400,html:`<p class="line">${WORDS.byline}</p><small>${WORDS.cima}</small>`,tone:'night'},
+  {door:'contact',kind:'card',d:2600,html:`<p class="mail">${WORDS.email}</p><small>${WORDS.place}</small>`,tone:'day'},
+  {door:'contact',kind:'card',d:2400,html:`<p class="reps">${WORDS.reps.map(([a,b])=>`${a}<span>${b}</span>`).join('')}</p>`,tone:'day'},
+ ];
+ S.sort((a,b)=>ORDER.indexOf(a.door)-ORDER.indexOf(b.door));
+ const credit={a01:'photo by Nuria Rius'};
+ const to=i=>S[i].kind==='film'?`${DOORS.work.href}#${S[i].slug}`:DOORS[S[i].door].href;
+ const zones=ORDER.map(d=>S.map((s,i)=>s.door===d?i:-1).filter(i=>i>=0));
+
+ const els=S.map(s=>{
+  const el=document.createElement('div');el.className='shot';
+  if(s.kind==='card'){el.classList.add('card',s.tone);el.innerHTML=s.html}
+  else{s.low=img({...s,srcset:null,src:s.srcset.split(', ')[0].split(' ')[0]});el.append(s.low)}
+  root.prepend(el);return el;
+ });
+ const W=()=>innerWidth,H=()=>innerHeight;
+ function frame(i){const s=S[i];if(s.kind==='card')return;
+  const whole=kept(s,W(),H())<.55;
+  for(const im of [s.low,s.high])if(im)cover(im,s,W(),H(),s.focus,whole);
+ }
+ const word=document.querySelector('.word'),cap=document.querySelector('.cap'),count=document.querySelector('.count'),cut=document.querySelector('.cut'),nav=document.querySelector('.edit');
+ let cur=-1;
+ function fitWord(){word.style.fontSize='100px';let w=0;const narrow=W()<=760;
+  for(const d of ORDER)for(const part of narrow?DOORS[d].label.split(' '):[DOORS[d].label]){word.textContent=part;w=Math.max(w,word.getBoundingClientRect().width)}
+  word.style.fontSize=Math.min(100*(W()-2*(W()>760?Math.max(18,W()*.022):16)-(W()>760?60:4))/w,H()*.3)+'px';if(cur>=0)word.textContent=DOORS[S[cur].door].label;
+  const m=W()>760?Math.max(18,W()*.022):16;for(const p of document.querySelectorAll('.mail')){p.style.fontSize='100px';p.style.fontSize=Math.min(160,100*(W()-2*m-8)/p.scrollWidth)+'px'}
+  opts.fitted?.()}
+ addEventListener('resize',()=>{S.forEach((_,i)=>frame(i));fitWord();if(cur>=0)place()});
+ S.forEach((_,i)=>frame(i));
+
+ const ink=S.map(()=>null);
+ function inkOf(i){
+  const s=S[i];if(s.kind==='card')return s.tone==='day';
+  if(ink[i]==null&&s.low.complete&&s.low.naturalWidth){
+   const b=s.low.getBoundingClientRect(),u=x=>(x-b.left)/b.width,v=y=>(y-b.top)/b.height;
+   const top=light(s.low,[u(0),v(0),u(W()),v(H()*.12)]),low=light(s.low,[u(0),v(H()*.62),u(W()*.7),v(H())]);
+   ink[i]=(top+low)/2>.56;
+  }
+  return !!ink[i];
+ }
+
+ nav.innerHTML=ORDER.map(d=>`<a href="${DOORS[d].href}" data-door="${d}">${DOORS[d].label}<i class="head"></i></a>`).join('');
+ const links=[...nav.querySelectorAll('a')];
+ // The doors' own links go through the lab's way in, too.
+ nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
+  const z=ORDER.indexOf(a.dataset.door);if(S[cur]?.door!==a.dataset.door)show(zones[z][0]);go(DOORS[a.dataset.door].href,cur)});
+
+ let hold=0;
+ function show(i){
+  i=(i+S.length)%S.length;if(i===cur)return;
+  if(cur>=0)els[cur].classList.remove('on');cur=i;els[i].classList.add('on');
+  const s=S[i],d=s.door,z=ORDER.indexOf(d);
+  document.body.classList.toggle('light',inkOf(i));
+  document.documentElement.style.setProperty('--ink',inkOf(i)?'#111':'#fff');
+  word.textContent=DOORS[d].label;word.href=to(i);
+  word.style.visibility=s.kind==='card'&&opts.cards!==false?'hidden':'';
+  links.forEach((a,k)=>a.toggleAttribute('aria-current',k===z));
+  cap.innerHTML=s.kind==='film'?`<i>${s.title}</i>`:s.kind==='mar'?`Mar del Corral${credit[s.k]?`<span>${credit[s.k]}</span>`:''}`:s.kind==='photo'?`<span>Photograph by Mar</span>`:'';
+  count.textContent=String(i+1).padStart(2,'0')+' / '+S.length;
+  place();
+  clearTimeout(hold);hold=setTimeout(()=>sharpen(i),220);
+  shown(i);
+ }
+ function sharpen(i){
+  const s=S[i];if(s.kind==='card'||s.high)return;
+  s.high=img(s,'100vw');s.high.style.opacity=0;els[i].append(s.high);frame(i);
+  s.high.decode().then(()=>{s.high.style.opacity=1}).catch(()=>{});
+ }
+ function place(){
+  const s=S[cur],z=ORDER.indexOf(s.door),list=zones[z],k=list.indexOf(cur);
+  const a=links[z],h=a.querySelector('.head'),w=a.getBoundingClientRect().width-6;
+  h.style.left=((k+.5)/list.length*w)+'px';
+ }
+ function at(x){
+  const f=Math.min(.9999,Math.max(0,x/W())),z=Math.floor(f*5),g=f*5-z,list=zones[z];
+  return list[Math.min(list.length-1,Math.floor(g*list.length))];
+ }
+
+ let auto=true,timer=0,idle=0,locked=false;
+ function play(){clearTimeout(timer);if(!auto||locked||document.hidden||cur<0)return;
+  timer=setTimeout(()=>{show(cur+1);play()},S[cur].d)}
+ function takeOver(){auto=false;clearTimeout(timer);clearTimeout(idle);document.body.classList.add('hand');hand(true)}
+ function letGo(ms=3500){clearTimeout(idle);idle=setTimeout(()=>{auto=true;document.body.classList.remove('hand');hand(false);play()},ms)}
+ document.addEventListener('visibilitychange',play);
+
+ let down=null;
+ const busy=()=>locked||opts.busy?.();
+ addEventListener('pointermove',e=>{if(busy())return;
+  if(e.pointerType==='mouse'){takeOver();show(at(e.clientX));cut.style.transform=`translateX(${e.clientX}px)`;letGo()}
+  else if(down){if(down.axis==='y')return;const dx=Math.abs(e.clientX-down.x),dy=Math.abs(e.clientY-down.y);
+   if(!down.axis&&(dx>8||dy>8))down.axis=opts.vertical&&dy>dx?'y':'x';
+   if(down.axis==='x'){down.moved=true;takeOver();show(at(e.clientX))}}
+ });
+ addEventListener('pointerdown',e=>{if(busy())return;if(e.pointerType!=='mouse'){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,axis:null};takeOver();if(!e.target.closest('a')&&!opts.vertical&&!opts.tapAnywhere)show(at(e.clientX))}});
+ addEventListener('pointerup',e=>{if(busy())return;
+  if(e.pointerType==='mouse'){if(e.button===0&&!e.target.closest('a')&&!opts.clickHere?.(e))go(to(cur),cur);return}
+  if(!down)return;const tap=!down.moved&&!down.axis&&performance.now()-down.t<400;down=null;
+  if(tap&&!e.target.closest('a')){
+   const onWord=word.contains(document.elementFromPoint(e.clientX,e.clientY))||opts.tapHere?.(e);
+   if(onWord||opts.tapAnywhere)go(to(cur),cur);else if(!opts.vertical)show(at(e.clientX))}
+  letGo(2600);
+ });
+ document.body.addEventListener('mouseleave',()=>{document.body.classList.remove('hand');hand(false);letGo(600)});
+ addEventListener('keydown',e=>{if(busy())return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){takeOver();show(cur+(e.key==='ArrowRight'?1:-1));letGo(6000)}
+  else if(e.key==='Enter'&&document.activeElement===document.body)go(to(cur),cur);
+ });
+ nav.addEventListener('focusin',e=>{const a=e.target.closest('a');if(!a)return;takeOver();show(zones[ORDER.indexOf(a.dataset.door)][0])});
+ nav.addEventListener('focusout',()=>letGo());
+ word.style.pointerEvents='auto';
+
+ await Promise.all(S.filter(s=>s.low).slice(0,3).map(s=>s.low.decode().catch(()=>{})));
+ // The name is measured in Syne: on a first visit Safari may not have it yet, and the name would be fitted (and cut
+ // out) at the size of the fallback face.
+ await Promise.race([document.fonts.load('800 100px Syne'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+ fitWord();
+ document.fonts.ready.then(()=>{fitWord();if(cur>=0)place()});
+ const start=opts.start?.()??0;
+ show(start);if(!reduced)play();else auto=false;
+ write(document.querySelector('.sign .sig'),{speed:1.1});
+ return {S,els,to,zones,show,play,get cur(){return cur},word,nav,
+  lock(on){locked=on;if(on){clearTimeout(timer);clearTimeout(idle)}else{auto=true;play()}},
+  takeOver,letGo,door:i=>S[i].door,W,H};
+}
+
+// What is behind each door: the section itself, loaded quietly in a frame that cannot be touched, so a lab can show
+// it before you go in. A film's door shows View Films (the film opens once you are there).
+const frames=new Map();
+export function behind(host,href){
+ const url=href.split('#')[0];
+ let f=frames.get(url);
+ if(!f){f=document.createElement('iframe');f.src=url;f.className='behind';f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('inert','');f.title='';
+  f.ready=new Promise(r=>f.addEventListener('load',()=>setTimeout(r,250),{once:true}));
+  host.append(f);frames.set(url,f);
+  // No more than three rooms are kept loaded at once.
+  if(frames.size>3){const [k,old]=frames.entries().next().value;if(old!==f){old.remove();frames.delete(k)}}}
+ for(const [,g] of frames)g.classList.toggle('here',g===f);
+ return f;
+}
+
+// Going through a door and coming back. Before leaving, the lab notes which shot it left from; when the visitor
+// comes back with Back, the lab plays its way out from that shot.
+const KEY='enter-lab';
+export function leaving(i){sessionStorage.setItem(KEY,JSON.stringify({path:location.pathname,i,at:Date.now()}))}
+export function returning(){
+ try{const v=JSON.parse(sessionStorage.getItem(KEY)||'null');
+  const nav=performance.getEntriesByType('navigation')[0];
+  if(v&&v.path===location.pathname&&nav?.type==='back_forward')return v;}catch(e){}
+ return null;
+}
+export const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+export function tween(ms,fn){return new Promise(done=>{const t0=performance.now();
+ (function f(t){const u=reduced?1:clamp((t-t0)/ms);fn(u);u<1?requestAnimationFrame(f):done()})(t0)})}

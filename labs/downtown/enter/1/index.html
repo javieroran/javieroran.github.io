@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar 01, Mirilla — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style id="corte"></style>
+<style>
+/* 01 — Mirilla. Corte as it is, but the door's name is no longer ink: its letters are cut out of the picture, and
+   through them you see the section itself, live, waiting behind the Home (Locomotive opens a window inside a title;
+   here the title is the window). Moving the hand moves what you see through the letters, as through a peephole.
+   Going in is going through the letters: they open until the section fills the screen, and you are there. Back
+   closes them again on the shot you left. On a phone the letters are windows all the time: what moves inside them
+   is somewhere else, and a tap on the name goes there. */
+.room{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;background:var(--ink);clip-path:url(#hole);-webkit-clip-path:url(#hole)}
+.inside{position:absolute;inset:0;will-change:transform}
+.behind{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s ease;pointer-events:none;background:transparent}
+.behind.here.ready{opacity:1}
+.peep{position:fixed;left:0;top:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
+.peep .rim{fill:none;stroke:var(--ink);stroke-width:1.1px;vector-effect:non-scaling-stroke;transition:opacity .3s}
+.word{color:transparent}
+.word .bl{display:inline-block;width:0;height:0}
+/* The cards leave the bottom of the page to the door. */
+.card{justify-content:flex-start;padding-top:max(17vh,120px)}
+body.going .edit,body.going .cap,body.going .count,body.going .sign,body.going .cut{opacity:0;transition:opacity .3s}
+@media (max-width:760px){.card{padding-top:20vh}}
+</style>
+</head>
+<body>
+<script type="module">
+import {STYLE,MARKUP,corte,behind,leaving,returning,ease,tween,clamp,reduced} from '../corte.js';
+document.getElementById('corte').textContent=STYLE;
+document.body.insertAdjacentHTML('afterbegin',MARKUP+`<div class="room" aria-hidden="true"><div class="inside"></div></div>
+<svg class="peep" aria-hidden="true"><defs><clipPath id="hole" clipPathUnits="userSpaceOnUse"><text id="ht"></text></clipPath></defs><text class="rim" id="rt"></text></svg>`);
+const room=document.querySelector('.room'),inside=room.querySelector('.inside'),ht=document.getElementById('ht'),rt=document.getElementById('rt'),word=document.querySelector('.word');
+const W=()=>innerWidth,H=()=>innerHeight,narrow=()=>W()<=760;
+const back=returning();
+
+let C=null,going=false,lines=[],font='',spacing='0px',loadT=0,base=0,px=.5,py=.5,here=null;
+// The name, a span per line, with a mark at each line's baseline so the cut-out letters sit exactly where the name is.
+function setWord(){
+ const label=word.textContent||'';if(!label)return;
+ word.innerHTML=(narrow()?label.split(' '):[label]).map(p=>`<span class="ln">${p}</span><i class="bl"></i>`).join(' ');
+ lay();
+}
+function lay(){
+ const cs=getComputedStyle(word);font=`800 ${cs.fontSize} Syne`;spacing=cs.letterSpacing;
+ lines=[...word.querySelectorAll('.ln')].map(s=>({t:s.textContent,x:s.getBoundingClientRect().left,y:s.nextElementSibling.getBoundingClientRect().bottom}));
+ const ts=lines.map(l=>`<tspan x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}">${l.t}</tspan>`).join('');
+ for(const t of [ht,rt]){t.innerHTML=ts;t.style.font=font;t.style.letterSpacing=spacing}
+ const r=word.getBoundingClientRect();base=(r.top+r.bottom)/2-H()/2;
+ if(!going)pose(1);
+}
+// What the letters show: the section, placed so that its middle is behind the name, and moved a little by the hand.
+function pose(s,P=[0,0],settle=0){
+ const k=1-settle,tx=k*(.5-px)*46,ty=k*(base+(.5-py)*34);
+ inside.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
+ const T=s===1?'':`translate(${P[0]} ${P[1]}) scale(${s}) translate(${-P[0]} ${-P[1]})`;
+ ht.setAttribute('transform',T);rt.setAttribute('transform',T);
+}
+// The deepest point inside the letters: the letters open from there, so that they cover the screen soonest.
+function deep(){
+ const k=4,w=Math.ceil(W()/k),h=Math.ceil(H()/k),c=document.createElement('canvas');c.width=w;c.height=h;
+ const g=c.getContext('2d');g.scale(1/k,1/k);g.font=font;if('letterSpacing' in g)g.letterSpacing=spacing;
+ for(const l of lines)g.fillText(l.t,l.x,l.y);
+ const a=g.getImageData(0,0,w,h).data,D=new Float32Array(w*h),I=1e9;
+ for(let i=0;i<w*h;i++)D[i]=a[i*4+3]>128?I:0;
+ const at=(x,y)=>x<0||y<0||x>=w||y>=h?0:D[y*w+x];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(D[i])D[i]=Math.min(D[i],at(x-1,y)+1,at(x,y-1)+1,at(x-1,y-1)+1.414,at(x+1,y-1)+1.414)}
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(D[i])D[i]=Math.min(D[i],at(x+1,y)+1,at(x,y+1)+1,at(x+1,y+1)+1.414,at(x-1,y+1)+1.414)}
+ let best=0,bi=0;for(let i=0;i<w*h;i++)if(D[i]>best){best=D[i];bi=i}
+ const P=[(bi%w+.5)*k,(Math.floor(bi/w)+.5)*k],d=Math.max(2,best*k);
+ const far=Math.max(...[[0,0],[W(),0],[0,H()],[W(),H()]].map(([x,y])=>Math.hypot(x-P[0],y-P[1])));
+ return {P,smax:far/d*1.15};
+}
+// Load what is behind the door shown, once the edit has rested on it for a moment.
+function room4(i){
+ clearTimeout(loadT);
+ loadT=setTimeout(()=>{here=behind(inside,C.to(i));here.ready.then(()=>here.classList.add('ready'))},back?0:380);
+}
+const zoom=(P,smax,u)=>Math.exp(Math.log(smax)*u);
+async function go(href,i){
+ if(going)return;going=true;C.lock(true);document.body.classList.add('going');
+ here=behind(inside,href);
+ await Promise.race([here.ready,new Promise(r=>setTimeout(r,1200))]);here.classList.add('ready');
+ const {P,smax}=deep();rt.style.opacity=0;
+ await tween(1150,u=>{const e=ease(u);pose(zoom(P,smax,e),P,e)});
+ leaving(i);location.href=href;
+}
+async function out(){
+ const {P,smax}=deep();rt.style.opacity=0;
+ pose(smax,P,1);
+ if(here){await Promise.race([here.ready,new Promise(r=>setTimeout(r,1500))]);here.classList.add('ready')}
+ await tween(1100,u=>{const e=ease(1-u);pose(zoom(P,smax,e),P,e)});
+ rt.style.opacity='';going=false;document.body.classList.remove('going');C.lock(false);pose(1);
+}
+
+addEventListener('pointermove',e=>{px=e.clientX/W();py=e.clientY/H();if(!going)pose(1)},{passive:true});
+C=await corte({cards:false,go,start:()=>back?.i??0,
+ shown:i=>{setWord();room4(i)},fitted:()=>setWord()});
+if(back){going=true;C.lock(true);document.body.classList.add('going');here=behind(inside,C.to(back.i));out()}
+// Back from a section restores this page as it was left, letters open: they close again.
+addEventListener('pageshow',e=>{if(e.persisted&&going)out()});
+</script>
+</body>
+</html>

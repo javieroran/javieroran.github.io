@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar 01C, Mirilla · Lente — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style id="corte"></style>
+<style>
+/* 01C — Lente. A mirilla is the peephole in a door. Here the pointer is one: a round hole in the picture through
+   which you see the same room you see through the letters, and on it one word, ENTER. Wherever the hand goes, the
+   picture opens onto the section, so the whole screen tells you it is a door, and the word says what to do with
+   it. Before the hand arrives, and always on a phone, the lens rests over the name, open. Over the edit's links and
+   the signature it closes and the ordinary pointer comes back. Going in, the lens closes into the letters and the
+   letters open, as in Mirilla; coming back, the letters close and the lens opens again. */
+body{cursor:none}
+.edit,.edit a,.sign{cursor:pointer}
+.peep .dim{fill:#000;fill-opacity:.4}
+.peep .say{fill:#fff;font:800 22px Syne,sans-serif;letter-spacing:.02em;text-anchor:middle;dominant-baseline:central}
+@media (hover:none){body{cursor:auto}}
+</style>
+</head>
+<body>
+<script type="module">
+import {mirilla,reduced,clamp} from '../mirilla.js';
+const R=()=>innerWidth<=760?Math.round(innerWidth*.2):Math.round(clamp(innerWidth*.068,74,118));
+let rest=[0,0],at=null,hand=null,aside=false,r=0,raf=0,M=null;
+// The lens rests over the name, towards its end, its lower edge on the tops of the capitals (on a phone, just over them).
+function stick(q){const rr=R(),n=innerWidth<=760;rest=[Math.min(innerWidth-rr-12,q.right-rr*(n?1.1:1.6)),q.top-rr*(n?1.25:.55)]}
+let dim,say;
+function lens(){return at?{x:at[0],y:at[1],r}:null}
+function posed(L,k){
+ if(!dim){dim=document.querySelector('.peep .dim');say=document.querySelector('.peep .say')}
+ const on=L&&L.r*k>.5;
+ dim.setAttribute('r',on?(L.r*k).toFixed(1):'0');
+ if(on){dim.setAttribute('cx',L.x.toFixed(1));dim.setAttribute('cy',L.y.toFixed(1));say.setAttribute('x',L.x.toFixed(1));say.setAttribute('y',L.y.toFixed(1));
+  say.style.fontSize=(L.r*.3).toFixed(1)+'px'}
+ say.style.opacity=on?Math.min(1,(L.r*k)/(R()*.8)).toFixed(2):0;
+}
+function tick(){
+ const goal=hand&&!aside?hand:rest,gr=aside?0:R()*(document.body.classList.contains('press')?.86:1);
+ if(!at||reduced){at=[...goal];r=gr}
+ else{const k=hand?.42:.12;at=[at[0]+(goal[0]-at[0])*k,at[1]+(goal[1]-at[1])*k];r+=(gr-r)*.3}
+ if(M&&!M.going)M.draw();
+ raf=(Math.hypot(goal[0]-at[0],goal[1]-at[1])>.3||Math.abs(gr-r)>.3)?requestAnimationFrame(tick):0}
+const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;aside=!!e.target.closest?.('.edit,.sign');hand=[e.clientX,e.clientY];run()},{passive:true});
+addEventListener('pointerdown',()=>run());addEventListener('pointerup',()=>setTimeout(run));
+document.documentElement.addEventListener('mouseleave',()=>{hand=null;aside=false;run()});
+M=await mirilla({lens,posed,
+ under:'<circle class="dim" r="0"></circle>',over:'<text class="say">ENTER</text>',
+ laid:q=>{stick(q);if(!at){at=[...rest];r=R()}run()}});
+</script>
+</body>
+</html>

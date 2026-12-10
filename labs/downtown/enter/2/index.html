@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar 02, Persiana — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<style id="corte"></style>
+<style>
+/* 02 — Persiana. Corte as it is, hung like the roll-up gate of a shop on Orchard Street: the whole Home is the gate,
+   and it never quite touches the ground. Under its edge, the section is already there (the real page, live), and
+   shows in the gap. The wheel, or a finger pushed up, raises the gate; past a third of the way it rolls up by
+   itself and you are inside. A click on the picture, a tap on the name or on the gap, raises it at once. Back lets
+   it roll down again onto the shot you left. Sideways the hand still cuts the edit, as in Corte; upwards it opens.
+   No metal, no texture: the gate is the photograph, and the only sign of it is the gap and its shadow. */
+.room{position:fixed;inset:0;z-index:1;background:#fdfdfb;overflow:hidden}
+.room .inside{position:absolute;inset:0}
+.behind{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.behind.here.ready{opacity:1}
+.gate{position:fixed;inset:0;z-index:2;background:#000;transform:translateZ(0);will-change:transform}
+/* The gate's lower edge: a hairline of light and the shadow it throws on the room. */
+.gate::after{content:'';position:absolute;left:0;right:0;top:100%;height:48px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0));pointer-events:none}
+.gate::before{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(255,255,255,.22);z-index:7;pointer-events:none}
+body.going .edit,body.going .cap,body.going .count,body.going .cut{opacity:0;transition:opacity .25s}
+</style>
+</head>
+<body>
+<script type="module">
+import {STYLE,MARKUP,corte,behind,leaving,returning,ease,tween,clamp,reduced} from '../corte.js';
+document.getElementById('corte').textContent=STYLE;
+document.body.insertAdjacentHTML('afterbegin',`<div class="room" aria-hidden="true"><div class="inside"></div></div><div class="gate">${MARKUP}</div>`);
+const gate=document.querySelector('.gate'),inside=document.querySelector('.room .inside');
+const H=()=>innerHeight,narrow=()=>innerWidth<=760;
+// How far the gate stays off the ground: a sliver on a screen with a mouse, a hand's width on a phone.
+const REST=()=>narrow()?Math.round(H()*.085):16;
+const back=returning();
+let lift=back?H():REST(),target=lift,raf=0,going=false,drag=null,dwell=0,C=null,here=null,loadT=0;
+const set=y=>{lift=y;gate.style.transform=`translate3d(0,${(-y).toFixed(1)}px,0)`};
+function tick(){const d=target-lift;if(Math.abs(d)<.3){set(target);raf=0;return}set(lift+d*.16);raf=requestAnimationFrame(tick)}
+const run=()=>{if(!raf&&!going)raf=requestAnimationFrame(tick)};
+const rest=()=>{target=REST();run()};
+set(lift);
+
+function room4(i){clearTimeout(loadT);loadT=setTimeout(()=>{here=behind(inside,C.to(i));here.ready.then(()=>here.classList.add('ready'))},back?0:300)}
+async function go(href,i){
+ if(going)return;going=true;cancelAnimationFrame(raf);raf=0;C.lock(true);document.body.classList.add('going');
+ here=behind(inside,href);
+ await Promise.race([here.ready,new Promise(r=>setTimeout(r,1000))]);here.classList.add('ready');
+ const from=lift,to=H()+60;
+ await tween(Math.max(380,820*(1-from/H())),u=>set(from+(to-from)*(u*u*(3-2*u)*.4+u*u*.6)));
+ leaving(i);location.href=href;
+}
+async function down(){
+ going=true;C.lock(true);document.body.classList.add('going');set(H()+60);
+ if(here){await Promise.race([here.ready,new Promise(r=>setTimeout(r,1500))]);here.classList.add('ready')}
+ // It rolls down and slows near the ground.
+ const from=H()+60,to=REST();
+ await tween(1000,u=>set(from+(to-from)*(1-Math.pow(1-u,3))));
+ going=false;document.body.classList.remove('going');C.lock(false);target=REST();
+}
+
+// The wheel raises the gate; let go below a third of the way and it falls back to its sliver.
+let wheelT=0;
+addEventListener('wheel',e=>{if(going||e.ctrlKey)return;e.preventDefault();
+ target=clamp(target+e.deltaY*(e.deltaMode===1?16:1)*.9,REST(),H());run();
+ clearTimeout(wheelT);wheelT=setTimeout(()=>{if(target>H()*.33)go(C.to(C.cur),C.cur);else rest()},170)},{passive:false});
+// A finger pushed up raises it with the finger; a quick push or past a fifth of the way, and it opens.
+addEventListener('pointerdown',e=>{if(going||e.pointerType==='mouse')return;drag={y:e.clientY,x:e.clientX,l:lift,t:performance.now(),v:0,up:false,ly:e.clientY,lt:performance.now()}});
+addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'){clearTimeout(dwell);if(!going&&lift>REST()+1&&!drag)rest();
+  // A hand that stops over the picture (not over the doors below) sees the gate lift a little: there is a way in.
+  if(!going&&e.clientY<H()-110)dwell=setTimeout(()=>{if(!going){target=REST()+H()*.06;run()}},650);return}
+ if(!drag||going)return;const dy=drag.y-e.clientY,dx=Math.abs(e.clientX-drag.x);
+ if(!drag.up&&dy>10&&dy>dx)drag.up=true;
+ if(drag.up){const now=performance.now();drag.v=(drag.ly-e.clientY)/Math.max(1,now-drag.lt);drag.ly=e.clientY;drag.lt=now;
+  cancelAnimationFrame(raf);raf=0;target=clamp(drag.l+dy,REST(),H());set(target)}});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.up||going)return;
+ if(lift>H()*.2||d.v>.55)go(C.to(C.cur),C.cur);else rest()});
+document.body.addEventListener('mouseleave',()=>{clearTimeout(dwell);if(!going)rest()});
+
+C=await corte({go,root:gate,vertical:true,start:()=>back?.i??0,
+ shown:i=>room4(i),
+ // On a phone, the gap under the gate is a way in too.
+ tapHere:e=>e.clientY>H()-lift});
+addEventListener('resize',()=>{if(!going){target=REST();set(target)}});
+if(back){here=behind(inside,C.to(back.i));down()}
+else if(!reduced){
+ // The first time, the gate lifts by itself a little and comes down again, once.
+ setTimeout(async()=>{if(going||drag)return;const a=lift,b=REST()+H()*(narrow()?.12:.09);
+  await tween(700,u=>{if(!going)set(a+(b-a)*ease(u))});await new Promise(r=>setTimeout(r,700));
+  if(!going&&!drag){target=REST();run()}},2400);
+}
+addEventListener('pageshow',e=>{if(e.persisted&&going)down()});
+</script>
+</body>
+</html>
