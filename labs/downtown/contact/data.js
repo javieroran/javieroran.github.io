@@ -1,6 +1,7 @@
 // Contact labs: the confirmed contact details, exactly as on the current Contact page (/contact/), and nothing more.
 import {ROUTES,switcher} from '/labs/downtown/routes.js';
-// Missing and not invented: an email, phone or link for Maite Miqueo / MAMMA TEAM.
+// Maite Miqueo's address (MAMMA TEAM) was given by the client on 10 Dec 2026. No MAMMA TEAM website is confirmed, so
+// the company is not a link.
 // Checked on salveroma.tv (Dec 2026): pablo@ and oscar@ are published there; Albert Soler is listed without an
 // address, so albert@salveroma.tv comes only from Mar's own published Contact page.
 export const MAIL='hello@mardelcorral.com';
@@ -9,7 +10,7 @@ export const PLACE='Madrid · Worldwide';
 export const REPS=[
  {territory:'Spain',company:'ROMA',href:'https://www.salveroma.tv/director/mar-del-corral/',people:[['Pablo García Acón','pablo@salveroma.tv'],['Albert Soler','albert@salveroma.tv']]},
  {territory:'International',company:'ROMA',href:'https://www.salveroma.tv/director/mar-del-corral/',people:[['Oscar Romagosa','oscar@salveroma.tv']]},
- {territory:'Fiction',company:'MAMMA TEAM',href:null,people:[['Maite Miqueo',null]]},
+ {territory:'Fiction',company:'MAMMA TEAM',href:null,people:[['Maite Miqueo','maite@mammateam.com']]},
 ];
 export const SOCIAL=[['Instagram','https://www.instagram.com/mardelcorral/'],['Vimeo','https://vimeo.com/mardelcorral']];
 export const ext='target="_blank" rel="noopener noreferrer"';

@@ -57,7 +57,7 @@ Fecha: 9 de diciembre de 2026. Navegador integrado y buscador web. "Visto" quier
 - La ficha de Mar en ROMA existe y el enlace funciona.
 - La web de ROMA publica **pablo@salveroma.tv** (Pablo García Acón) y **oscar@salveroma.tv** (Oscar Romagosa).
 - **Albert Soler** aparece en la web de ROMA **sin correo**. albert@salveroma.tv solo consta en la página de Contact publicada de Mar. Hay que confirmarlo con Mar o con ROMA.
-- **Maite Miqueo / MAMMA TEAM:** sigue sin correo ni enlace confirmados, así que aparece solo su nombre.
+- **Maite Miqueo / MAMMA TEAM:** correo **maite@mammateam.com**, confirmado el 10 de diciembre de 2026. MAMMA TEAM sigue sin web confirmada, así que la empresa no lleva enlace.
 
 ## 7. Qué aprendimos y qué no habíamos explorado
 

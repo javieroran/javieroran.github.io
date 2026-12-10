@@ -80,7 +80,7 @@ Hacer viajar la firma en las transiciones la convertiría en un elemento de nave
 ### Pendiente
 
 - **F1 · Vimeo:** 5 de las 7 películas siguen bloqueadas por dominio. Lo gestionáis vosotros. Mientras tanto, se ve el estado de error nuevo en lugar de una pantalla que no responde.
-- **F2 · Correo y dominio:** lo gestionáis vosotros. Siguen sin confirmar MAMMA TEAM y `albert@salveroma.tv`.
+- **F2 · Correo y dominio:** lo gestionáis vosotros. Sigue sin confirmar `albert@salveroma.tv`. El correo de Maite Miqueo (maite@mammateam.com) ya está en Contact desde el 10 de diciembre de 2026.
 - **T5 · URL absolutas** hacia `javieroran.github.io`: cambiar `SITE` en `integrar.py` cuando haya dominio definitivo.
 - **`CAMBIOS-V012.md` está publicado.** Es un registro interno de cambios y se sirve en `/CAMBIOS-V012.md` y `/CAMBIOS-V012.html`. No lo he borrado: decidid si debe salir del sitio o pasar a una carpeta con guion bajo.
 - **A3 · Firma en Archive:** propuesta de la exploración 02.
@@ -182,7 +182,7 @@ Todo correo a la dirección principal de Contact rebota. Además, cualquiera pod
 **No he cambiado nada ni he propuesto ninguna dirección.**
 
 **Datos aún pendientes en Contact:**
-- **Maite Miqueo / MAMMA TEAM:** sin correo, sin teléfono y sin enlace confirmados. Aparece sin contacto.
+- **Maite Miqueo / MAMMA TEAM:** correo maite@mammateam.com, añadido el 10 de diciembre de 2026. MAMMA TEAM sigue sin web confirmada.
 - **`albert@salveroma.tv`:** solo consta en la página de Contact de Mar. salveroma.tv lista a Albert Soler sin dirección. Conviene confirmarlo.
 
 **Lo que sí está confirmado en salveroma.tv:** `pablo@salveroma.tv` y `oscar@salveroma.tv`.
@@ -481,7 +481,7 @@ Es más personal que la media de sitios premiados de directores.
 Puntos 3 a 8 de la primera lista: resueltos (ver la actualización al principio). Quedan:
 
 1. Vimeo: autorizar el dominio en los 5 vídeos.
-2. Correo y dominio de contacto (F2), y los contactos de MAMMA TEAM y de Albert Soler.
+2. Correo y dominio de contacto (F2), y el contacto de Albert Soler.
 3. Exploración 01: quedarse con 01B tal como está, o pasar a R1 o R2 (recomiendo R2, tras verlo en un iPhone real).
 4. Exploración 02: igualar o no la firma de Archive a la de View Films.
 5. `CAMBIOS-V012.md`: si debe dejar de publicarse.

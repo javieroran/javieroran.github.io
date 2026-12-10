@@ -59,8 +59,8 @@ Sin efectos magnéticos, deformaciones, subrayados ni indicadores.
 - **Tipografía incorrecta durante la carga:** se precargan Inter Tight y Libre Caslon en todas las páginas (`<link rel="preload">`). Las fuentes pasan de `font-display: swap` a `block`, y Frágiles no se muestra hasta que sus tipografías están listas. Así ya no aparece Georgia ni Arial un instante.
 - About no se ha tocado.
 
-## 09 · Contacto — Maite ⏳ pendiente
-- No he encontrado el correo de Maite Miqueo en ningún material: una versión antigua de Contacto decía literalmente «Email to confirm». **Hace falta que me paséis la dirección.** En cuanto la tenga, se añade como enlace `mailto:`, con el mismo estilo que los correos de ROMA.
+## 09 · Contacto — Maite ✅
+- El correo de Maite Miqueo (MAMMA TEAM) es **maite@mammateam.com**, confirmado el 10 de diciembre de 2026. Aparece como enlace `mailto:`, con el mismo estilo que los correos de ROMA. MAMMA TEAM sigue sin enlace a web, porque no hay ninguna confirmada.
 
 ---
 
@@ -96,7 +96,6 @@ Todos los bloques nuevos de CSS están marcados con `V012`.
 5. **Contacto cierra con dos manos que se buscan.** La foto del pescador se sustituye por la de las dos siluetas que se tienden la mano a contraluz (archivo `home-44`, en varias resoluciones).
 
 **Pendiente de vosotros:**
-- el correo de Maite;
 - en «Where Dreams Find Their Way», la ficha titula «Volkswagen» y el carrusel «Where Dreams Find Their Way». Decidme cuál es el título bueno y lo igualo, como lo de Adidas.
 
 **Comprobado** a 1440 × 900 y 375 × 812: las siete películas entran y salen sin errores en consola y sin capas olvidadas.
