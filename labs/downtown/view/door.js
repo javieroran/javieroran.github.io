@@ -436,13 +436,16 @@ export function track(keys,hold=.2){
 
 // VIEW: the approved Treatment, read from its own page (inside/1) and run as it is there: its styles, its seven
 // sequences and its credits. Nothing of it is copied, so it can never drift from the approved one.
+// Its credits are the approved roll (inside/1 ?roll): at the credits the film grows to fill the room and the names
+// roll up over it, as at the end of a screening, instead of the page of credits at its side.
 export async function treatment(){
  const html=await fetch('/labs/downtown/inside/1/').then(r=>r.text());
  const st=document.createElement('style');st.textContent=html.slice(html.indexOf('<style>')+7,html.indexOf('</style>'));document.head.append(st);
  document.documentElement.classList.add('cr-syne');
  let js=html.slice(html.indexOf('<script type="module">')+22,html.lastIndexOf('</script>'));
  js=js.replace(/^import \{[^}]*\} from '..\/film.js';/m,`import {track,step,ease,lerpRect} from '${location.origin}/labs/downtown/inside/film.js';`);
- js=js.slice(0,js.indexOf("const root=document.getElementById('lab');"))+'\nexport {forHemma,FILMS};';
+ js=js.slice(0,js.indexOf("const root=document.getElementById('lab');"))+'\nexport {forHemma,FILMS,rolling};';
  const url=URL.createObjectURL(new Blob([js],{type:'text/javascript'})),m=await import(url);
- return c=>c.slug==='for-hemma'?m.forHemma(c):m.FILMS[c.slug]?.(c)||{length:0,draw(){}};
+ const make=c=>c.slug==='for-hemma'?m.forHemma(c):m.FILMS[c.slug]?.(c)||{length:0,draw(){}};
+ return c=>m.rolling(c,make);
 }
