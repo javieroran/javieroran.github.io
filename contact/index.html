@@ -21,6 +21,10 @@
    at Pablo and the page is his address, point at Oscar and it is Oscar's; leave it and it goes back to Mar's. The page
    speaks to the one you choose. One small picture, the one Contact already has: two hands reaching. */
 html,body{background:#fdfdfb;color:#000}
+/* The signature and the switcher sit at the head of the page and leave with it. Where the window is too short for the
+   whole colophon (small phones, phones on their side, low windows) the page scrolls, and fixed they would ride over
+   the address. Where it all fits, nothing moves and they are where they always were. */
+.sign,.switch{position:absolute}
 .page{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto 1fr auto;column-gap:var(--m);padding:calc(var(--m)*4.2) var(--m) var(--m)}
 .addr{grid-column:1/13;grid-row:2;align-self:center;margin:0;font:italic 400 1px/.98 'Libre Caslon Text',serif;letter-spacing:-.02em}
 .addr a{display:block;transition:color .25s}
