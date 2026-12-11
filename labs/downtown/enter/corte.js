@@ -77,7 +77,7 @@ export async function corte(opts={}){
  const M=(k,d,focus)=>({...mar(k),d,focus});
  const S=[
   F('no-es-un-lugar',10,1500,[.4,.38]),F('for-hemma',8,420,[.5,.45]),F('just-ball',4,900,[.58,.32]),
-  F('altius',6,800,[.5,.3]),F('for-hemma',38,380,[.5,.4]),F('meet-cycle',48,700,[.55,.42]),
+  F('altius','frame-9',800,[.62,.42]),F('for-hemma',38,380,[.5,.4]),F('meet-cycle',48,700,[.55,.42]),
   F('no-es-un-lugar',21,1300,[.55,.4]),F('the-del-pieros',30,600,[.55,.4]),F('just-ball',7,650,[.45,.4]),
   F('for-hemma',47,1400,[.5,.45]),F('where-dreams-find-their-way',39,750,[.5,.35]),
   F('for-hemma','dance',380,[.5,.4],{size:[2048,873]}),F('no-es-un-lugar',3,900,[.55,.42]),

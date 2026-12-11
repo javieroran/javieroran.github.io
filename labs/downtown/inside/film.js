@@ -26,7 +26,13 @@ const content=slug=>cache[slug]||=read(slug);
 async function read(slug){
  const doc=new DOMParser().parseFromString(await fetch('/films/'+slug+'/').then(r=>r.text()),'text/html');
  const beats=[...doc.querySelectorAll('.beat')].map(b=>{const m=b.querySelector('.moment');
-  return {text:b.querySelector('p')?.textContent.trim()||'',moment:m?{at:+m.dataset.seconds,label:m.textContent.trim()}:null,echo:b.querySelector('.film-echo img')?.getAttribute('src')||null}});
+  // A beat may also carry a line under Mar's words (.by), a quote from the film with who says it, and several stills,
+  // each with its caption (Altius); the opening beat is the film's presentation. Films without them read as before.
+  const q=b.querySelector('.quote');
+  return {text:b.querySelector('.beat-copy > p:not(.by)')?.textContent.trim()||b.querySelector('p')?.textContent.trim()||'',moment:m?{at:+m.dataset.seconds,label:m.textContent.trim()}:null,echo:b.querySelector('.film-echo img')?.getAttribute('src')||null,
+   opening:b.classList.contains('opening'),by:b.querySelector('.by')?.textContent.trim()||null,
+   quote:q?{text:q.querySelector('p').textContent.trim(),by:q.querySelector('cite')?.textContent.trim()||''}:null,
+   echoes:[...b.querySelectorAll('.film-echo')].map(f=>({src:f.querySelector('img').getAttribute('src'),caption:f.querySelector('figcaption')?.textContent.trim()||null}))}});
  const credits=[...doc.querySelectorAll('.credit-scene')].map(sc=>[...sc.querySelectorAll('.credit')].map(c=>({role:c.querySelector('span').textContent.trim(),names:c.querySelector('p').textContent.split('\n').map(s=>s.trim()).filter(Boolean)})));
  return {beats,credits};
 }
@@ -37,7 +43,7 @@ const FRAMES={
  'no-es-un-lugar':{_:[1920,1080,192,0,1727,1080],'10':[1920,1080,218,0,1726,1080],poster:[1536,1080],'selected-sin-bordes':[1595,1126]},
  'the-del-pieros':{_:[1920,1080,177,0,1736,1080],'19':[1920,1080],car:[1440,997],champion:[1440,997],embrace:[1440,997],poster:[1440,997]},
  'just-ball':{_:[1576,1080],whistle:[2048,1369]},
- 'altius':{_:[1920,1080],slate:[2530,1320]},
+ 'altius':{_:[1920,1080],slate:[2530,1320],frame:[1920,1012]},
  'meet-cycle':{_:[1920,1080],'p2':[1920,1080,220,0,1700,1080],'p7':[1920,1080,463,43,1457,1037],'p8':[1920,1080,463,43,1457,1037],'23':[1920,1080,463,43,1457,1037],
   '36':[1920,1080,510,90,1410,990],'p10':[1920,1080,510,90,1410,990],'42':[1920,1080,461,41,1459,1039]},
  'where-dreams-find-their-way':{_:[1550,1080],'28':[1550,1080,247,0,1306,1080],poster:[2344,1622]}};
