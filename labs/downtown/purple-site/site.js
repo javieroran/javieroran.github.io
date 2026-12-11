@@ -1,6 +1,6 @@
 // Purple Cinema, the whole site: navigation, the crossing line, and the masking between pages.
 export const BASE='/labs/downtown/purple-site/';
-export const PAGES=[['work/','Selected Work'],['fragiles/','Frágiles'],['about/','About'],['contact/','Contact']];
+export const PAGES=[['work/','Selected Work'],['fragiles/','Fragile'],['about/','About'],['contact/','Contact']];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 

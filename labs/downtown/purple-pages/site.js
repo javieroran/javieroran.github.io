@@ -1,6 +1,6 @@
 // Purple Cinema, page by page: navigation, fitting a line of type to a width, and the masking between pages.
 export const BASE='/labs/downtown/purple-pages/';
-export const PAGES=[['work/','View Films'],['fragiles/','Frágiles'],['about/','About'],['contact/','Contact']];
+export const PAGES=[['work/','View Films'],['fragiles/','Fragile'],['about/','About'],['contact/','Contact']];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 

@@ -20,13 +20,13 @@ export const T={
  care:['Care','Cuidar'],
  careText:[
   ['I am interested in care as both an intimate gesture and a political act. In who is expected to care for others, who can afford to be cared for, and how these responsibilities are shaped by class, gender and circumstance.','Me interesan los cuidados como gesto íntimo y acto político. De quién se espera que cuide de los demás, quién puede permitirse recibir cuidados y cómo estas responsabilidades están determinadas por la clase, el género y las circunstancias.'],
-  ['With Frágiles, I want to observe the ways in which people become necessary to one another, even briefly, without overlooking the inequalities that exist between them. I am drawn to the contradictions of these relationships, where tenderness can coexist with prejudice, generosity with selfishness, and vulnerability with violence.','Con Frágiles quiero observar cómo las personas se vuelven necesarias unas para otras, aunque sea brevemente, sin obviar las desigualdades que existen entre ellas. Me atraen las contradicciones de estas relaciones, donde la ternura puede coexistir con el prejuicio, la generosidad con el egoísmo y la vulnerabilidad con la violencia.'],
+  ['With Fragile, I want to observe the ways in which people become necessary to one another, even briefly, without overlooking the inequalities that exist between them. I am drawn to the contradictions of these relationships, where tenderness can coexist with prejudice, generosity with selfishness, and vulnerability with violence.','Con Frágiles quiero observar cómo las personas se vuelven necesarias unas para otras, aunque sea brevemente, sin obviar las desigualdades que existen entre ellas. Me atraen las contradicciones de estas relaciones, donde la ternura puede coexistir con el prejuicio, la generosidad con el egoísmo y la vulnerabilidad con la violencia.'],
  ],
  camera:['The camera','La cámara'],
  cameraText:[
   ['My background as an actor informs the way I approach these characters. I want to work from physicality, instinct and the accumulation of small gestures, allowing emotional meaning to emerge from behaviour rather than exposition.','Mi formación como actriz influye en mi manera de acercarme a estos personajes. Quiero trabajar desde la fisicidad, el instinto y la acumulación de pequeños gestos, dejando que el significado emocional surja del comportamiento y no de la exposición.'],
   ['The film is conceived through a close, observational camera, attentive to bodies, domestic spaces and the particular rhythm of a summer night in Madrid.','La película se concibe desde una cámara cercana y observacional, atenta a los cuerpos, los espacios domésticos y el ritmo particular de una noche de verano en Madrid.'],
-  ['I want Frágiles to inhabit the complexity of its characters without judging them, finding intimacy in the ordinary and allowing the political dimension of their lives to emerge through the everyday.','Quiero que Frágiles habite la complejidad de sus personajes sin juzgarlos, encontrando intimidad en lo ordinario y dejando que la dimensión política de sus vidas emerja a través de lo cotidiano.'],
+  ['I want Fragile to inhabit the complexity of its characters without judging them, finding intimacy in the ordinary and allowing the political dimension of their lives to emerge through the everyday.','Quiero que Frágiles habite la complejidad de sus personajes sin juzgarlos, encontrando intimidad en lo ordinario y dejando que la dimensión política de sus vidas emerja a través de lo cotidiano.'],
  ],
  facts:['Feature film · Spain · Fiction','Largometraje · España · Ficción'],
  dev:['In development','En desarrollo'],
@@ -43,7 +43,9 @@ export const T={
  contact:['Contact','Contacto'],
 };
 export const EMAIL='hello@mardelcorral.com';
-export const MAILTO='mailto:hello@mardelcorral.com?subject=Fr%C3%A1giles%20%E2%80%94%20Feature%20Film%20Enquiry';
+export const MAILTO='mailto:hello@mardelcorral.com?subject=Fragile%20%E2%80%94%20Feature%20Film%20Enquiry';
+// The subject of the enquiry in the visitor's language.
+export const mailto=()=>es?'mailto:hello@mardelcorral.com?subject=Fr%C3%A1giles%20%E2%80%94%20Consulta%20sobre%20el%20largometraje':MAILTO;
 
 // The language: English unless the visitor chose Spanish (kept for the visit) or reads in Spanish.
 let es=(sessionStorage.getItem('fragiles-lang')||(navigator.language||'').slice(0,2))==='es';

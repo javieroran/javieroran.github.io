@@ -88,7 +88,7 @@ export async function corte(opts={}){
   P(16,1400,[.5,.45]),P(13,600,[.5,.5]),P(6,700,[.5,.4]),P(4,480,[.45,.5]),P(44,900,[.6,.5]),P(22,500,[.4,.5]),
   P(0,650,[.4,.5]),P(28,260,[.5,.55]),P(29,260,[.5,.55]),P(30,700,[.5,.55]),P(43,900,[.5,.4]),P(49,600,[.5,.5]),
   P(37,700,[.4,.5]),P(46,800,[.4,.6]),
-  {door:'fragiles',kind:'card',d:2600,html:`<p class="big">Frágiles</p><small>${WORDS.stage}</small>`,tone:'night',named:true},
+  {door:'fragiles',kind:'card',d:2600,html:`<p class="big">Fragile</p><small>${WORDS.stage}</small>`,tone:'night',named:true},
   {door:'fragiles',kind:'card',d:3400,html:`<p class="line">${WORDS.logline}</p>`,tone:'night'},
   {door:'fragiles',kind:'card',d:2400,html:`<p class="line">${WORDS.byline}</p><small>${WORDS.cima}</small>`,tone:'night'},
   {door:'contact',kind:'card',d:2600,html:`<p class="mail">${WORDS.email}</p><small>${WORDS.place}</small>`,tone:'day'},
@@ -146,7 +146,7 @@ export async function corte(opts={}){
   document.body.classList.toggle('light',inkOf(i));
   document.documentElement.style.setProperty('--ink',inkOf(i)?'#111':'#fff');
   word.textContent=DOORS[d].label;word.href=to(i);
-  // A card whose own words are the door's name (Frágiles in Caslon) says it alone: the name in Syne would only repeat it.
+  // A card whose own words are the door's name (Fragile in Caslon) says it alone: the name in Syne would only repeat it.
   word.style.visibility=s.kind==='card'&&(opts.cards!==false||s.named)?'hidden':'';
   links.forEach((a,k)=>a.toggleAttribute('aria-current',k===z));
   cap.innerHTML=s.kind==='film'?`<i>${s.title}</i>`:s.kind==='mar'?`Mar del Corral${credit[s.k]?`<span>${credit[s.k]}</span>`:''}`:s.kind==='photo'?`<span>Photograph by Mar</span>`:'';

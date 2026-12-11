@@ -9,7 +9,7 @@ export const DOORS={
  work:{label:'View Films',href:ROUTES.work},
  about:{label:'About',href:ROUTES.about},
  archive:{label:'Archive',href:ROUTES.archive},
- fragiles:{label:'Frágiles',href:ROUTES.fragiles},
+ fragiles:{label:'Fragile',href:ROUTES.fragiles},
  contact:{label:'Contact',href:ROUTES.contact},
 };
 export const ORDER=['work','about','archive','fragiles','contact'];

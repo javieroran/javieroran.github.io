@@ -93,7 +93,7 @@ body{touch-action:none}
 <article class="sr" id="text"></article>
 <div class="stage" id="stage" aria-hidden="true"></div>
 <script type="module">
-import {T,EMAIL,MAILTO,chrome,fonts,reduced,clamp,t as tr,lang} from '../shared.js';
+import {T,EMAIL,mailto,chrome,fonts,reduced,clamp,t as tr,lang} from '../shared.js';
 import {journey} from '../../about/engine.js';
 
 const get=k=>tr(k.split('.').reduce((o,x)=>o[x],T));
@@ -141,7 +141,7 @@ function script(){
  blk('careH','head',4,4,words(get('care'),[{s:get('care'),k:'h'}]));
  blk('care0','col c0',5,5,words(get('careText.0'),[{s:L('care','cuidados'),k:'h'}]));
  fly(4,['careH','h'],['care0','h']);
- blk('care1','col c1',6,6,words(get('careText.1'),[{s:'Frágiles',k:'f'}]));
+ blk('care1','col c1',6,6,words(get('careText.1'),[{s:get('title'),k:'f'}]));
  fly(5,['run','t'],['care1','f'],{keep:1});
  // 7–10 · The camera.
  blk('note2','lbl',7,10,`<span class="wd">${esc(get('note'))}</span>`);
@@ -151,11 +151,11 @@ function script(){
  fly(7,['camH','h'],['camL','h']);
  blk('cam1','col c3',9,9,words(get('cameraText.1'),[{s:L('camera','cámara'),k:'h'}]));
  fly(8,['camL','h'],['cam1','h']);
- blk('cam2','col c4',10,10,words(get('cameraText.2'),[{s:'Frágiles',k:'f'}]));
+ blk('cam2','col c4',10,10,words(get('cameraText.2'),[{s:get('title'),k:'f'}]));
  fly(9,['run','t'],['cam2','f'],{keep:1});
  // 11 · The title comes back, as large as it can be above the enquiries.
  blk('endT','endT',11,11,words(get('title'),[{s:get('title'),k:'t'}]),{fit:.9});
- blk('ask','ask',11,11,`<span class="a0 g">${words(get('enquiries'))}</span><span class="a1">${words(get('ask'))}</span><span class="a1">${words(get('more'))}</span><a class="mail wd" href="${MAILTO}">${EMAIL}</a>`);
+ blk('ask','ask',11,11,`<span class="a0 g">${words(get('enquiries'))}</span><span class="a1">${words(get('ask'))}</span><span class="a1">${words(get('more'))}</span><a class="mail wd" href="${mailto()}">${EMAIL}</a>`);
  fly(10,['run','t'],['endT','t']);
  LAST=11;
 }
@@ -180,7 +180,7 @@ function build(){
   for(const [d,s] of [[f.fa,f.A],[f.fb,f.B]]){d.className='fly';d.innerHTML=`<span>${esc(s.textContent)}</span>`;stage.append(d)}}
  // Everything, readable without the motion.
  document.getElementById('text').innerHTML=`<h1>${esc(get('title'))}</h1>`+['logline','author','kicker','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
-  T.people.map(p=>`<p>${esc(tr(p[0]))}. ${esc(tr(p[1]))}</p>`).join('')+['meeting','note','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+`<p><a href="${MAILTO}">${EMAIL}</a></p>`;
+  T.people.map(p=>`<p>${esc(tr(p[0]))}. ${esc(tr(p[1]))}</p>`).join('')+['meeting','note','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+`<p><a href="${mailto()}">${EMAIL}</a></p>`;
 }
 // The big words that stand on the bottom of the page (the title, the headings) keep their descenders off the chapter
 // numbers: on a low window the g of Frágiles came down over them. Only a word that would touch them is lifted, by
@@ -261,7 +261,7 @@ build();layout();
 const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // The wheel and the hand as in About: the same amount of wheel for a screen, the same calm catch-up.
 const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25});
-document.querySelector('.rail')?.setAttribute('aria-label','Frágiles');
+document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
 window.raccord=J;
 </script>

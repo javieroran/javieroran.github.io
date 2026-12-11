@@ -10,7 +10,7 @@ export const A={
  ],
  "work": [
   "Working internationally across commissioned films and music videos, her work has been recognised at Cannes Lions, CICLOPE and the Gerety Awards, alongside a Vimeo Staff Pick.",
-  "She is currently developing her debut feature film, Frágiles, selected for CIMA Impulsa VII.",
+  "She is currently developing her debut feature film, Fragile, selected for CIMA Impulsa VII.",
   "Based in Madrid. Working worldwide."
  ],
  "statement": [
@@ -26,7 +26,7 @@ export const A={
    "year": "2026",
    "award": "CIMA Impulsa VII",
    "prize": "Official Selection · Fiction Feature Film",
-   "film": "Frágiles"
+   "film": "Fragile"
   },
   {
    "year": "2022",
