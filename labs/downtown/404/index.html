@@ -28,6 +28,7 @@ body{overflow:hidden}
 </main>
 <script type="module">
 import {switcher} from '/labs/downtown/routes.js';
+import {credit} from '/labs/downtown/credit.js';credit();
 const nav=document.createElement('nav');nav.className='switch';nav.setAttribute('aria-label','Site');nav.innerHTML=switcher(null);
 const sign=document.createElement('a');sign.className='sign';sign.href='/';sign.setAttribute('aria-label','Mar del Corral, home');
 sign.innerHTML='<img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/CORRAL.png">';

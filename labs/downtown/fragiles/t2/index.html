@@ -101,6 +101,7 @@ body{touch-action:none}
 <div class="stage" id="stage" aria-hidden="true"></div>
 <script type="module">
 import {T,EMAIL,mailto,chrome,fonts,reduced,clamp,t as tr,lang} from '../shared.js';
+import {credit} from '/labs/downtown/credit.js';credit();
 import {journey} from '../../about/engine.js';
 
 const get=k=>tr(k.split('.').reduce((o,x)=>o[x],T));
