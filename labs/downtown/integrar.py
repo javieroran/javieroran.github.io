@@ -18,7 +18,7 @@ DESC = 'Director and writer based in Madrid, working worldwide.'
 
 PAGES = [
     # lab, public folder, title, description, og image, image alt
-    ('enter/1b', '', 'Mar del Corral — Director & Writer', 'Mar del Corral — Director & Writer. ' + DESC, CARD, 'Mar del Corral — director & writer'),
+    ('enter/1b-p', '', 'Mar del Corral — Director & Writer', 'Mar del Corral — Director & Writer. ' + DESC, CARD, 'Mar del Corral — director & writer'),
     ('view/1', 'work', 'View Films — Mar del Corral', 'Mar del Corral — View Films. ' + DESC, CARD, 'Mar del Corral — films'),
     ('about/3', 'about', 'About — Mar del Corral', 'Mar del Corral — About. ' + DESC, CARD, 'Mar del Corral — director & writer'),
     ('archive/2', 'archive', 'Archive — Mar del Corral', 'Mar del Corral — Archive. ' + DESC, CARD, 'Mar del Corral — photographs'),
@@ -113,6 +113,8 @@ def local_fonts(out, lab):
 def build(lab, folder, title, desc, image, alt):
     src = open(os.path.join(ROOT, 'labs/downtown', lab, 'index.html'), encoding='utf-8').read()
     out = absolute(src, lab)
+    # The page gets its icons from here; a lab that already names them must not end up with them twice.
+    out = re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>\n?', '', out)
     page = folder.endswith('.html')
     if page:
         tags = f'<title>{html.escape(title)}</title>\n<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">'
