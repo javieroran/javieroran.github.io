@@ -350,30 +350,60 @@ function simpleActOfBeing(c){
  const still=(d,b,i,x,y,w,h,f)=>{const n=name(b,i);return n?print(d,n,x,y,w,h,f):null};
  let d,mast,K;
  if(!narrow){
-  K=[{s:0,R:c.F},{s:1,R:R(.58,0,.42,1),f:[.5,.4]},{s:2,R:R(.06,.1,.3)},{s:3,R:R(0,.33,1,.31),f:[.5,.5]},{s:4,R:R(.5,0,.5,.62),f:[.5,.45]},
-   {s:5,R:R(.62,.08,.32)},{s:6,R:R(.06,.08,.4)},{s:7,R:R(0,0,.5,.62),f:[.5,.5]},{s:8,R:R(.5,0,.5,.62),f:[.5,.45]},{s:9,R:Sq(.64,.1,.3)}];
-  d=spread(1);still(d,b0,0,.06,.14,.3);say(d,b0,'lead',.06,.55,.4);
-  d=spread(2);still(d,b1,0,.4,.1,.25);still(d,b1,1,.68,.1,.25);say(d,b1,'lead',.06,.54,.42);voice(d,b1,'pull',.56,.54,.36);
-  d=spread(3);voice(d,b2,'pull',.06,.08,.5);still(d,b2,0,.06,.7,.2);still(d,b2,1,.28,.7,.2);
-  d=spread(4);still(d,b3,0,.06,.08,.2);still(d,b3,1,.28,.08,.2);say(d,b3,'lead',.06,.5,.4);voice(d,b3,'pull',.56,.7,.38);
-  d=spread(5);still(d,b4,0,.06,.08,.26);still(d,b4,1,.34,.08,.22);say(d,b4,'lead',.06,.55,.44);voice(d,b4,'pull',.56,.6,.36);
-  d=spread(6);voice(d,b5,'pull',.56,.14,.38);still(d,b5,0,.06,.64,.27);still(d,b5,1,.365,.64,.27);still(d,b5,2,.67,.64,.27);
-  d=spread(7);still(d,b6,0,.56,.06,.19);still(d,b6,1,.77,.06,.19);voice(d,b6,'pull',.56,.4,.38);say(d,b6,'lead',.06,.68,.42);
-  d=spread(8);still(d,b7,0,0,0,.5,.62,[.5,.5]);still(d,b7,1,.06,.7,.2);voice(d,b7,'pull',.56,.7,.38);
+  // The film keeps to one side of the page for several pages and changes side only from a page of pictures, whose
+  // things sit high and have gone before it arrives: so, scrolling, it never passes over Mar's words or her stills.
+  // Right for the opening, the car and the first glance; left for the characters, the poem and the pause; right again
+  // for the open air and the water. Its own side holds nothing else.
+  const h=(w,r=1.435)=>w*c.W/r/c.H,bot=e=>e?(e.offsetTop+e.offsetHeight)/c.H:0,g=.05;
+  // A row of stills from the top of a page; then its bottom.
+  const row=(d,b,x,y,ws,gap=.02)=>{let m=y;ws.forEach((w,i)=>{const s=still(d,b,i,x,y,w);if(s)m=Math.max(m,y+w*c.W/s.ratio/c.H);x+=w+gap});return m};
+  K=[{s:0,R:c.F},
+   {s:1,R:R(.58,0,.42,1),f:[.5,.4]},
+   {s:2,R:R(.67,.12,.29)},
+   {s:3,R:R(0,.6,.4,.4),f:[.5,.5]},
+   {s:4,R:R(0,0,.36,1),f:[.55,.45]},
+   {s:5,R:R(.04,.92-h(.28),.28)},
+   {s:6,R:R(0,0,.28)},
+   {s:7,R:R(.62,(1-h(.32))/2,.32)},
+   {s:8,R:R(.56,0,.44,1),f:[.5,.5]}];
+  // Set a block so that it ends at y.
+  const upTo=(e,y)=>{if(e)e.style.top=(y*c.H-e.offsetHeight)+'px';return e};
+  // A page with Mar's words: her stills one above the other in a narrow column, and beside them her words with the
+  // line of the poem under them; the film keeps its own side.
+  const three=(d,b,xs,ws,xt,wt,y0=.1)=>{let y=y0;(b?.echoes||[]).forEach((_,i)=>{const s=still(d,b,i,xs,y,ws);if(s)y+=ws*c.W/s.ratio/c.H+.03});
+   const e1=say(d,b,'lead',xt,y0,wt);voice(d,b,'pull',xt,(e1?bot(e1):y0)+g*.8,wt)};
+  let y;
+  d=spread(1);y=row(d,b0,.06,.1,[.3]);say(d,b0,'lead',.06,y+g,.4);
+  // Here the words come first and the stills after them: the film, going down to the next page, passes behind the
+  // stills (already gone by then) and never over the line of the poem.
+  d=spread(2);three(d,b1,.4,.18,.06,.31,.08);
+  d=spread(3);y=.92-h(.17);row(d,b2,.56,y,[.17,.17]);upTo(voice(d,b2,'pull',.56,.4,.36),y-g);
+  d=spread(4);three(d,b3,.42,.17,.63,.33);
+  d=spread(5);three(d,b4,.38,.2,.62,.32);
+  d=spread(6);y=bot(voice(d,b5,'pull',.36,.08,.54));row(d,b5,.36,y+g*.8,[.19,.19,.18]);
+  d=spread(7);three(d,b6,.06,.18,.28,.28);
+  // The swimmer large and the pool beside it, smaller, standing on the same line; the poem under them.
+  d=spread(8);y=.1+h(.28);still(d,b7,0,.06,.1,.28);still(d,b7,1,.36,y-h(.15),.15);voice(d,b7,'pull',.06,y+g,.44);
+  K.push({s:9,R:Sq(.64,.1,.3)});
   d=spread(9);mast=credits(d,'sleeve',.06,.1,.52);
  }else{
-  // On a phone: the film at the top of each page, to one side and then the other; its stills in a row under it; then
-  // Mar's words with the line of the poem under them, in one column.
-  const top=x=>R(x,.06,.52),row=yb(top(0))+.035,sh=w=>w*c.W/1.435/c.H;
-  const page=(i,b,x)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>2?.29:.44;
-   for(let k=0;k<n;k++)still(d,b,k,.04+k*(w+.02),row,w);both(d,b,.04,row+(n?sh(w):0)+.05,.92)};
-  K=[{s:0,R:c.F},{s:1,R:R(.32,0,.68,.56),f:[.5,.38]}];
-  [b1,b2,b3,b4,b5,b6,b7].forEach((b,i)=>{const x=i%2?.04:.44;K.push({s:i+2,R:top(x)});page(i+2,b,x)});
+  // On a phone the film stays at the top as a band, the width of the screen, and the notes pass under it as they
+  // would under a screen; from one page to the next the picture only pans a little inside the band, left and right.
+  // Its controls sit inside it, so they never fall on a still. Under it: the page's stills in a row, then Mar's words
+  // with the line of the poem.
+  const band=R(0,0,1,.24),top=yb(band)+.03;
+  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>2?.293:.45,gap=n>2?.02:.02;let y=top;
+   for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+gap),top,w);if(s)y=Math.max(y,top+w*c.W/s.ratio/c.H)}
+   both(d,b,.04,y+.035,.92)};
+  K=[{s:0,R:c.F},{s:1,R:R(0,0,1,.46),f:[.5,.4]}];
+  [b1,b2,b3,b4,b5,b6,b7].forEach((b,i)=>{K.push({s:i+2,R:band,f:[i%2?.62:.38,.5]});page(i+2,b)});
   K.push({s:9,R:Sq(.04,.05,.44)});
-  d=spread(1);still(d,b0,0,.04,.61,.5);say(d,b0,'lead',.04,.61+.5*c.W/1.435/c.H+.03,.92);
+  const h1=.5*c.W/1.435/c.H;
+  d=spread(1);still(d,b0,0,.04,.5,.5);say(d,b0,'lead',.04,.5+h1+.03,.92);
   d=spread(9);mast=credits(d,'sleeve',.04,yb(Sq(.04,.05,.44))+.04,.92);
  }
- return finish({K,mast,n:9,end:R=>({x:R.x,y:R.y+R.h+28})});
+ // ctlInside: its controls stay inside the picture also while it grows for the credits (read by the roll).
+ return {...finish({K,mast,n:9,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
 }
 
 // ---------- Prototype: the credits roll over the film (?roll) ----------
@@ -402,7 +432,7 @@ function rolling(c,make){
     let R0=null,f0=null;if(s>L){J.draw(L);R0=cap.R;f0=cap.f}
     J.draw(s);mute=false;
     if(s>L){const e=ease(step(L+.15,L+.95,s)),R=lerpRect(R0,full,e),f=[f0[0]+(.5-f0[0])*e,f0[1]+(.5-f0[1])*e];c.screen(R,f);c.masking(R,0);
-     R.y+R.h+40<H&&e<.5?c.controls(R.x,R.y+R.h+10,'black'):c.controls(R.x+(narrow?12:16),R.y+R.h-(narrow?30:36),'white')}
+     !J.ctlInside&&R.y+R.h+40<H&&e<.5?c.controls(R.x,R.y+R.h+10,'black'):c.controls(R.x+(narrow?12:16),R.y+R.h-(narrow?30:36),'white')}
     roll.style.visibility='hidden';return}
    // Past the last spread, no page of the journey stays behind or over the names.
    for(const e of pages)e.style.visibility='hidden';
