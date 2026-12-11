@@ -51,10 +51,8 @@ body:not(.x) .wall{overflow:hidden}
 <div class="stand" role="dialog" aria-modal="true" aria-label="Photograph"><img alt=""><p></p><div class="nx"><button type="button" data-k="-1">Previous</button><button type="button" data-k="1">Next</button></div></div>
 <script type="module">
 import {photos,SETS,pick,chrome,light,clamp,reduce} from '/labs/downtown/archive/photos.js';
-import {credit} from '/labs/downtown/credit.js';
 const P=await photos();await light(P);
 const {nav,sign}=chrome(document.body);
-const orvn=credit();orvn.style.color='#000';orvn.style.opacity='.55';
 const wall=document.querySelector('.wall'),where=document.querySelector('.where'),stand=document.querySelector('.stand');
 const keys=Object.keys(SETS).filter(k=>P.some(p=>p.set===k));
 const order=keys.flatMap(k=>P.filter(p=>p.set===k));
@@ -130,7 +128,6 @@ function ink(){
  for(const a of nav.querySelectorAll('a'))paint(a,under(a)<.5,'color','#fff','#000');
  for(const im of sign.querySelectorAll('img'))paint(im,under(im)<.5,'filter','brightness(0) invert(1)','brightness(0)');
  for(const b of where.children)paint(b,under(b)<.5,'color','#fff','#000');
- paint(orvn,under(orvn)<.5,'color','#fff','#000');
  const at=scrollPos();let cur=keys[0];for(const k of keys)if(starts[k]-(X?W*.5:H*.5)<=at)cur=k;
  [...where.children].forEach((b,i)=>b.setAttribute('aria-current',keys[i]===cur));
 }
