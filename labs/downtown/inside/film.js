@@ -387,7 +387,12 @@ export async function insideFilm(root,{slug:only='for-hemma',all=false,build}){
 // R is a rectangle, f the point of the picture kept in view. hold: the share of each step the film rests.
 export function track(keys,hold=.2){
  return s=>{let i=0;while(i<keys.length-2&&s>=keys[i+1].s)i++;const a=keys[i],b=keys[i+1];
-  const t=ease(clamp(((s-a.s)/(b.s-a.s)-hold/2)/(1-hold)));
+  // a key may say where in its stretch the move begins and ends (from, to); otherwise it rests hold/2 at each end
+  const u=(s-a.s)/(b.s-a.s),u0=b.from??hold/2,u1=b.to??1-hold/2,l=clamp((u-u0)/(u1-u0)),t=ease(l);
   const fa=a.f||[.5,.5],fb=b.f||[.5,.5];
-  return {R:lerpRect(a.R,b.R,t),f:[lerp(fa[0],fb[0],t),lerp(fa[1],fb[1],t)],t,i}};
+  // bend: the move across leads and the growth in height follows, so the picture travels on a curve, not a line
+  let R=lerpRect(a.R,b.R,t);
+  if(b.bend){const k=b.bend,tx=ease(clamp(l/(1-k))),ty=ease(clamp((l-k)/(1-k)));
+   R={x:lerp(a.R.x,b.R.x,tx),w:lerp(a.R.w,b.R.w,tx),y:lerp(a.R.y,b.R.y,ty),h:lerp(a.R.h,b.R.h,ty)}}
+  return {R,f:[lerp(fa[0],fb[0],t),lerp(fa[1],fb[1],t)],t,i}};
 }
