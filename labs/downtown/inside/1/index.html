@@ -257,52 +257,51 @@ function justBall(c){
  return finish({K,mast});
 }
 
-// ---------- Meet Cycle. Care, listening, faces and words, in black and white, with Mar's guide: the opening and four
-// passages, each still with its moment of the film. The film's own changing apertures (squares inside the black) become
-// the page's. 1, a small square in a great deal of white, leaving room; the hands of Kenny far from it. 2, two faces: the
-// film a square as tall as the page beside her words, Siufung and Kenny under them. 3, body and light: the film small
-// in the corner, the mirror and Siufung from below under it, her words across the page. 4, Hong Kong: the film in one
-// corner, Siufung's back large in the other, far apart across the page and close in her sentence. 5, listening, the
-// shortest of her texts, at the size of a headline; Kenny's profile and Jamie's hand under it. The credits as a quiet column.
+// ---------- Meet Cycle. Faces and words, in black and white, with Mar's guide. 1, the hands of Kenny across the whole
+// top of the page, cut by three edges; her first words under them, the film a small square in the white. 2, two faces:
+// the film a square as tall as the page, cut by the left; Siufung cut by the right and the bottom, Kenny small between
+// them. 3, body and light: the mirror the height of the page; Siufung from below small beside her words, the film low on
+// the right. 4, Hong Kong: Siufung's back the height of the page on the right, the film small and far from it on the
+// left, close in her sentence. 5, listening: the film takes the whole page and her last words sit inside it, at the size
+// of a title.
 function meetCycle(c){
  const {W,H,narrow,R,Sq,yb,spread,print,credits,finish,at}=kit(c),{el}=c,[b0,b1,b2,b3,b4]=c.content.beats;
  const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
- const bot=e=>e?(e.offsetTop+e.offsetHeight)/H:0;
- // A still and its own moment of the film, under it (or over it).
+ // A still and its own moment of the film: under it, over it (over=true) or at a place of its own ([x,y]).
  const still=(d,b,i,x,y,w,h,f,over=false)=>{const n=name(b,i);if(!n)return null;const s=print(d,n,x,y,w,h,f),m=b.echoes[i].moment;
-  if(m){const hh=h==null?w*W/s.ratio/H:h,e=at(el('div','at',d),x,y+hh,w);c.moment(m,e);if(over)e.style.top=(y*H-e.offsetHeight)+'px'}return s};
- // Her words. vh, where given, also measures the type by the height of the screen, so that on a low one they stay on
- // the page (the fonts are not in yet when the pages are built, so they cannot be measured then).
- const SIZE={lead:[16,2,34],pull:[24,3.4,60],aside:[15,1.45,24]};
+  if(m){const hh=h==null?w*W/s.ratio/H:h,e=Array.isArray(over)?at(el('div','at',d),over[0],over[1],.3):at(el('div','at',d),x,y+hh,w);c.moment(m,e);
+   if(over===true)e.style.top=(y*H-e.offsetHeight)+'px'}return s};
+ // Her words; vh, where given, also measures the type by the height of the screen, so that on a low one they stay on it.
+ const SIZE={lead:[16,2,34],pull:[24,3.4,60],aside:[15,1.45,24],verse:[34,5.6,104]};
  const words=(d,b,cls,x,y,w,vh,box='say')=>{if(!b?.text)return null;const e=at(el('div',box,d),x,y,w),p=el('p',cls,e,b.text);
   if(vh){const [lo,vw,hi]=SIZE[cls];p.style.fontSize=`clamp(${lo}px,min(${vw}vw,${vh}vh),${hi}px)`}return e};
  let d,mast,K;
  if(!narrow){
-  const side=Math.min(H,.6*W),x2=(.06*W+side)/W+.04,f1=Sq(.42,.24,.16),f3=R(.04,.06,.14),f4=R(.8,.06,.14),f5=R(.5,.42,.44);
-  K=[{s:0,R:c.F},{s:1,R:f1},{s:2,R:{x:.06*W,y:0,w:side,h:H},f:[.5,.45]},// each move timed so that it never passes over her words: to the corner at once, across the top once her words of 3
-  // have gone, down the right side once those of 4 have
-  {s:3,R:f3,from:0,to:.7},{s:4,R:f4,from:.5,to:.95},{s:5,R:f5,from:.6,to:1},{s:6,R:Sq(.4,.08,.2)}];
-  // 1 — a small square in a great deal of white; her words, and the hands of Kenny far from it
-  d=spread(1);words(d,b0,'aside',.06,.1,.3,3.4);still(d,b0,0,.66,.62,.28);
-  // 2 — the film a square as tall as the page; her words beside it, the two faces under them
-  d=spread(2);{const w=Math.min(.32,.94-x2),e=words(d,b1,'aside',x2,.1,w,3.4),y=bot(e)+.05;still(d,b1,0,x2,y,.09);still(d,b1,1,x2+.15,y,w-.15)}
-  // 3 — the film small in the corner; the mirror (its moment over it) and Siufung from below low on the page, clear of
-  // its column, her words across the page
-  d=spread(3);words(d,b2,'lead',.5,.1,.42,3.8);{const y=Math.max(yb(f3)+.12,.5);still(d,b2,0,.2,y,.26,undefined,undefined,true);still(d,b2,1,.5,y,.1)}
-  // 4 — the film small in one corner, Siufung's back large in the other, far apart across the page; her words beside her
-  d=spread(4);still(d,b3,0,.06,.36,.24);words(d,b3,'lead',.36,.36,.4,3.8);
-  // 5 — listening, at the size of a headline; Kenny's profile and Jamie's hand under it
-  d=spread(5);{const e=words(d,b4,'pull',.06,.1,.4,6),y=Math.max(bot(e)+.05,.5);still(d,b4,0,.06,y,.13);still(d,b4,1,.22,y,.13)}
-  d=spread(6);mast=credits(d,'quiet',.32,yb(Sq(.4,.08,.2))+.06,.36);
+  const side=Math.min(H,.5*W)/W,f1=Sq(.7,.52,.2),f3=R(.7,.6,.26);
+  K=[{s:0,R:c.F},{s:1,R:f1},{s:2,R:R(0,0,side,1),f:[.5,.45]},{s:3,R:f3},{s:4,R:R(.06,.66,.2)},{s:5,R:R(0,0,1,1),f:[.5,.5]},{s:6,R:Sq(.64,.1,.3)}];
+  // 1 — the hands across the whole top of the page; her first words under them
+  d=spread(1);still(d,b0,0,0,0,1,.44,[.5,.42]);words(d,b0,'lead',.06,.52,.52,3.4);
+  // 2 — the film a square as tall as the page; Siufung cut by the right and the bottom, Kenny small between them
+  d=spread(2);{const x=side+.06,w=.94-x;words(d,b1,'lead',x,.08,Math.min(w,.4),3.6);
+   still(d,b1,0,.74,.58,.26,.42,[.5,.45],true);still(d,b1,1,x,.6,.14)}
+  // 3 — the mirror the height of the page; Siufung from below beside her words, the film low on the right
+  d=spread(3);still(d,b2,0,0,0,.46,.88,[.5,.5],[.3,.9]);words(d,b2,'lead',.52,.08,.4,3.6);still(d,b2,1,.52,.6,.12);
+  // 4 — Siufung's back the height of the page, the film small and far from it; her words between
+  d=spread(4);words(d,b3,'lead',.06,.1,.44,3.8);still(d,b3,0,.58,0,.42,.9,[.5,.45]);
+  // 5 — the whole page is the film; her last words inside it
+  d=spread(5,c.over);words(d,b4,'verse',.06,.1,.6,8,'say lite');
+  d=spread(6);mast=credits(d,'quiet',.32,yb(Sq(.64,.1,.3))+.06,.36);
  }else{
   const band=R(0,0,1,.24),top=yb(band)+.03;
-  const page=(i,b,cls='lead')=>{d=spread(i);const n=b?.echoes?.length||0,w=n>1?.45:.6;let y=top;
+  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>1?.45:.6;let y=top;
    for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+.02),top,w);if(s)y=Math.max(y,top+w*W/s.ratio/H+.06)}
-   words(d,b,cls,.04,y+.03,.92)?.classList.add('voice')};
+   words(d,b,'lead',.04,y+.03,.92)?.classList.add('voice')};
   K=[{s:0,R:c.F}];
-  [b0,b1,b2,b3,b4].forEach((b,i)=>{K.push({s:i+1,R:band,f:[.5,.45]});page(i+1,b,i===4?'pull':'lead')});
-  K.push({s:6,R:Sq(.25,.05,.5)});
-  d=spread(6);mast=credits(d,'quiet',.04,yb(Sq(.25,.05,.5))+.05,.92);
+  [b0,b1,b2,b3].forEach((b,i)=>{K.push({s:i+1,R:band,f:[.5,.45]});page(i+1,b)});
+  // the band holds until her words of 4 have gone, then the film takes the whole screen
+  K.push({s:4.6,R:band,f:[.5,.45]},{s:5,R:R(0,0,1,1),f:[.5,.45]},{s:6,R:R(0,0,1)});
+  d=spread(5,c.over);words(d,b4,'pull',.04,.12,.92,null,'say voice lite');
+  d=spread(6);mast=credits(d,'quiet',.04,yb(R(0,0,1))+.05,.92);
  }
  return {...finish({K,mast,n:6,inside:narrow?()=>true:null}),ctlInside:narrow};
 }
