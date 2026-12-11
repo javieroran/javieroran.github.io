@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Built from labs/downtown/view/1 by labs/downtown/integrar.py. Edit the lab, then run it again. -->
 <html lang="en"><head><meta charset="utf-8">
-<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=8612488db7","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=cf693fea78","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=a2650248cf","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=8f22f366cd","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/enter/persiana.js":"/labs/downtown/enter/persiana.js?v=4d39865ceb","/labs/downtown/enter/raccord.js":"/labs/downtown/enter/raccord.js?v=b521667a51","/labs/downtown/enter/tinta.js":"/labs/downtown/enter/tinta.js?v=fde280de51","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=4adb22f752","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=ba02d06e0c","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=158040bbff","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=2fb1ed42d1","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=f8e58a4a0b","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=71ad1a8b06","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=250c4a2669","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=7f9ed94209","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=8019ffa681"}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=8612488db7","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=cf693fea78","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=a2650248cf","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=8f22f366cd","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/enter/persiana.js":"/labs/downtown/enter/persiana.js?v=4d39865ceb","/labs/downtown/enter/raccord.js":"/labs/downtown/enter/raccord.js?v=b521667a51","/labs/downtown/enter/tinta.js":"/labs/downtown/enter/tinta.js?v=fde280de51","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=2bdc638e0d","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=ba02d06e0c","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=158040bbff","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=2fb1ed42d1","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=f8e58a4a0b","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=71ad1a8b06","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=250c4a2669","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=7f9ed94209","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=8019ffa681"}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>View Films — Mar del Corral</title>
 <meta name="description" content="Mar del Corral — View Films. Director and writer based in Madrid, working worldwide.">
 <link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -83,6 +83,9 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
   return {R,cap,title};
  }
  const kind=HANG[films[a].slug];
+ // A title on two lines rises by its first line, so that its last line is the one the picture's edge cuts, and the
+ // client under it never reaches the signature.
+ const rise=t=>({...t,y:t.y-Math.max(0,titleHeight(films[a].title,T,t.room)-titleHeight('A',T,t.room))});
  if(kind==='band'){
   const s=fit(hero,W*1.06,H*.56);R[hero]={x:-W*.03,y:H*.09,...s};
   const c=fit(next,W*.3,H*.27);R[next]={x:R[hero].x+R[hero].w,y:R[hero].y,...c};
@@ -94,7 +97,7 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
   {const j=mod(a-3),h=H*sz(j),w=h*r(j);R[j]={x:-w-W*.04,y:top,w,h};cap[j]={x:-w-W*.04,y:top+h+8,o:1}}
   {const j=mod(a+3),h=H*sz(j),w=h*r(j);R[j]={x:W+W*.04,y:top,w,h};cap[j]={x:W+W*.04,y:top+h+8,o:1}}
   cap[next]={x:R[next].x,y:R[next].y+R[next].h+8,o:1};
-  title={x:R[hero].x+W*.09,y:R[hero].y+R[hero].h-T*.62,room:x-R[hero].x-W*.14};
+  title=rise({x:R[hero].x+W*.09,y:R[hero].y+R[hero].h-T*.62,room:x-R[hero].x-W*.14});
   return {R,cap,title};
  }
  const left=kind==='left';
@@ -113,11 +116,14 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
  // On the left the title runs out of the picture's right edge, the client on the paper beside the picture (as approved);
  // on the right it crosses the picture's lower edge, the client under it.
  const HR=R[hero];
- title=left?{x:HR.x+HR.w*.56,y:HR.y+HR.h*.56,room:W*.3,mx:HR.x+HR.w+W*.02}:{x:HR.x+HR.w*.07,y:HR.y+HR.h-T*.55,room:HR.w*.8};
+ // Both hangs now: the title crosses the picture's lower edge, its colour split by it, the client under it (Altius and
+ // No es un lugar used to sit inside the picture or run out of its side).
+ title=rise(left?{x:Math.max(m,HR.x)+W*.03,y:HR.y+HR.h-T*.55,room:HR.w*.9}:{x:HR.x+HR.w*.07,y:HR.y+HR.h-T*.55,room:HR.w*.8});
  return {R,cap,title};
 }
 
 async function view(root,{onOpen,blocked}){
+ await document.fonts?.load('italic 400 100px "Libre Caslon Text"').catch(()=>{});
  const make=await treatment();
  let caps=[],ts,L,box=null,shown=-1;
  const lerpR=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),w:lerp(a.w,b.w,t),h:lerp(a.h,b.h,t)});
@@ -157,6 +163,9 @@ async function view(root,{onOpen,blocked}){
    if(S.title.mx!=null){const N=S.R[mod(k+1)];if(N&&cx<N.x+N.w&&cx+Math.max(cw,fw)>N.x&&cy+line*2>N.y)cy=N.y-line*2-8}
    ts.meta(cx,cy,Math.max(cx,cx+cw-fw),cy+line);ts.client.style.opacity=o;
   }});
+ // A face that arrives after the first drawing (the titles' italic is fetched only when first used) changes how a title
+ // wraps: everything is measured and hung again with it, so a client never sits on a second line it did not know of.
+ document.fonts?.addEventListener('loadingdone',()=>{TH.clear();L.redraw()});
  L.films.forEach((f,j)=>{
   const c=document.createElement('a');c.className='cap vx';c.href='/films/'+f.slug+'/';c.textContent=f.title;
   c.addEventListener('click',e=>{e.preventDefault();L.choose(j)});
