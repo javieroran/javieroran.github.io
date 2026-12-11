@@ -31,14 +31,14 @@ const cache={};
 const content=slug=>cache[slug]||=read(slug);
 async function read(slug){
  const doc=new DOMParser().parseFromString(await fetch('/films/'+slug+'/').then(r=>r.text()),'text/html');
- const beats=[...doc.querySelectorAll('.beat')].map(b=>{const m=b.querySelector('.moment');
+ const beats=[...doc.querySelectorAll('.beat')].map(b=>{const m=b.querySelector('.beat-copy > .moment');
   // A beat may also carry a line under Mar's words (.by), a quote from the film with who says it, and several stills,
-  // each with its caption (Altius); the opening beat is the film's presentation. Films without them read as before.
+  // each with its caption (Altius) or its own moment (For Hemma); the opening beat is the film's presentation. Films without them read as before.
   const q=b.querySelector('.quote');
   return {text:b.querySelector('.beat-copy > p:not(.by)')?.textContent.trim()||b.querySelector('p')?.textContent.trim()||'',moment:m?{at:+m.dataset.seconds,label:m.textContent.trim()}:null,echo:b.querySelector('.film-echo img')?.getAttribute('src')||null,
    opening:b.classList.contains('opening'),by:b.querySelector('.by')?.textContent.trim()||null,
    quote:q?{text:q.querySelector('p').textContent.trim(),by:q.querySelector('cite')?.textContent.trim()||''}:null,
-   echoes:[...b.querySelectorAll('.film-echo')].map(f=>({src:f.querySelector('img').getAttribute('src'),caption:f.querySelector('figcaption')?.textContent.trim()||null}))}});
+   echoes:[...b.querySelectorAll('.film-echo')].map(f=>{const fm=f.querySelector('.moment');return {src:f.querySelector('img').getAttribute('src'),caption:f.querySelector('figcaption')?.textContent.trim()||null,moment:fm?{at:+fm.dataset.seconds,label:fm.textContent.trim()}:null}})}});
  const credits=[...doc.querySelectorAll('.credit-scene')].map(sc=>[...sc.querySelectorAll('.credit')].map(c=>({role:c.querySelector('span').textContent.trim(),names:c.querySelector('p').textContent.split('\n').map(s=>s.trim()).filter(Boolean)})));
  return {beats,credits};
 }
@@ -58,7 +58,7 @@ const SIZE={'8':[1920,1080],'19':[1920,1080],'28':[1920,1080],'43':[1920,1080],'
 
 const MARKUP=`<div class="mask"></div>
  <div class="j under"></div>
- <div class="screen" aria-hidden="true"><div class="pic"><video class="loop" muted playsinline loop preload="none"></video><div class="dip"></div></div></div>
+ <div class="screen" aria-hidden="true"><div class="pic"><video class="loop" muted playsinline loop preload="none"></video><div class="dip"></div></div><img class="pick" alt="" hidden></div>
  <div class="j over"></div>
  <div class="cw" aria-hidden="true"><p class="client"></p></div>
  <button class="hit" type="button" tabindex="-1" aria-label="Play or pause the film"></button>
@@ -81,7 +81,7 @@ export async function viewFilms(root,{view:makeView,build}){
  for(const k of ['wheel','touchmove','keydown','pointerdown'])addEventListener(k,gone,{passive:true});
  root.insertAdjacentHTML('afterbegin',MARKUP);
  const $=s=>root.querySelector(s);
- const mask=$('.mask'),under=$('.j.under'),over=$('.j.over'),scr=$('.screen'),pic=$('.pic'),loop=$('.loop'),cw=$('.cw .client');
+ const mask=$('.mask'),under=$('.j.under'),over=$('.j.over'),scr=$('.screen'),pic=$('.pic'),badge=$('.screen .pick'),loop=$('.loop'),cw=$('.cw .client');
  const hit=$('.hit'),ctl=$('.ctl'),bar=$('.bar'),done=bar.querySelector('.done'),fnav=$('.fnav'),noteBack=$('.note-back');
  const playBtn=ctl.querySelector('.play'),time=ctl.querySelector('.time'),again=ctl.querySelector('.again'),sound=ctl.querySelector('.sound'),elsewhere=ctl.querySelector('.elsewhere');
  const set=(cls,on)=>root.classList.toggle(cls,on);
@@ -219,6 +219,8 @@ export async function viewFilms(root,{view:makeView,build}){
   const cwd=view.client.offsetWidth,fw=view.fmts[0].offsetWidth;
   end.fmt={x:Math.max(x1,x1+cwd-fw),y:end.client.y+line};end.clientRight=x1+cwd;end.line=line;
   const pos=el=>{const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform);return m?{x:+m[1],y:+m[2]}:{x:0,y:0}};
+  // A film with a distinction (For Hemma, the Staff Pick) carries it in the corner of the picture, as on Vimeo.
+  badge.hidden=!f.badge;if(f.badge&&badge.getAttribute('src')!==f.badge)badge.src=f.badge;
   geo={W,H,narrow,A,F,t,start:{fmt:pos(view.fmts[0]),client:pos(view.client)},end,film:f,frame:L.frames[film],ratio};
  }
  view.move=e=>{

@@ -24,3 +24,7 @@
 .more.gone,.lab.there .more,.lab.journey .more{opacity:0}
 @media (max-width:760px){.more{left:auto;right:var(--m);transform:none}}
 @media (prefers-reduced-motion:reduce){.fnav .arrow,.more .arrow{animation:none}}
+/* The Staff Pick of For Hemma in the corner of the film, as Vimeo shows it: the disc alone, no black around it; at the
+   top right, clear of the way back to the films and of the controls. */
+.frame img.pick,.screen .pick{position:absolute;inset:auto;right:clamp(6px,2.2%,18px);top:clamp(6px,2.2%,18px);width:clamp(30px,9%,88px);height:auto;object-fit:contain;z-index:2;pointer-events:none}
+.screen .pick[hidden]{display:none}

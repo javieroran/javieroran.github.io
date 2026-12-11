@@ -25,14 +25,14 @@ const cache={};
 const content=slug=>cache[slug]||=read(slug);
 async function read(slug){
  const doc=new DOMParser().parseFromString(await fetch('/films/'+slug+'/').then(r=>r.text()),'text/html');
- const beats=[...doc.querySelectorAll('.beat')].map(b=>{const m=b.querySelector('.moment');
+ const beats=[...doc.querySelectorAll('.beat')].map(b=>{const m=b.querySelector('.beat-copy > .moment');
   // A beat may also carry a line under Mar's words (.by), a quote from the film with who says it, and several stills,
-  // each with its caption (Altius); the opening beat is the film's presentation. Films without them read as before.
+  // each with its caption (Altius) or its own moment (For Hemma); the opening beat is the film's presentation. Films without them read as before.
   const q=b.querySelector('.quote');
   return {text:b.querySelector('.beat-copy > p:not(.by)')?.textContent.trim()||b.querySelector('p')?.textContent.trim()||'',moment:m?{at:+m.dataset.seconds,label:m.textContent.trim()}:null,echo:b.querySelector('.film-echo img')?.getAttribute('src')||null,
    opening:b.classList.contains('opening'),by:b.querySelector('.by')?.textContent.trim()||null,
    quote:q?{text:q.querySelector('p').textContent.trim(),by:q.querySelector('cite')?.textContent.trim()||''}:null,
-   echoes:[...b.querySelectorAll('.film-echo')].map(f=>({src:f.querySelector('img').getAttribute('src'),caption:f.querySelector('figcaption')?.textContent.trim()||null}))}});
+   echoes:[...b.querySelectorAll('.film-echo')].map(f=>{const fm=f.querySelector('.moment');return {src:f.querySelector('img').getAttribute('src'),caption:f.querySelector('figcaption')?.textContent.trim()||null,moment:fm?{at:+fm.dataset.seconds,label:fm.textContent.trim()}:null}})}});
  const credits=[...doc.querySelectorAll('.credit-scene')].map(sc=>[...sc.querySelectorAll('.credit')].map(c=>({role:c.querySelector('span').textContent.trim(),names:c.querySelector('p').textContent.split('\n').map(s=>s.trim()).filter(Boolean)})));
  return {beats,credits};
 }

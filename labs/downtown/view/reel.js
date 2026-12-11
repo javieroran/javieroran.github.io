@@ -26,6 +26,8 @@ export async function reel(root,{draw,direct=false,unit=()=>Math.max(260,innerHe
   const a=document.createElement('a');a.className='frame';a.href='/films/'+f.slug+'/';a.tabIndex=-1;a.setAttribute('aria-hidden','true');
   a.innerHTML='<img alt="" decoding="async"><video muted playsinline loop preload="none"></video>';
   a.querySelector('img').src=f.poster;
+  // A distinction (the Staff Pick of For Hemma) in the corner of the picture, as on Vimeo.
+  if(f.badge){const b=new Image();b.className='pick';b.alt='Vimeo Staff Pick';b.decoding='async';b.src=f.badge;a.append(b)}
   a.addEventListener('click',e=>{e.preventDefault();choose(j)});
   stage.append(a);return a;
  });

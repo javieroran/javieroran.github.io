@@ -97,65 +97,57 @@ html.cr-web .j .lineup .cr,html.cr-syne .j .lineup .cr,html.cr-caslon .j .lineup
 <script type="module">
 import {insideFilm,track,step,ease,lerpRect} from '../film.js';
 
-// ---------- For Hemma: the approved Treatment, unchanged ----------
+// ---------- For Hemma. Mar's guide: the Staff Pick first, then the direction of the performers, the camera, and the
+// collaboration that ends in an encounter. Each still carries its own moment of the film. The opening: the first
+// sentence (the Staff Pick) at the size of a headline, the film beside it with the distinction in its corner, the hands
+// of Frame 51 cut by the edges of the page. The individual within the group: the film low at the right edge, the group
+// above it, one face beside her words. The relationships in the frame: the dark and the open air across the page from
+// each other. From the group to the encounter: the group small, the two dancers the largest picture, the last of all.
+// The credits in full.
 function forHemma(c){
- const {W,H,narrow,F,ratio,content:{beats,credits,title,client},el,still}=c;
- const m=narrow?16:Math.max(20,W*.02);
- // A rectangle in fractions of the page; without a height, the film's whole picture at that width.
- const R=(x,y,w,h)=>({x:x*W,y:y*H,w:w*W,h:h==null?w*W/ratio:h*H});
- const spreads=[];
- const spread=i=>{const d=el('div','spread');d.i=i;spreads.push(d);return d};
- const at=(e,x,y,w)=>{Object.assign(e.style,{left:x+'px',top:y+'px'});if(w)e.style.width=w+'px';return e};
- const text=(d,cls,t,x,y,w)=>at(el('p',cls,d,t),x,y,w);
- const words=(d,b,cls,x,y,w)=>{const box=at(el('div','',d),x,y,w);el('p',cls,box,b.text);if(b.moment)c.moment(b.moment,box);return box};
-
- // The spreads. Where the film rests on each, and what is printed around it.
- const K=narrow?[
-  {s:0,R:F},{s:1,R:R(.36,.09,.58)},{s:2,R:R(0,0,1,.5),f:[.45,.42]},{s:3,R:R(0,.07,1,.28),f:[.5,.42]},{s:4,R:R(.3,.6,.64)},{s:5,R:R(0,0,1)}]:[
-  {s:0,R:F},{s:1,R:R(.06,.16,.27)},{s:2,R:R(.36,0,.64,1),f:[.45,.42]},{s:3,R:R(0,.07,1,.45),f:[.5,.42]},{s:4,R:R(.58,.56,.36)},{s:5,R:R(.06,.14,.36)}];
- const [b1,b2,b3,b4]=beats;
- // 1 — A small print beside her first words.
- let d=spread(1);
- narrow?words(d,b1,'lead',m,.09*H+.58*W/ratio+.05*H,W-2*m):words(d,b1,'lead',.47*W,.16*H,.4*W);
- // 2 — The film monumental, cut by the top, the right and the bottom of the page; a still hanging against it.
- d=spread(2);
- if(narrow){still('47',d).place({x:.42*W,y:.5*H,w:.58*W,h:.58*W/2.353});words(d,b2,'aside',m,.5*H+.58*W/2.353+.035*H,W-2*m)}
- else{still('47',d).place({x:.16*W,y:0,w:.2*W,h:.2*W/2.353});words(d,b2,'aside',.06*W,.6*H,.25*W)}
- // 3 — A band from edge to edge, and her sentence at the size of a headline.
- d=spread(3);
- if(narrow){words(d,b3,'pull',m,.4*H,W-2*m);still('review-2',d).place({x:.46*W,y:.83*H,w:.48*W,h:.48*W/2.353})}
- else{words(d,b3,'pull',.06*W,.58*H,.6*W);still('review-2',d).place({x:.72*W,y:.62*H,w:.22*W,h:.22*W/2.353})}
- // 4 — The film back to a print, in the corner; the Staff Pick, and two more frames of it.
- d=spread(4);
- if(narrow){words(d,b4,'lead',m,.1*H,W-2*m);still('53',d).place({x:m,y:.6*H,w:.24*W,h:.24*W/2.353})}
- else{words(d,b4,'lead',.06*W,.16*H,.44*W);still('53',d).place({x:.06*W,y:.62*H,w:.3*W,h:.3*W/2.353});still('8',d).place({x:.38*W,y:.8*H,w:.12*W,h:.12*W/2.353})}
- // 5 — The masthead: whoever made it, in Syne, everyone at the same size, the director first.
- d=spread(5);
- const cx=narrow?m:.47*W,cy=narrow?W/ratio+.06*H:.14*H,cw=narrow?W-2*m:.47*W;
- const mast=at(el('div','mast',d),cx,cy,cw);
- for(const cr of credits.flat()){const b=el('div','cr',mast);el('span','',b,cr.role);el('p','',b,cr.names.join('\n'))}
- const tall=mast.offsetTop+mast.offsetHeight;
- // The credits keep turning until the last name has passed; then the film fills the room again.
- const sEnd=5+Math.max(0,(tall-H*.82)/H),S=sEnd+.9;
- K.push({s:sEnd,R:K[K.length-1].R},{s:S,R:F});
- // Under the film, while the masthead turns, its title again, as on the last page.
- const end=el('p','endtitle');el('span','t',end,title);el('span','c',end,client);
- const path=track(K,.28);
-
- // No resting points: the page goes exactly as far as it is scrolled, at a calm pace.
- return {length:S,speed:1.9,marks:{note:1,credits:5},
-  draw(s){
-   const {R,f}=path(s);c.screen(R,f);
-   // The black goes back into the picture's edges as the film leaves the room, and comes out of them at the end.
-   const mf=s<1?1-step(0,.6,s):s>sEnd?step(sEnd+.05,S-.08,s):0;c.masking(R,mf);
-   for(const d of spreads){const y=(d.i-s)*H;d.style.transform=`translate3d(0,${y}px,0)`;d.style.visibility=Math.abs(d.i-s)<1.3||d.i===5&&s>4&&s<sEnd+.3?'visible':'hidden';if(d.i===5)d.style.opacity=1-step(sEnd,sEnd+.25,s)}
-   const eo=narrow?0:step(4.6,5,s)*(1-step(sEnd,sEnd+.2,s));
-   end.style.opacity=eo;end.style.visibility=eo?'visible':'hidden';
-   if(eo)Object.assign(end.style,{left:R.x+'px',top:R.y+R.h+28+'px'});
-   // The controls under the picture, on the paper; inside it when it reaches the bottom of the page.
-   const below=R.y+R.h+40<H&&mf<.4&&!eo;
-   below?c.controls(R.x,R.y+R.h+10,'black'):c.controls(R.x+(narrow?12:16),R.y+R.h-(narrow?30:36),'white');
-  }};
+ const {narrow,R,yb,spread,print,finish,at}=kit(c),{el}=c,[b0,b1,b2,b3]=c.content.beats;
+ const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
+ const ph=w=>w*c.W/2.353/c.H,bot=e=>e?(e.offsetTop+e.offsetHeight)/c.H:0;
+ // A still and its own moment of the film, under it (or over it, where the still is cut by the bottom of the page).
+ const still=(d,b,i,x,y,w,h,f,over=false)=>{const n=name(b,i);if(!n)return null;const s=print(d,n,x,y,w,h,f),m=b.echoes[i].moment;
+  if(m){const hh=h==null?w*c.W/s.ratio/c.H:h,side=over==='side',e=at(el('div','at',d),side?x+w+.02:x,over&&!side?y:y+hh,side?.2:w);c.moment(m,e);
+   if(side)e.style.top=((y+hh)*c.H-e.offsetHeight)+'px';else if(over)e.style.top=(y*c.H-e.offsetHeight)+'px'}return s};
+ const words=(d,b,cls,x,y,w)=>{if(!b?.text)return null;const e=at(el('div','say',d),x,y,w);el('p',cls,e,b.text);return e};
+ // The opening: its first sentence (the Staff Pick) as a headline, the rest under it.
+ const opening=(d,b,x,y,w)=>{if(!b?.text)return null;const e=at(el('div','say',d),x,y,w),i=b.text.indexOf('. ')+1;
+  el('p','pull',e,b.text.slice(0,i));const r=el('p','lead',e,b.text.slice(i).trim());r.style.marginTop='.7em';return e};
+ let d,mast,K;
+ if(!narrow){
+  const f1=R(.56,.08,.38),f4=R(.06,.12,.4);
+  K=[{s:0,R:c.F},
+   {s:1,R:f1,f:[.5,.45]},
+   {s:2,R:R(.52,.6,.48,.4),f:[.5,.5]},
+   // from the right to the left along the bottom, before her words of the next page arrive
+   {s:2.35,R:R(0,.6,.5,.4),f:[.5,.5]},
+   {s:3,R:R(0,.6,.5,.4),f:[.5,.5]},
+   {s:4,R:f4,f:[.5,.45]}];
+  d=spread(1);opening(d,b0,.06,.08,.46);{const y=yb(f1)+.12;still(d,b0,0,.56,y,.44,1-y,[.5,.45])}
+  // one face under her words, its moment beside it
+  d=spread(2);{const e=words(d,b1,'lead',.06,.08,.42),y=Math.min(bot(e)+.05,.92-ph(.2));still(d,b1,1,.06,y,.2,undefined,undefined,'side');still(d,b1,0,.52,.08,.42)}
+  d=spread(3);{const e=words(d,b2,'lead',.56,.08,.38),y=Math.max(bot(e)+.1,.6);still(d,b2,0,0,.13,.46,.38,[.5,.5]);still(d,b2,1,.56,y,.44,1-y,[.5,.5],true)}
+  d=spread(4);{const e=words(d,b3,'lead',.52,.08,.42),y=Math.max(bot(e)+.1,.5);still(d,b3,0,.06,yb(f4)+.12,.2);still(d,b3,1,.52,y,.48,1-y,[.5,.5],true)}
+  K.push({s:5,R:R(.06,.14,.36)});
+  d=spread(5);mast=at(el('div','mast',d),.47,.14,.47);
+ }else{
+  const band=R(0,0,1,.24),top=yb(band)+.03;
+  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>1?.45:.6;let y=top;
+   for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+.02),top,w);if(s)y=Math.max(y,top+w*c.W/s.ratio/c.H+.06)}
+   words(d,b,'lead',.04,y+.03,.92)?.classList.add('voice')};
+  K=[{s:0,R:c.F},{s:1,R:R(0,0,1,.26),f:[.5,.45]}];
+  [b1,b2,b3].forEach((b,i)=>{K.push({s:i+2,R:band,f:[i%2?.6:.4,.45]});page(i+2,b)});
+  K.push({s:5,R:R(0,0,1)});
+  // the hands of Frame 51 beside the headline, the rest of her words under both
+  d=spread(1);{const y=.3,e=opening(d,b0,.04,y,.56);e?.classList.add('voice');still(d,b0,0,.63,y+.01,.33);
+   const r=e.lastChild;e.removeChild(r);const f=at(el('div','say voice',d),.04,Math.max(bot(e),y+.01+.33*c.W/2.353/c.H)+.025,.92);f.append(r);r.style.marginTop='0'}
+  d=spread(5);mast=at(el('div','mast',d),.04,yb(R(0,0,1))+.05,.92);
+ }
+ for(const cr of c.content.credits.flat()){const b=el('div','cr',mast);el('span','',b,cr.role);el('p','',b,cr.names.join('\n'))}
+ return {...finish({K,mast,n:5,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
 }
 
 // ---------- What the six other films share: the paper, the pages turning with the scroll, the reverse masking ----------
