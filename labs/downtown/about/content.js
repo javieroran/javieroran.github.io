@@ -182,6 +182,18 @@ export const A={
    "alt": "Production archive",
    "r": 1.3333
   },
+  "a12": {
+   "src": "/media/archive/about-12-1497.webp",
+   "srcset": "/media/archive/about-12-768.webp 768w, /media/archive/about-12-1497.webp 1497w",
+   "alt": "Mar by the river, the city behind her",
+   "r": 1.6992
+  },
+  "a13": {
+   "src": "/media/archive/about-13-983.webp",
+   "srcset": "/media/archive/about-13-768.webp 768w, /media/archive/about-13-983.webp 983w",
+   "alt": "Mar crouching in the snow by the river",
+   "r": 0.6962
+  },
   "a11": {
    "src": "/media/archive/about-11-1440.webp",
    "srcset": "/media/archive/about-11-768.webp 768w, /media/archive/about-11-1440.webp 1440w, /media/archive/about-11-2560.webp 2560w, /media/archive/about-11-3578.webp 3578w",
