@@ -40,6 +40,11 @@ html,body{background:#fdfdfb;color:#000}
 .c0{grid-column:1/4}.c1{grid-column:4/6}.c2{grid-column:6/8}.c3{grid-column:8/10}.c4{grid-column:10/11}
 .pic{grid-column:11/13;grid-row:3;align-self:end;margin:0}
 .pic img{width:100%;height:auto}
+/* The site's own credit, set as a magazine sets a photo credit: small, sideways in the margin beside the last picture,
+   rising from its lower edge. Found, not announced. */
+.pic{position:relative}
+.pic figcaption{position:absolute;left:100%;bottom:0;margin-left:calc(var(--m)*.32);writing-mode:vertical-rl;transform:rotate(180deg);
+ font:400 9px/1 Syne,sans-serif;letter-spacing:.06em;color:#8a8883;white-space:nowrap}
 .c0 .role{font:italic 400 19px/1.25 'Libre Caslon Text',serif;margin-bottom:.2em}
 .copy{margin-top:.9em;color:#8a8883;font-size:12px}.copy:hover{color:#000}
 /* Between a phone and a wide desk the colophon is set on two levels, so that no name is broken (MAMMA TEAM was) and
@@ -71,7 +76,7 @@ const cols=`<div class="col c0"><p class="role">${ROLE}</p><p>${PLACE}</p><butto
  REPS.map((r,i)=>`<div class="col c${i+1}"><h2>${r.territory}</h2>${r.href?`<a class="co" href="${r.href}" ${ext}>${r.company}</a>`:`<p class="co">${r.company}</p>`}`+
  r.people.map(([n,e])=>e?`<a class="pe" href="mailto:${e}" data-mail="${e}" data-name="${n}, ${r.company}, ${r.territory}">${n}<span class="em">${e}</span></a>`:`<p>${n}</p>`).join('')+`</div>`).join('')+
  `<div class="col c4"><h2>Follow</h2>${SOCIAL.map(([t,h])=>`<a class="pe" href="${h}" ${ext}>${t}</a>`).join('')}</div>`+
- `<figure class="pic"><img alt="Two figures reach for each other's hands at dusk, from the photographic archive" src="/media/archive/home-44-768.webp" srcset="/media/archive/home-44-768.webp 768w, /media/archive/home-44-1440.webp 1440w" sizes="(max-width:760px) 50vw, 16vw"></figure>`;
+ `<figure class="pic"><img alt="Two figures reach for each other's hands at dusk, from the photographic archive" src="/media/archive/home-44-768.webp" srcset="/media/archive/home-44-768.webp 768w, /media/archive/home-44-1440.webp 1440w" sizes="(max-width:760px) 50vw, 16vw"><figcaption>Designed at Studio ORVN</figcaption></figure>`;
 page.insertAdjacentHTML('beforeend',cols);
 const cp=page.querySelector('.copy');
 // The address is broken where an address breaks: at the @ and before the domain's end.
