@@ -58,7 +58,7 @@ const SIZE={'8':[1920,1080],'19':[1920,1080],'28':[1920,1080],'43':[1920,1080],'
 
 const MARKUP=`<div class="mask"></div>
  <div class="j under"></div>
- <div class="screen" aria-hidden="true"><div class="pic"><video class="loop" muted playsinline loop preload="none"></video><div class="dip"></div></div><img class="pick" alt="" hidden></div>
+ <div class="screen" aria-hidden="true"><div class="pic"><video class="loop" muted playsinline loop preload="none"></video><div class="dip"></div></div></div>
  <div class="j over"></div>
  <div class="cw" aria-hidden="true"><p class="client"></p></div>
  <button class="hit" type="button" tabindex="-1" aria-label="Play or pause the film"></button>
@@ -81,7 +81,7 @@ export async function viewFilms(root,{view:makeView,build}){
  for(const k of ['wheel','touchmove','keydown','pointerdown'])addEventListener(k,gone,{passive:true});
  root.insertAdjacentHTML('afterbegin',MARKUP);
  const $=s=>root.querySelector(s);
- const mask=$('.mask'),under=$('.j.under'),over=$('.j.over'),scr=$('.screen'),pic=$('.pic'),badge=$('.screen .pick'),loop=$('.loop'),cw=$('.cw .client');
+ const mask=$('.mask'),under=$('.j.under'),over=$('.j.over'),scr=$('.screen'),pic=$('.pic'),loop=$('.loop'),cw=$('.cw .client');
  const hit=$('.hit'),ctl=$('.ctl'),bar=$('.bar'),done=bar.querySelector('.done'),fnav=$('.fnav'),noteBack=$('.note-back');
  const playBtn=ctl.querySelector('.play'),time=ctl.querySelector('.time'),again=ctl.querySelector('.again'),sound=ctl.querySelector('.sound'),elsewhere=ctl.querySelector('.elsewhere');
  const set=(cls,on)=>root.classList.toggle(cls,on);
@@ -219,8 +219,6 @@ export async function viewFilms(root,{view:makeView,build}){
   const cwd=view.client.offsetWidth,fw=view.fmts[0].offsetWidth;
   end.fmt={x:Math.max(x1,x1+cwd-fw),y:end.client.y+line};end.clientRight=x1+cwd;end.line=line;
   const pos=el=>{const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform);return m?{x:+m[1],y:+m[2]}:{x:0,y:0}};
-  // A film with a distinction (For Hemma, the Staff Pick) carries it in the corner of the picture, as on Vimeo.
-  badge.hidden=!f.badge;if(f.badge&&badge.getAttribute('src')!==f.badge)badge.src=f.badge;
   geo={W,H,narrow,A,F,t,start:{fmt:pos(view.fmts[0]),client:pos(view.client)},end,film:f,frame:L.frames[film],ratio};
  }
  view.move=e=>{
