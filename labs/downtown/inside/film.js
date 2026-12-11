@@ -254,10 +254,14 @@ export async function insideFilm(root,{slug:only='for-hemma',all=false,build}){
  // ---------- The journey (drawn by the lab) ----------
  const titleEls=()=>[root.querySelector('.title.ink'),view.lightBox,view.client,cw.parentNode];
  function intoJourney(){
+  under.style.display=over.style.display='';
   entry(1);jmode=true;set('journey',true);
   if(state==='clip'){const c=clip();if(c&&loop.readyState)loop.currentTime=c.currentTime%(loop.duration||1e9);loop.play().catch(()=>{})}
  }
  function outOfJourney(){
+  // The journey's layers leave with it, whole: a block of a lab that sets its own visibility (a spread, a credit) would
+  // otherwise stay on View Films, over the wheel.
+  under.style.display=over.style.display='none';
   jmode=false;set('journey',false);set('paper',false);loop.pause();
   for(const el of titleEls())el.style.opacity='';
   if(state==='clip')clip()?.play().catch(()=>{});
@@ -328,6 +332,7 @@ export async function insideFilm(root,{slug:only='for-hemma',all=false,build}){
   for(const el of [view.ink,view.light,...view.fmts,view.client,view.lightBox,...titleEls(),root.querySelector('.index'),root.querySelector('.sign'),root.querySelector('.switch')])if(el){el.style.transform=el.style.opacity=el.style.color=el.style.zIndex=el.style.clipPath='';}
   cw.parentNode.style.clipPath='';mask.style.transform=mask.style.width=mask.style.height='';
   for(const u of ui)u.el.style.transformOrigin='';
+  under.replaceChildren();over.replaceChildren();under.style.display=over.style.display='';
   root.classList.remove('inside','there','awake','paper');film=-1;geo=null;p=target=v=0;L.redraw();
   if(history.state?.film){ignorePop=true;history.back()}
   root.querySelector('.index li.on a')?.focus({preventScroll:true});

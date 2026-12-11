@@ -288,10 +288,14 @@ export async function viewFilms(root,{view:makeView,build}){
  // ---------- The journey (drawn by the lab) ----------
  const titleEls=()=>[view.ink.parentNode,view.lightBox,view.client,cw.parentNode];// VIEW
  function intoJourney(){
+  under.style.display=over.style.display='';
   entry(1);jmode=true;set('journey',true);
   if(state==='clip'){const c=clip();if(c&&loop.readyState)loop.currentTime=c.currentTime%(loop.duration||1e9);loop.play().catch(()=>{})}
  }
  function outOfJourney(){
+  // The journey's layers leave with it, whole: a block of a lab that sets its own visibility (a spread, a credit) would
+  // otherwise stay on View Films, over the wheel.
+  under.style.display=over.style.display='none';
   jmode=false;set('journey',false);set('paper',false);loop.pause();
   for(const el of titleEls())el.style.opacity='';
   if(state==='clip')clip()?.play().catch(()=>{});
@@ -364,6 +368,7 @@ export async function viewFilms(root,{view:makeView,build}){
   cw.parentNode.style.clipPath='';mask.style.transform=mask.style.width=mask.style.height='';
   for(const u of ui)u.el.style.transformOrigin='';
   view.away?.(0,1,P);// VIEW
+  under.replaceChildren();over.replaceChildren();under.style.display=over.style.display='';
   root.classList.remove('inside','there','awake','paper');film=-1;geo=null;p=target=v=0;L.redraw();
   if(history.state?.film){ignorePop=true;history.back()}
   view.focus?.();// VIEW
