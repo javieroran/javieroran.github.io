@@ -45,6 +45,9 @@
 /* The other six films share Treatment's language (paper, the reverse masking, Caslon for Mar's words, Syne for the
    names) but not its pages: each one has its own sequence, composed from what the film is and what Mar says of it. */
 .lite{color:#fff}
+/* The Simple Act of Being: the lines of Mar's poem that stand alone on a page, at the size of a title. */
+.verse{font:italic 400 clamp(40px,5.6vw,104px)/1 Caslon,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+@media (max-width:760px){.verse{font-size:34px}}
 .sleeve{columns:3;column-gap:22px}.sleeve .cr{break-inside:avoid;margin:0 0 12px}.sleeve .cr p{font-size:13px;line-height:1.2}
 .sheet{columns:4;column-gap:32px}.sheet .cr{break-inside:avoid;margin:0 0 22px}.sheet .cr p{font-size:17px;line-height:1.2}
 .quiet{text-align:center}.quiet .cr{margin:0 0 26px}.quiet .cr p{font-size:17px}
@@ -474,7 +477,70 @@ function rolling(c,make){
   }};
 }
 
-const FILMS={'altius':altius,'just-ball':justBall,'meet-cycle':meetCycle,'no-es-un-lugar':noEsUnLugar,'the-del-pieros':delPieros,'where-dreams-find-their-way':simpleActOfBeing};
+// ---------- The Simple Act of Being, second version (the first stays at ?vw=antigua). Each page has its own gesture.
+// The opening: her words large, the film a tall half of the page. Inside the journey: the film a modest print, the
+// road cut by two edges of the page. Small traces of a life: a line of the poem at the size of a title, the laugh cut
+// by the corner, the film low at the edge. A life beyond the frame: the film a slender column, the hand on the
+// shoulder cut by the top of the page. Words from the images: the title of the film as its largest line, the night
+// cut by the corner. A moment allowed to last: silence, a small line and the river across the whole width. Wind,
+// light, open air: the sky cut by the corner. In the shape of water: the film takes the whole page and the last line
+// sits inside it.
+function simpleActOfBeingB(c){
+ const {narrow,R,Sq,yb,spread,print,credits,finish,at}=kit(c),B=c.content.beats,{el}=c;
+ const [b0,b1,b2,b3,b4,b5,b6,b7]=B;
+ const own=b=>b?.text&&b.text!==b.quote?.text;
+ const say=(d,b,cls,x,y,w,box='say')=>{if(!own(b))return null;const e=at(el('div',box,d),x,y,w);el('p',cls,e,b.text);if(b.by)el('p','by',e,b.by);return e};
+ const quote=(e,b,cls)=>{const q=el('blockquote','',e);el('p',cls,q,b.quote.text);if(b.quote.by)el('cite','',q,b.quote.by);if(b.moment)c.moment(b.moment,e)};
+ const voice=(d,b,cls,x,y,w,box='voice')=>{if(!b?.quote)return null;const e=at(el('div',box,d),x,y,w);quote(e,b,cls);return e};
+ const both=(d,b,x,y,w)=>{if(!own(b))return voice(d,b,'pull',x,y,w);const e=at(el('div','say voice',d),x,y,w);el('p','lead',e,b.text);if(b.quote){const q=el('div','then',e);quote(q,b,'pull')}return e};
+ const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
+ const still=(d,b,i,x,y,w,h,f)=>{const n=name(b,i);return n?print(d,n,x,y,w,h,f):null};
+ const h=w=>w*c.W/1.435/c.H,bot=e=>e?(e.offsetTop+e.offsetHeight)/c.H:0;
+ const upTo=(e,y)=>{if(e)e.style.top=(y*c.H-e.offsetHeight)+'px';return e};
+ let d,mast,K;
+ if(!narrow){
+  const f2=R(.66,.08,.3),f5=R(.04,.92-h(.26),.26),f6=R(0,0,.24),f7=R(.64,(1-h(.32))/2,.32);
+  K=[{s:0,R:c.F},
+   {s:1,R:R(.52,0,.48,1),f:[.5,.4]},
+   {s:2,R:f2},
+   {s:3,R:R(0,.58,.44,.42),f:[.5,.5]},
+   {s:4,R:R(0,0,.3,1),f:[.55,.45]},
+   {s:5,R:f5},
+   {s:6,R:f6},
+   {s:7,R:f7},
+   // it takes the page only once the words of the open air have gone
+   {s:7.45,R:f7},
+   {s:8,R:R(0,0,1,1),f:[.5,.5]}];
+  d=spread(1);{const e=say(d,b0,'pull',.06,.1,.4);still(d,b0,0,.06,Math.max(bot(e)+.06,.9-h(.24)),.24)}
+  d=spread(2);both(d,b1,.06,.08,.33);still(d,b1,1,.42,.08,.18);{const y=yb(f2)+.12;still(d,b1,0,.42,y,.58,1-y,[.45,.45])}
+  // the line sits low, so that it arrives once the film has gone to the left
+  d=spread(3);upTo(voice(d,b2,'verse',.52,0,.42),.9);still(d,b2,0,0,.13,.44,.39,[.4,.4]);still(d,b2,1,.52,.08,.16);
+  d=spread(4);both(d,b3,.62,.08,.32);still(d,b3,0,.34,0,.24,.56,[.45,.55]);still(d,b3,1,.34,.62,.18);
+  d=spread(5);still(d,b4,0,.04,.08,.26);{const v=voice(d,b4,'verse',.36,.08,.58),y=bot(v)+.05;say(d,b4,'lead',.36,y,.34);still(d,b4,1,.74,y,.26,1-y,[.5,.6])}
+  d=spread(6);voice(d,b5,'pull',.56,.1,.34);still(d,b5,0,.3,.08,.18);still(d,b5,1,.3,.12+h(.18),.12);still(d,b5,2,0,.68,1,.32,[.5,.55]);
+  d=spread(7);still(d,b6,0,0,.13,.3,.42,[.5,.4]);still(d,b6,1,.06,.56,.2);both(d,b6,.34,.08,.27);
+  // the swimmer and the pool laid on the film like two prints on the water
+  d=spread(8,c.over);upTo(voice(d,b7,'verse',.06,0,.5,'voice lite'),.9);still(d,b7,0,.66,.08,.28);still(d,b7,1,.66,.12+h(.28),.16);
+  K.push({s:9,R:Sq(.64,.1,.3)});
+  d=spread(9);mast=credits(d,'sleeve',.06,.1,.52);
+ }else{
+  const band=R(0,0,1,.24),top=yb(band)+.03;
+  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>2?.293:.45,gap=.02;let y=top;
+   for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+gap),top,w);if(s)y=Math.max(y,top+w*c.W/s.ratio/c.H)}
+   both(d,b,.04,y+.035,.92)};
+  K=[{s:0,R:c.F},{s:1,R:R(0,0,1,.46),f:[.5,.4]}];
+  [b1,b2,b3,b4,b5,b6].forEach((b,i)=>{K.push({s:i+2,R:band,f:[i%2?.62:.38,.5]});page(i+2,b)});
+  K.push({s:7.6,R:band,f:[.62,.5]},{s:8,R:R(0,0,1,1),f:[.5,.5]});
+  d=spread(8,c.over);voice(d,b7,'verse',.04,.1,.92,'voice lite');
+  K.push({s:9,R:Sq(.04,.05,.44)});
+  const h1=.5*c.W/1.435/c.H;
+  d=spread(1);still(d,b0,0,.04,.5,.5);say(d,b0,'lead',.04,.5+h1+.03,.92);
+  d=spread(9);mast=credits(d,'sleeve',.04,yb(Sq(.04,.05,.44))+.04,.92);
+ }
+ return {...finish({K,mast,n:9,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
+}
+
+const FILMS={'altius':altius,'just-ball':justBall,'meet-cycle':meetCycle,'no-es-un-lugar':noEsUnLugar,'the-del-pieros':delPieros,'where-dreams-find-their-way':new URLSearchParams(location.search).get('vw')==='antigua'?simpleActOfBeing:simpleActOfBeingB};
 const root=document.getElementById('lab');
 // The credits are set in Syne regular (chosen from the prototype). ?credits=web, syne, caslon or now brings back
 // the prototype's picker to compare them.
