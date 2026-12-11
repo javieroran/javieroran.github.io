@@ -41,10 +41,15 @@ body{touch-action:none}
    not one letter moves. */
 .blk.ttl,.blk.head,.blk.devH,.blk.endT,.blk.name,.blk.camL{box-sizing:content-box;padding:.3em .25em;margin:-.3em -.25em}
 .wd{display:inline-block}
+/* Safari draws a moving word (one with a transform or an opacity of its own) only inside its box, and the big italic
+   letters reach outside it: the top of the J of Javi, an accent, a descender were cut while they moved. Every word's
+   box is made larger by a margin it gives back, so its letters are inside and nothing moves on the page; the flying
+   words likewise. */
+.wd{padding:.28em .14em;margin:-.28em -.14em}
 .k{white-space:nowrap}
 .cas{font-family:'Libre Caslon Text',Georgia,serif}
 .g{color:var(--grey)}
-.fly{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;line-height:1;pointer-events:none;visibility:hidden;will-change:transform,opacity;z-index:5}
+.fly{position:absolute;left:0;top:0;padding:.3em .3em;transform-origin:0 0;white-space:nowrap;line-height:1;pointer-events:none;visibility:hidden;will-change:transform,opacity;z-index:5}
 /* Compositions. */
 .ttl{left:var(--m);bottom:9vh;white-space:nowrap;font:italic 400 100px/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em}
 .by{left:var(--m);top:calc(var(--m) + 92px);font:400 13px/1.5 Syne,sans-serif}
@@ -88,6 +93,8 @@ body{touch-action:none}
  .head{bottom:14vh}
  .col{left:var(--m)!important;right:var(--m);top:184px!important;max-width:none;font-size:17.5px;line-height:1.48}
  .camL{left:var(--m);top:24vh}
+ /* The small "The camera" stands above its paragraph, never over it. */
+ .c2{top:calc(24vh + 62px)!important}
  .devH{bottom:14vh}
  .facts{left:var(--m);right:var(--m);top:150px;max-width:none}
  .rec{left:var(--m);right:var(--m);top:196px;max-width:none}
@@ -215,7 +222,7 @@ function layout(){
  for(const b of BL){const ws=[...b.el.querySelectorAll('.wd')],tops=[];b.lines=[];
   for(const w of ws){const y=Math.round(w.getBoundingClientRect().top);let i=tops.findIndex(t=>Math.abs(t-y)<6);if(i<0){tops.push(y);i=tops.length-1;b.lines[i]=[]}b.lines[i].push(w)}
   const ord=tops.map((t,i)=>[t,i]).sort((a,c)=>a[0]-c[0]).map(x=>x[1]);b.lines=ord.map(i=>b.lines[i]);
-  b.lh=b.lines.length?(ws[0].getBoundingClientRect().height):20}
+  b.lh=b.lines.length?ink(ws[0]).height:20}
  // Where each travelling word starts and lands, and how its two faces sit in their own boxes.
  for(const f of FL){
   const ra=ink(f.A),rb=ink(f.B);f.ra=ra;f.rb=rb;
