@@ -14,7 +14,7 @@ export const DOORS={
 };
 export const ORDER=['work','about','archive','fragiles','contact'];
 
-export const TITLES={'no-es-un-lugar':'No es un lugar','just-ball':'Just Ball','for-hemma':'For Hemma','altius':'Altius',
+export const TITLES={'no-es-un-lugar':'It’s Not a Place','just-ball':'Just Ball','for-hemma':'For Hemma','altius':'Altius',
  'meet-cycle':'Meet Cycle','the-del-pieros':'The “del Piero’s”','where-dreams-find-their-way':'The Simple Act of Being'};
 
 // Her words, as they are on the site.

@@ -92,7 +92,9 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
   return {R,cap,title};
  }
  const left=kind==='left';
- const s=fit(hero,W*.64,H*1.08),hx=left?-W*.03:W*1.03-s.w;R[hero]={x:hx,y:-H*.04,...s};
+ // The picture stops at three quarters of the page: on a wide, low window it used to come down to the signature, and the
+ // title crossing its lower edge ran into the signature and Scroll.
+ const s=fit(hero,W*.64,H*.76),hx=left?-W*.03:W*1.03-s.w;R[hero]={x:hx,y:-H*.04,...s};
  const ch=H*.32,cw=ch*r(next);
  R[next]={x:left?hx+s.w:hx-cw,y:H-ch*.86,w:cw,h:ch};
  // The contents: a column of small prints, one against the next, on the far side, each with its title beside it.
