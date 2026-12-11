@@ -97,47 +97,48 @@ html.cr-web .j .lineup .cr,html.cr-syne .j .lineup .cr,html.cr-caslon .j .lineup
 <script type="module">
 import {insideFilm,track,step,ease,lerpRect} from '../film.js';
 
-// ---------- For Hemma. The Treatment's own sequence, with Mar's guide: the opening and the three passages, each still
-// with its moment of the film. 1, a small print beside her first words, the hands of Frame 51 under it. 2, the film
-// monumental, cut by the top, the right and the bottom of the page; the group hanging from the top against it and one
-// face standing on the bottom against it, her words between them. 3, a wide band cut by the right edge; her words beside
-// it, the dark and the open air side by side under it. 4, the film back to a print, in the corner; the two dancers large, the
-// group small. The masthead in full.
+// ---------- For Hemma. A dance film about the one inside the many, so the film itself changes scale against its
+// stills. 1, the Staff Pick as a headline; the film cut by the top and the right, the hands of Frame 51 under it. 2, the
+// individual within the group: the group of Frame 59 from the top to the bottom of the page, and the film laid on it, a
+// small square, one face among theirs. 3, close and wide: the film a band from edge to edge along the foot of the page;
+// above it one face held close (52, a tall crop) and the open air (56). 4, from the group to the encounter: the film the whole
+// page, her words in white inside it and the two dancers of Frame 68 laid on it like a print. The masthead in full.
 function forHemma(c){
- const {narrow,R,yb,spread,print,finish,at}=kit(c),{el}=c,[b0,b1,b2,b3]=c.content.beats;
+ const {narrow,R,Sq,yb,spread,print,finish,at}=kit(c),{el}=c,[b0,b1,b2,b3]=c.content.beats;
  const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
  const ph=w=>w*c.W/2.353/c.H,bot=e=>e?(e.offsetTop+e.offsetHeight)/c.H:0;
- // A still and its own moment of the film, under it (or over it, where the still is cut by the bottom of the page).
+ // A still and its own moment of the film: under it, over it (over=true), or beside it at its foot (over='side').
  const still=(d,b,i,x,y,w,h,f,over=false)=>{const n=name(b,i);if(!n)return null;const s=print(d,n,x,y,w,h,f),m=b.echoes[i].moment;
   if(m){const hh=h==null?w*c.W/s.ratio/c.H:h,side=over==='side',e=at(el('div','at',d),side?x+w+.02:x,over&&!side?y:y+hh,side?.2:w);c.moment(m,e);
    if(side)e.style.top=((y+hh)*c.H-e.offsetHeight)+'px';else if(over)e.style.top=(y*c.H-e.offsetHeight)+'px'}return s};
- const words=(d,b,cls,x,y,w)=>{if(!b?.text)return null;const e=at(el('div','say',d),x,y,w);el('p',cls,e,b.text);return e};
+ const words=(d,b,cls,x,y,w,box='say')=>{if(!b?.text)return null;const e=at(el('div',box,d),x,y,w);el('p',cls,e,b.text);return e};
  // The opening: its first sentence (the Staff Pick) as a headline, the rest under it.
- const opening=(d,b,x,y,w)=>{if(!b?.text)return null;const e=at(el('div','say',d),x,y,w),i=b.text.indexOf('. ')+1;
-  el('p','pull',e,b.text.slice(0,i));const r=el('p','lead',e,b.text.slice(i).trim());r.style.marginTop='.7em';return e};
+ const opening=(d,b,x,y,w,head='pull')=>{if(!b?.text)return null;const e=at(el('div','say',d),x,y,w),i=b.text.indexOf('. ')+1;
+  el('p',head,e,b.text.slice(0,i));const r=el('p','lead',e,b.text.slice(i).trim());r.style.marginTop='.7em';return e};
  let d,mast,K;
  if(!narrow){
-  const f1=R(.06,.16,.27),f4=R(.58,.56,.36);
+  const f1=R(.62,0,.38,.6),f2=Sq(.82,.36,.1),f3=R(0,.68,1,.32),full=R(0,0,1,1);
   K=[{s:0,R:c.F},
-   {s:1,R:f1},
-   // once her first words have gone up it crosses to the right, still small, before her next words arrive in the
-   // left column; there it becomes monumental
-   {s:1.5,R:f1},
-   {s:1.75,R:R(.36,.12,.27)},
-   {s:2,R:R(.36,0,.64,1),f:[.45,.42]},
-   {s:3,R:R(.36,.07,.64,.36),f:[.5,.42]},
-   {s:4,R:f4}];
-  // 1 — a small print beside her first words; the hands of Frame 51 under it
-  d=spread(1);words(d,b0,'lead',.47,.16,.4);still(d,b0,0,.13,yb(f1)+.12,.2);
-  // 2 — the film monumental; the group hanging from the top against it, one face standing on the bottom
-  d=spread(2);still(d,b1,0,.16,0,.2);{const h=ph(.14);still(d,b1,1,.22,1-h,.14,undefined,undefined,true)}
-  words(d,b1,'aside',.06,.24,.27);
-  // 3 — a band to the right edge, the width of the film's own side; her words beside it, and under it the dark and
-  // the open air side by side
-  d=spread(3);words(d,b2,'lead',.06,.08,.27);still(d,b2,0,.36,.52,.3);still(d,b2,1,.68,.52,.3);
-  // 4 — the film back to a print, in the corner; the two dancers large, the group small
-  d=spread(4);words(d,b3,'lead',.06,.16,.44);still(d,b3,1,.06,.6,.3);still(d,b3,0,.4,.78,.12);
-  K.push({s:5,R:R(.06,.14,.36)});
+   {s:1,R:f1,f:[.5,.42]},
+   {s:2,R:f2,f:[.42,.4]},
+   // it stays one face among theirs until her words of 3 are in place, then opens into a band along the foot of the page,
+   // from the right, away from her words
+   {s:2.85,R:f2,f:[.42,.4]},
+   {s:2.95,R:R(.52,.68,.48,.32),f:[.5,.42]},
+   {s:3,R:f3,f:[.5,.42]},
+   // it holds as a band until her words of 3 have gone, then takes the whole page
+   {s:3.5,R:f3,f:[.5,.42]},
+   {s:4,R:full,f:[.5,.45]},
+   {s:5,R:R(.06,.14,.36)}];
+  // 1 — the Staff Pick as a headline; the film cut by the top and the right, the hands of Frame 51 reaching up to it
+  // the headline measured by the height of the screen too, so that on a short one all her words stay on the page
+  d=spread(1);{const e=opening(d,b0,.06,.07,.52,'verse');if(e)e.firstChild.style.fontSize='clamp(36px,min(5.6vw,8.5vh),104px)'}still(d,b0,0,.62,yb(f1)+.04,.38,undefined,[.5,.3])
+  // 2 — the group from the top to the bottom of the page; the film laid on it, one face among theirs
+  d=spread(2);still(d,b1,0,.44,.1,.56,.9,[.55,.45],true);{const e=words(d,b1,'aside',.06,.08,.3);still(d,b1,1,.06,bot(e)+.05,.16,undefined,undefined,'side')}
+  // 3 — the film as wide as the page, along its foot; above it a face held close and the open air
+  d=spread(3);words(d,b2,'lead',.06,.08,.42);still(d,b2,0,.52,.12,.13,.4,[.5,.5],true);still(d,b2,1,.68,.12,.32,undefined,undefined,true);
+  // 4 — the whole page is the film; her words in white inside it, the two dancers laid on it
+  d=spread(4,c.over);words(d,b3,'pull',.06,.1,.4,'say lite');{const s=still(d,b3,0,.56,.12,.36);d.lastChild.classList?.add('lite')}
   d=spread(5);mast=at(el('div','mast',d),.47,.14,.47);
  }else{
   const band=R(0,0,1,.24),top=yb(band)+.03;
@@ -145,8 +146,10 @@ function forHemma(c){
    for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+.02),top,w);if(s)y=Math.max(y,top+w*c.W/s.ratio/c.H+.06)}
    words(d,b,'lead',.04,y+.03,.92)?.classList.add('voice')};
   K=[{s:0,R:c.F},{s:1,R:R(0,0,1,.26),f:[.5,.45]}];
-  [b1,b2,b3].forEach((b,i)=>{K.push({s:i+2,R:band,f:[i%2?.6:.4,.45]});page(i+2,b)});
-  K.push({s:5,R:R(0,0,1)});
+  [b1,b2].forEach((b,i)=>{K.push({s:i+2,R:band,f:[i%2?.6:.4,.45]});page(i+2,b)});
+  // the band holds until her words of 3 have gone, then the film takes the whole screen
+  K.push({s:3.6,R:band,f:[.6,.45]},{s:4,R:R(0,0,1,1),f:[.5,.45]},{s:5,R:R(0,0,1)});
+  d=spread(4,c.over);{still(d,b3,0,.04,.08,.6);d.lastChild.classList?.add('lite');words(d,b3,'lead',.04,.1+ph(.6)+.08,.92,'say voice lite')}
   // the hands of Frame 51 beside the headline, the rest of her words under both
   d=spread(1);{const y=.3,e=opening(d,b0,.04,y,.56);e?.classList.add('voice');still(d,b0,0,.63,y+.01,.33);
    const r=e.lastChild;e.removeChild(r);const f=at(el('div','say voice',d),.04,Math.max(bot(e),y+.01+.33*c.W/2.353/c.H)+.025,.92);f.append(r);r.style.marginTop='0'}
