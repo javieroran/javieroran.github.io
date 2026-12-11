@@ -368,78 +368,6 @@ function delPieros(c){
  return finish({K,mast,end:R=>({x:R.x,y:R.y+R.h+28})});
 }
 
-// ---------- The Simple Act of Being (Volkswagen). Mar's director's cut, told by her own poem: the opening and seven
-// pages of the visual guide, each a line of the poem with its moment of the film, her words where the guide has them,
-// and the stills that go with it. Eight pages, then the credits on the ninth.
-function simpleActOfBeing(c){
- const {narrow,R,Sq,yb,spread,print,credits,finish,at}=kit(c),B=c.content.beats,{el}=c;
- const [b0,b1,b2,b3,b4,b5,b6,b7]=B;
- // A beat with no words of Mar's of its own (only a line of the poem) has none to show.
- const own=b=>b?.text&&b.text!==b.quote?.text;
- const say=(d,b,cls,x,y,w)=>{if(!own(b))return null;const e=at(el('div','say',d),x,y,w);el('p',cls,e,b.text);if(b.by)el('p','by',e,b.by);return e};
- const quote=(e,b,cls)=>{const q=el('blockquote','',e);el('p',cls,q,b.quote.text);if(b.quote.by)el('cite','',q,b.quote.by);if(b.moment)c.moment(b.moment,e)};
- const voice=(d,b,cls,x,y,w)=>{if(!b?.quote)return null;const e=at(el('div','voice',d),x,y,w);quote(e,b,cls);return e};
- const both=(d,b,x,y,w)=>{if(!own(b))return voice(d,b,'pull',x,y,w);const e=at(el('div','say voice',d),x,y,w);el('p','lead',e,b.text);if(b.quote){const q=el('div','then',e);quote(q,b,'pull')}return e};
- const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
- const still=(d,b,i,x,y,w,h,f)=>{const n=name(b,i);return n?print(d,n,x,y,w,h,f):null};
- let d,mast,K;
- if(!narrow){
-  // The film keeps to one side of the page for several pages and changes side only from a page of pictures, whose
-  // things sit high and have gone before it arrives: so, scrolling, it never passes over Mar's words or her stills.
-  // Right for the opening, the car and the first glance; left for the characters, the poem and the pause; right again
-  // for the open air and the water. Its own side holds nothing else.
-  const h=(w,r=1.435)=>w*c.W/r/c.H,bot=e=>e?(e.offsetTop+e.offsetHeight)/c.H:0,g=.05;
-  // A row of stills from the top of a page; then its bottom.
-  const row=(d,b,x,y,ws,gap=.02)=>{let m=y;ws.forEach((w,i)=>{const s=still(d,b,i,x,y,w);if(s)m=Math.max(m,y+w*c.W/s.ratio/c.H);x+=w+gap});return m};
-  K=[{s:0,R:c.F},
-   {s:1,R:R(.58,0,.42,1),f:[.5,.4]},
-   {s:2,R:R(.67,.12,.29)},
-   {s:3,R:R(0,.6,.4,.4),f:[.5,.5]},
-   {s:4,R:R(0,0,.36,1),f:[.55,.45]},
-   {s:5,R:R(.04,.92-h(.28),.28)},
-   {s:6,R:R(0,0,.28)},
-   {s:7,R:R(.62,(1-h(.32))/2,.32)},
-   {s:8,R:R(.56,0,.44,1),f:[.5,.5]}];
-  // Set a block so that it ends at y.
-  const upTo=(e,y)=>{if(e)e.style.top=(y*c.H-e.offsetHeight)+'px';return e};
-  // A page with Mar's words: her stills one above the other in a narrow column, and beside them her words with the
-  // line of the poem under them; the film keeps its own side.
-  const three=(d,b,xs,ws,xt,wt,y0=.1)=>{let y=y0;(b?.echoes||[]).forEach((_,i)=>{const s=still(d,b,i,xs,y,ws);if(s)y+=ws*c.W/s.ratio/c.H+.03});
-   const e1=say(d,b,'lead',xt,y0,wt);voice(d,b,'pull',xt,(e1?bot(e1):y0)+g*.8,wt)};
-  let y;
-  d=spread(1);y=row(d,b0,.06,.1,[.3]);say(d,b0,'lead',.06,y+g,.4);
-  // Here the words come first and the stills after them: the film, going down to the next page, passes behind the
-  // stills (already gone by then) and never over the line of the poem.
-  d=spread(2);three(d,b1,.4,.18,.06,.31,.08);
-  d=spread(3);y=.92-h(.17);row(d,b2,.56,y,[.17,.17]);upTo(voice(d,b2,'pull',.56,.4,.36),y-g);
-  d=spread(4);three(d,b3,.42,.17,.63,.33);
-  d=spread(5);three(d,b4,.38,.2,.62,.32);
-  d=spread(6);y=bot(voice(d,b5,'pull',.36,.08,.54));row(d,b5,.36,y+g*.8,[.19,.19,.18]);
-  d=spread(7);three(d,b6,.06,.18,.28,.28);
-  // The swimmer large and the pool beside it, smaller, standing on the same line; the poem under them.
-  d=spread(8);y=.1+h(.28);still(d,b7,0,.06,.1,.28);still(d,b7,1,.36,y-h(.15),.15);voice(d,b7,'pull',.06,y+g,.44);
-  K.push({s:9,R:Sq(.64,.1,.3)});
-  d=spread(9);mast=credits(d,'sleeve',.06,.1,.52);
- }else{
-  // On a phone the film stays at the top as a band, the width of the screen, and the notes pass under it as they
-  // would under a screen; from one page to the next the picture only pans a little inside the band, left and right.
-  // Its controls sit inside it, so they never fall on a still. Under it: the page's stills in a row, then Mar's words
-  // with the line of the poem.
-  const band=R(0,0,1,.24),top=yb(band)+.03;
-  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>2?.293:.45,gap=n>2?.02:.02;let y=top;
-   for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+gap),top,w);if(s)y=Math.max(y,top+w*c.W/s.ratio/c.H)}
-   both(d,b,.04,y+.035,.92)};
-  K=[{s:0,R:c.F},{s:1,R:R(0,0,1,.46),f:[.5,.4]}];
-  [b1,b2,b3,b4,b5,b6,b7].forEach((b,i)=>{K.push({s:i+2,R:band,f:[i%2?.62:.38,.5]});page(i+2,b)});
-  K.push({s:9,R:Sq(.04,.05,.44)});
-  const h1=.5*c.W/1.435/c.H;
-  d=spread(1);still(d,b0,0,.04,.5,.5);say(d,b0,'lead',.04,.5+h1+.03,.92);
-  d=spread(9);mast=credits(d,'sleeve',.04,yb(Sq(.04,.05,.44))+.04,.92);
- }
- // ctlInside: its controls stay inside the picture also while it grows for the credits (read by the roll).
- return {...finish({K,mast,n:9,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
-}
-
 // ---------- Prototype: the credits roll over the film (?roll) ----------
 // The film's own journey is kept up to the last spread; there, instead of its credits page, the picture grows to fill
 // the room and everyone who made it rolls up over it at the pace of reading; then it goes home as always.
@@ -477,7 +405,7 @@ function rolling(c,make){
   }};
 }
 
-// ---------- The Simple Act of Being, second version (the first stays at ?vw=antigua). Each page has its own gesture.
+// ---------- The Simple Act of Being (Volkswagen). Mar's director's cut, told by her own poem. Each page has its own gesture.
 // The opening: her words large, the film a tall half of the page. Inside the journey: the film a modest print, the
 // road cut by two edges of the page. Small traces of a life: a line of the poem at the size of a title, the laugh cut
 // by the corner, the film low at the edge. A life beyond the frame: the film a slender column, the hand on the
@@ -485,7 +413,7 @@ function rolling(c,make){
 // cut by the corner. A moment allowed to last: silence, a small line and the river across the whole width. Wind,
 // light, open air: the sky cut by the corner. In the shape of water: the film takes the whole page and the last line
 // sits inside it.
-function simpleActOfBeingB(c){
+function simpleActOfBeing(c){
  const {narrow,R,Sq,yb,spread,print,credits,finish,at}=kit(c),B=c.content.beats,{el}=c;
  const [b0,b1,b2,b3,b4,b5,b6,b7]=B;
  const own=b=>b?.text&&b.text!==b.quote?.text;
@@ -540,7 +468,7 @@ function simpleActOfBeingB(c){
  return {...finish({K,mast,n:9,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
 }
 
-const FILMS={'altius':altius,'just-ball':justBall,'meet-cycle':meetCycle,'no-es-un-lugar':noEsUnLugar,'the-del-pieros':delPieros,'where-dreams-find-their-way':new URLSearchParams(location.search).get('vw')==='antigua'?simpleActOfBeing:simpleActOfBeingB};
+const FILMS={'altius':altius,'just-ball':justBall,'meet-cycle':meetCycle,'no-es-un-lugar':noEsUnLugar,'the-del-pieros':delPieros,'where-dreams-find-their-way':simpleActOfBeing};
 const root=document.getElementById('lab');
 // The credits are set in Syne regular (chosen from the prototype). ?credits=web, syne, caslon or now brings back
 // the prototype's picker to compare them.
