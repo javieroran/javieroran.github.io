@@ -18,7 +18,9 @@
    Fluency (Dec 2026): the words are no longer each a layer of their own (324 of them were), only the flying words
    are; and each composition holds still for a quarter of its stretch instead of 42%, so the wheel answers sooner.
    Scroll (Dec 2026): it felt slow and jerky. Less wheel per composition (speed 1.15), the page catches up with the hand
-   in 85 ms instead of 150, and between compositions a soft S with a short hold (14%), so it no longer stops and lurches. */
+   in 85 ms instead of 150, and between compositions a soft S with a short hold (14%), so it no longer stops and lurches.
+   And every gesture ends on a whole composition, going on the way it went (settle): it never rests half-way and then
+   creeps on with the trackpad's inertia. */
 :root{--black:#000;--white:#f6f5f2;--grey:#8b8b86;--inv:1}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--black);color:var(--white)}
 body{touch-action:none}
@@ -250,7 +252,7 @@ await fonts();
 build();layout();
 const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // Less wheel for each composition than About, and the page follows the hand closely.
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.15,lag:85});
+const J=journey({length:()=>LAST,draw,layout,marks,speed:1.15,lag:85,settle:true});
 document.querySelector('.rail')?.setAttribute('aria-label','Frágiles');
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
 window.raccord=J;
