@@ -72,15 +72,15 @@ export async function corte(opts={}){
  const hand=opts.hand||(()=>{});
  const root=opts.root||document.body;
  await catalog();
- const F=(slug,n,d,focus,o={})=>({...still(slug,n,{...o,focus}),d});
+ const F=(slug,n,d,focus,o={})=>({...still(slug,n,{...o,focus}),d,...(o.ink&&{ink:o.ink})});
  const P=(id,d,focus)=>({...photo(id),d,focus});
  const M=(k,d,focus)=>({...mar(k),d,focus});
  const S=[
   F('no-es-un-lugar','frame-29',1500,[.6,.4]),F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816]}),F('just-ball','frame-112',900,[.5,.5]),
-  F('altius','frame-17',800,[.62,.38]),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0}}),
+  F('altius','frame-17',800,[.62,.38],{ink:'w'}),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0}}),
   F('no-es-un-lugar','frame-21',1300,[.55,.4]),F('the-del-pieros','frame-146',600,[.62,.45]),F('just-ball','frame-111',650,[.4,.5]),
   F('altius','frame-13',800,[.5,.45]),F('the-del-pieros','frame-139',800,[.7,.45]),
-  F('for-hemma','frame-51',1400,[.5,.4],{size:[1920,816]}),
+  F('for-hemma','frame-51',1400,[.5,.4],{size:[1920,816],ink:'w'}),
   F('for-hemma','dance',380,[.5,.4],{size:[2048,873]}),
   F('where-dreams-find-their-way','frame-32',800,[.55,.45]),F('meet-cycle','frame-77',1100,[.5,.42],{cut:{l:.241,t:.04}}),
   M('img_8613',1700,[.45,.34]),M('a01',1200,[.45,.22]),M('a02',1000,[.45,.42]),M('img_5274',1400,[.5,.45]),
@@ -88,7 +88,7 @@ export async function corte(opts={}){
   P(16,1400,[.5,.45]),P(13,600,[.5,.5]),P(6,700,[.5,.4]),P(4,480,[.45,.5]),P(44,900,[.6,.5]),P(22,500,[.4,.5]),
   P(0,650,[.4,.5]),P(28,260,[.5,.55]),P(29,260,[.5,.55]),P(30,700,[.5,.55]),P(43,900,[.5,.4]),P(49,600,[.5,.5]),
   P(37,700,[.4,.5]),P(46,800,[.4,.6]),
-  {door:'fragiles',kind:'card',d:2600,html:`<p class="big">Frágiles</p><small>${WORDS.stage}</small>`,tone:'night'},
+  {door:'fragiles',kind:'card',d:2600,html:`<p class="big">Frágiles</p><small>${WORDS.stage}</small>`,tone:'night',named:true},
   {door:'fragiles',kind:'card',d:3400,html:`<p class="line">${WORDS.logline}</p>`,tone:'night'},
   {door:'fragiles',kind:'card',d:2400,html:`<p class="line">${WORDS.byline}</p><small>${WORDS.cima}</small>`,tone:'night'},
   {door:'contact',kind:'card',d:2600,html:`<p class="mail">${WORDS.email}</p><small>${WORDS.place}</small>`,tone:'day'},
@@ -146,7 +146,8 @@ export async function corte(opts={}){
   document.body.classList.toggle('light',inkOf(i));
   document.documentElement.style.setProperty('--ink',inkOf(i)?'#111':'#fff');
   word.textContent=DOORS[d].label;word.href=to(i);
-  word.style.visibility=s.kind==='card'&&opts.cards!==false?'hidden':'';
+  // A card whose own words are the door's name (Frágiles in Caslon) says it alone: the name in Syne would only repeat it.
+  word.style.visibility=s.kind==='card'&&(opts.cards!==false||s.named)?'hidden':'';
   links.forEach((a,k)=>a.toggleAttribute('aria-current',k===z));
   cap.innerHTML=s.kind==='film'?`<i>${s.title}</i>`:s.kind==='mar'?`Mar del Corral${credit[s.k]?`<span>${credit[s.k]}</span>`:''}`:s.kind==='photo'?`<span>Photograph by Mar</span>`:'';
   count.textContent=String(i+1).padStart(2,'0')+' / '+S.length;

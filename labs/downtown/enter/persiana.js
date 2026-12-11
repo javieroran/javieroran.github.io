@@ -75,7 +75,8 @@ export async function mirilla(o={}){
   f.ready=new Promise(r=>f.addEventListener('load',()=>setTimeout(r,200),{once:true}));
   f.ready.then(()=>f.classList.add('ready'));under.append(f);return f;
  }
- function room4(i){clearTimeout(loadT);loadT=setTimeout(()=>{if(!going)floor(C.to(i),i)},back?0:380)}
+ // (The edit can show its first shot before it has finished loading: then the room is made once it has.)
+ function room4(i){clearTimeout(loadT);loadT=setTimeout(()=>{if(!going&&C)floor(C.to(i),i)},back?0:380)}
  async function go(href,i){
   if(going)return;going=true;C.lock(true);document.body.classList.add('going');document.body.classList.remove('press');
   const f=floor(href,i);gate.classList.add('lifting');
@@ -107,7 +108,7 @@ export async function mirilla(o={}){
  C=await corte({cards:false,go,root:gate,tapAnywhere:o.tapAnywhere!==false,start:()=>back?.i??0,
   shown:i=>{setWord();ink?.apply(i);room4(i);o.shown?.(i)},fitted:()=>{setWord();if(C)ink?.apply(C.cur)}});
  ink=tinta({C,word});ink.apply(C.cur);
- if(back)down(back.i);
+ if(back)down(back.i);else room4(C.cur);
  addEventListener('pageshow',e=>{if(e.persisted&&going)down(C.cur)});
  return api;
 }

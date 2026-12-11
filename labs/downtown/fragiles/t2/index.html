@@ -16,7 +16,9 @@
    twice in Mar's note as Frágiles, and at the end it comes back to its full size. Read on a black page, at About's
    calm pace: the wheel, a finger or the keys, and the numbers at the bottom.
    Fluency (Dec 2026): the words are no longer each a layer of their own (324 of them were), only the flying words
-   are; and each composition holds still for a quarter of its stretch instead of 42%, so the wheel answers sooner. */
+   are; and each composition holds still for a quarter of its stretch instead of 42%, so the wheel answers sooner.
+   Scroll (Dec 2026): it felt slow and jerky. Less wheel per composition (speed 1.15), the page catches up with the hand
+   in 85 ms instead of 150, and between compositions a soft S with a short hold (14%), so it no longer stops and lurches. */
 :root{--black:#000;--white:#f6f5f2;--grey:#8b8b86;--inv:1}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--black);color:var(--white)}
 body{touch-action:none}
@@ -88,7 +90,7 @@ body{touch-action:none}
 <div class="stage" id="stage" aria-hidden="true"></div>
 <script type="module">
 import {T,EMAIL,MAILTO,chrome,fonts,reduced,clamp,t as tr,lang} from '../shared.js';
-import {journey,dwell} from '../../about/engine.js';
+import {journey} from '../../about/engine.js';
 
 const get=k=>tr(k.split('.').reduce((o,x)=>o[x],T));
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -205,6 +207,9 @@ function layout(){
  }
 }
 const lerp=(a,b,x)=>a+(b-a)*x,ss=x=>x*x*(3-2*x);
+// Each composition holds still for a seventh of its stretch, and the way between two is a soft S (not About's steeper
+// curve): the page never stops dead and then rushes, it keeps moving with the hand.
+const dwell=(t,hold)=>{const n=Math.floor(t),f=t-n;return n+ss(clamp((f-hold/2)/(1-hold)))};
 const eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x,eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 function setBlock(b,mode,p){
  if(mode==='off'){if(b.state!=='off'){b.el.style.visibility='hidden';b.state='off'}return}
@@ -218,7 +223,7 @@ function setBlock(b,mode,p){
 }
 function place(d,x,y,s,o){d.style.visibility=o>.001?'visible':'hidden';d.style.opacity=o.toFixed(3);d.style.transform=`translate3d(${(x-d.ox*s).toFixed(1)}px,${(y-d.oy*s).toFixed(1)}px,0) scale(${s.toFixed(4)})`}
 function draw(t){
- const dd=reduced?Math.round(t):dwell(t,.24),n=Math.min(Math.floor(dd),LAST),u=n>=LAST?0:dd-n;
+ const dd=reduced?Math.round(t):dwell(t,.14),n=Math.min(Math.floor(dd),LAST),u=n>=LAST?0:dd-n;
  for(const b of BL){const A=b.a<=n&&n<=b.b,B=b.a<=n+1&&n+1<=b.b;
   setBlock(b,u===0?(A?'on':'off'):A&&B?'on':A?'out':B?'in':'off',u)}
  // A word can end one flight and start the next: it is shown only where no flight has it in the air or elsewhere.
@@ -244,7 +249,8 @@ chrome();
 await fonts();
 build();layout();
 const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.6});
+// Less wheel for each composition than About, and the page follows the hand closely.
+const J=journey({length:()=>LAST,draw,layout,marks,speed:1.15,lag:85});
 document.querySelector('.rail')?.setAttribute('aria-label','Frágiles');
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
 window.raccord=J;

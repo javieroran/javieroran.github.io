@@ -98,7 +98,8 @@ export function tinta({C,word}){
   if(s.kind==='card')return;
   if(!read(i)){s.low?.addEventListener('load',()=>apply(i),{once:true});return}
   // The name first: its ink is the shot's ink, kept wherever another element could take either.
-  const lines=name((root.style.getPropertyValue('--ink').trim()==='#111'?'k':'w'));
+  // A shot may set the ink of its name itself (ink:'w' or 'k' in the edit): then the whole name is in that one ink.
+  const lines=s.ink?[...word.querySelectorAll('.ln')].map(ln=>{ln.textContent=ln.textContent;paint(ln,s.ink);return s.ink}):name((root.style.getPropertyValue('--ink').trim()==='#111'?'k':'w'));
   const base=lines[0];
   root.style.setProperty('--ink',base==='w'?'#fff':'#111');document.body.classList.toggle('light',base==='k');
   // The signature.

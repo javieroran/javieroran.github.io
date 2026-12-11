@@ -25,7 +25,8 @@ export function fonts(){
 
 import {ROUTES,switcher} from '../routes.js';
 
-export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true}){
+// lag: how long the page takes to catch up with the hand (ms); About keeps its calm 150.
+export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150}){
  let t=0,target=0,raf=0,last=0,L=length();
  const max=()=>L;
  // The page is never sent more than this far ahead of what it shows: a hard spin of the wheel cannot fly off.
@@ -33,7 +34,7 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true}
  const send=x=>{target=clamp(x,Math.max(0,t-LEAD),Math.min(max(),t+LEAD));run()};
  function tick(now){
   const dt=Math.min(64,now-(last||now));last=now;
-  const k=still?1:1-Math.exp(-dt/150);
+  const k=still?1:1-Math.exp(-dt/lag);
   t+=(target-t)*k;if(Math.abs(target-t)<.0004)t=target;
   draw(t);mark();
   raf=t===target?0:requestAnimationFrame(tick);if(!raf)last=0;
