@@ -40,7 +40,7 @@ async function read(slug){
 const BARS={'1920x1080':[0,.1222,1,.8778],'review-3':[0,.121,1,.879],'review-4':[0,.121,1,.879]};
 // The other films' stills: size, and the picture inside the file where it has bars (left, top, right, bottom, in pixels).
 const FRAMES={
- 'no-es-un-lugar':{_:[1920,1080,192,0,1727,1080],'10':[1920,1080,218,0,1726,1080],poster:[1536,1080],'selected-sin-bordes':[1595,1126]},
+ 'no-es-un-lugar':{_:[1920,1080,192,0,1727,1080],'10':[1920,1080,218,0,1726,1080],'frame-23':[1920,1080,214,0,1727,1080],'frame-28':[1920,1080],poster:[1536,1080],'selected-sin-bordes':[1595,1126]},
  'the-del-pieros':{_:[1920,1080,177,0,1736,1080],'19':[1920,1080],car:[1440,997],champion:[1440,997],embrace:[1440,997],poster:[1440,997]},
  'just-ball':{_:[1576,1080],whistle:[2048,1369]},
  'altius':{_:[1920,1080],slate:[2530,1320],frame:[1920,1012]},

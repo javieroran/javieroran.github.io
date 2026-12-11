@@ -285,29 +285,58 @@ function meetCycle(c){
  return finish({K,mast});
 }
 
-// ---------- No es un lugar. How much space she is allowed. A modest print, never a spectacle; her journey across the
-// café as a panorama; then the room closes in: the film narrows to a slit and the stills press against its edges.
-// For her last words the film takes the whole page, and her sentence sits inside it: she should be able to be
-// there. The credits run on as one paragraph.
+// ---------- No es un lugar. One café, and the journey of the woman across it, as Mar's guide tells it: the commission,
+// the café, who approaches and who interrupts, staying with her, the screen, and the crowd that gives the comments a
+// body. Six pages, then the credits on the seventh.
 function noEsUnLugar(c){
- const {narrow,R,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3,b4]=c.content.beats;
+ const {narrow,R,Sq,yb,spread,print,credits,finish,at}=kit(c),B=c.content.beats,{el}=c;
+ const [b0,b1,b2,b3,b4,b5]=B;
+ // Mar's words, the line under them on the opening, and the moment of the film they speak of.
+ const say=(d,b,x,y,w)=>{if(!b?.text)return null;const e=at(el('div','say',d),x,y,w);el('p','lead',e,b.text);if(b.by)el('p','by',e,b.by);if(b.moment)c.moment(b.moment,e);return e};
+ const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
+ const still=(d,b,i,x,y,w,h,f)=>{const n=name(b,i);return n?print(d,n,x,y,w,h,f):null};
+ const bot=e=>e?(e.offsetTop+e.offsetHeight)/c.H:0;
  let d,mast,K;
  if(!narrow){
-  K=[{s:0,R:c.F},{s:1,R:R(.06,.2,.34)},{s:2,R:R(0,.1,1,.44),f:[.5,.5]},{s:3,R:R(.44,0,.12,1),f:[.52,.45]},{s:4,R:R(0,0,1,1),f:[.5,.45]},{s:5,R:R(.06,.08,.22)}];
-  d=spread(1);words(d,b1,'lead',.5,.2,.4);print(d,'15',.76,.66,.18);
-  d=spread(2);words(d,b2,'lead',.06,.62,.44);print(d,'2',.62,.62,.2);
-  d=spread(3);words(d,b3,'lead',.06,.14,.32);print(d,'10',.56,.56,.26);print(d,'21',.24,.68,.2);
-  d=spread(4,c.over);words(d,b4,'lead',.06,.64,.4,'lite');
-  d=spread(5);mast=credits(d,'run',.32,.08,.62,', ');
+  // The film keeps to the right of the page all the way through the café, changing its size and its height, as the
+  // camera stays with her; Mar's words and her stills keep the left and are never crossed by it. At the end it stands
+  // whole again on the right, as at the opening, beside the crowd.
+  const h=w=>w*c.W/c.ratio/c.H;
+  // A column of stills, one above the other; then its bottom.
+  const stack=(d,b,x,w,y=.08)=>{(b?.echoes||[]).forEach((_,i)=>{const s=still(d,b,i,x,y,w);if(s)y+=w*c.W/s.ratio/c.H+.03});return y};
+  K=[{s:0,R:c.F},
+   {s:1,R:R(.58,0,.42,1),f:[.5,.45]},
+   {s:2,R:R(.66,.1,.3)},
+   {s:3,R:R(.64,.92-h(.32),.32)},
+   {s:4,R:R(.62,0,.38,1),f:[.5,.45]},
+   {s:5,R:R(.6,0,.4)},
+   {s:6,R:R(.7,0,.3,1),f:[.55,.45]}];
+  // The opening: her still as large as the room allows above her words (on a low window it gives way to them).
+  d=spread(1);{const e=say(d,b0,.06,0,.46),lim=Math.min(.9,1-84/c.H),r=1535/1080,w=Math.min(.3,(lim-.15-bot(e))*c.H*r/c.W);
+   still(d,b0,0,.06,.1,w);e.style.top=(.15+w*c.W/r/c.H)*c.H+'px'}
+  d=spread(2);say(d,b1,.06,.08,.34);stack(d,b1,.43,.15);
+  d=spread(3);stack(d,b2,.06,.15);say(d,b2,.25,.08,.35);
+  d=spread(4);say(d,b3,.06,.08,.34);stack(d,b3,.44,.16);
+  d=spread(5);stack(d,b4,.06,.18);say(d,b4,.28,.08,.3);
+  // The crowd: the largest still of the film, beside her words.
+  d=spread(6);still(d,b5,0,.06,.08,.24);say(d,b5,.34,.08,.32);
+  K.push({s:7,R:Sq(.64,.1,.3)});
+  d=spread(7);mast=credits(d,'run',.06,.08,.5,', ');
  }else{
-  K=[{s:0,R:c.F},{s:1,R:R(.04,.08,.6)},{s:2,R:R(0,.08,1,.4),f:[.5,.5]},{s:3,R:R(0,.4,1,.09),f:[.5,.45]},{s:4,R:R(0,0,1,1),f:[.45,.45]},{s:5,R:R(.04,.05,.5)}];
-  d=spread(1);words(d,b1,'lead',.04,yb(R(.04,.08,.6))+.04,.92);print(d,'15',.5,.66,.44);
-  d=spread(2);words(d,b2,'lead',.04,.54,.92);print(d,'2',.56,.84,.38);
-  d=spread(3);words(d,b3,'aside',.04,.05,.92);print(d,'21',0,.4-.42*c.W/1.42/c.H,.42);print(d,'10',.5,.49,.5);
-  d=spread(4,c.over);words(d,b4,'lead',.04,.62,.92,'lite');
-  d=spread(5);mast=credits(d,'run',.04,yb(R(.04,.05,.5))+.04,.92,', ');
+  // On a phone the film stays at the top as a band and the notes pass under it; from one page to the next the picture
+  // only pans a little inside the band. Its controls sit inside it.
+  const band=R(0,0,1,.24),top=yb(band)+.03;
+  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>2?.293:n>1?.45:.5;let y=top;
+   for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+.02),top,w);if(s)y=Math.max(y,top+w*c.W/s.ratio/c.H)}
+   const e=say(d,b,.04,y+.035,.92);e?.classList.add('voice')};
+  K=[{s:0,R:c.F},{s:1,R:R(0,0,1,.42),f:[.5,.45]}];
+  [b1,b2,b3,b4,b5].forEach((b,i)=>{K.push({s:i+2,R:band,f:[i%2?.6:.4,.45]});page(i+2,b)});
+  K.push({s:7,R:Sq(.04,.05,.5)});
+  const h1=.5*c.W/1.42/c.H;
+  d=spread(1);still(d,b0,0,.04,.46,.5);say(d,b0,.04,.46+h1+.03,.92)?.classList.add('voice');
+  d=spread(7);mast=credits(d,'run',.04,yb(Sq(.04,.05,.5))+.04,.92,', ');
  }
- return finish({K,mast,end:R=>({x:R.x,y:R.y+R.h+28})});
+ return {...finish({K,mast,n:7,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
 }
 
 // ---------- The Del Pieros. A father who has always been filmed, a daughter filmed for the first time. Her small and
