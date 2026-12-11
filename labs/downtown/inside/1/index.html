@@ -289,8 +289,8 @@ function meetCycle(c){
 // its own gesture. The commission: her words large, the film a modest print, the café cut by the edges of the page.
 // One café, several situations: the film as a panorama. Who approaches, who interrupts: the room closes in, the film
 // narrows to a slit hanging from the top and the stills press against its edges. Staying with her: her gaze as a
-// band across the whole page. From the room to the screen: the comment cut by the edge of the page, the film no
-// larger than a phone. Giving the comments a body: the film takes the whole page and her words sit inside it.
+// band across the whole page. From the room to the screen: the whole comment, emojis and all, against the edge of
+// the page; the film no larger than a phone. Giving the comments a body: the film takes the whole page and her words sit inside it.
 // The credits run on as one paragraph.
 function noEsUnLugar(c){
  const {narrow,R,Sq,yb,spread,print,credits,finish,at}=kit(c),{el}=c,[b0,b1,b2,b3,b4,b5]=c.content.beats;
@@ -319,7 +319,7 @@ function noEsUnLugar(c){
   // her gaze takes all the page that the words and the film leave free below them
   d=spread(4);{const e=say(d,b3,.06,.08,.37,'aside'),y=Math.min(.74,Math.max((e.offsetTop+e.offsetHeight)/c.H,yb(f4)+.08)+.07);
    still(d,b3,0,.49,.08,.2);still(d,b3,1,0,y,1,1-y,[.62,.55])}
-  d=spread(5);still(d,b4,1,0,0,.36,1,[.4,.55]);say(d,b4,.42,.1,.3);still(d,b4,0,.78,yb(f5)+.1,.16);
+  d=spread(5);still(d,b4,1,0,.1,.38,null,[.45,.5]);say(d,b4,.42,.1,.3);still(d,b4,0,.78,yb(f5)+.1,.16);
   d=spread(6,c.over);say(d,b5,.06,.08,.42,'lead','say lite');
   K.push({s:7,R:Sq(.64,.1,.3)});
   d=spread(7);mast=credits(d,'run',.06,.08,.5,', ');
