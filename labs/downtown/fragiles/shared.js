@@ -56,11 +56,11 @@ export function setLang(v){es=v;sessionStorage.setItem('fragiles-lang',es?'es':'
 // Text for a key, as a span that follows the language.
 export const say=(key,tag='span',cls='')=>`<${tag}${cls?` class="${cls}"`:''} data-t="${key}">${t(key.split('.').reduce((o,k)=>o[k],T))}</${tag}>`;
 
-// The signature (home) and the doors, Frágiles current, and the language switch.
+// The signature (home) and the doors, Frágiles current (and named in the page's language: Fragile, Frágiles), and the language switch.
 export function chrome(root=document.body){
  const top=document.createElement('header');top.className='chrome';
  top.innerHTML=`<a class="sign" href="${ROUTES.home}" aria-label="Mar del Corral, home"><span class="sig"></span></a>
- <nav aria-label="Site">${ORDER.map(d=>`<a href="${DOORS[d].href}"${d==='fragiles'?' aria-current="page"':''}>${DOORS[d].label}</a>`).join('')}</nav>
+ <nav aria-label="Site">${ORDER.map(d=>`<a href="${DOORS[d].href}"${d==='fragiles'?' aria-current="page" data-t="title"':''}>${DOORS[d].label}</a>`).join('')}</nav>
  <button class="lang" type="button" aria-label="English / Español"><b data-l="en">EN</b> / <b data-l="es">ES</b></button>`;
  root.append(top);
  top.querySelector('.lang').addEventListener('click',()=>setLang(!es));

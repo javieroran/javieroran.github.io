@@ -26,20 +26,12 @@ export function fonts(){
 import {ROUTES,switcher} from '../routes.js';
 
 // lag: how long the page takes to catch up with the hand (ms); About keeps its calm 150.
-// settle (Frágiles): when a gesture ends (the wheel and its inertia have stopped, or the finger has lifted), the page
-// goes on, in the direction it was going, to the next whole composition and rests there; it never stops between two.
-export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,settle=false}){
+export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150}){
  let t=0,target=0,raf=0,last=0,L=length();
  const max=()=>L;
  // The page is never sent more than this far ahead of what it shows: a hard spin of the wheel cannot fly off.
  const LEAD=1.15;
  const send=x=>{target=clamp(x,Math.max(0,t-LEAD),Math.min(max(),t+LEAD));run()};
- let dir=0,rest=0;
- const land=()=>{if(!settle)return;const n=Math.floor(target+1e-4),f=target-n;
-  // Within the composition's own hold (a little either side of it) it stays where it is: the last of the inertia
-  // never sends it on to the next one.
-  target=clamp(f<.12?n:f>.88?n+1:dir>0?n+1:n,0,max());run()};
- const later=()=>{if(!settle)return;clearTimeout(rest);rest=setTimeout(land,140)};
  function tick(now){
   const dt=Math.min(64,now-(last||now));last=now;
   const k=still?1:1-Math.exp(-dt/lag);
@@ -52,7 +44,7 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  // Wheel and trackpad, either axis.
  addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();
   const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-  if(d)dir=Math.sign(d);send(target+d/(innerHeight*speed));later()},{passive:false});
+  send(target+d/(innerHeight*speed))},{passive:false});
  // A finger, either axis: the page follows it, and a flick carries on a little.
  let touch=null;
  addEventListener('touchstart',e=>{const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:target,axis:null,v:0,at:performance.now(),last:0}},{passive:true});
@@ -60,9 +52,8 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
   if(!touch.axis&&Math.hypot(dx,dy)>8)touch.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(!touch.axis)return;
   e.preventDefault();const d=touch.axis==='x'?dx/innerWidth:dy/(innerHeight*.9),now=performance.now();
   touch.v=(d-touch.last)/Math.max(1,now-touch.at)*1000;touch.last=d;touch.at=now;
-  if(touch.last0!=null&&Math.abs(d-touch.last0)>1e-4)dir=Math.sign(d-touch.last0);touch.last0=d;clearTimeout(rest);
   target=clamp(touch.t+d,0,max());run()},{passive:false});
- addEventListener('touchend',()=>{if(touch?.axis){send(target+clamp(touch.v*.22,-.7,.7));if(settle){if(Math.abs(touch.v)>.05)dir=Math.sign(touch.v);land()}}touch=null},{passive:true});
+ addEventListener('touchend',()=>{if(touch?.axis)send(target+clamp(touch.v*.22,-.7,.7));touch=null},{passive:true});
  // Keys: chapter by chapter.
  const next=d=>{const m=marks.map(x=>x.at);const c=d>0?m.find(x=>x>target+.02):[...m].reverse().find(x=>x<target-.02);return c??(d>0?max():0)};
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
