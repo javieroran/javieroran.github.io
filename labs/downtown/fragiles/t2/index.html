@@ -260,7 +260,9 @@ await fonts();
 build();layout();
 const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // The wheel and the hand as in About: the same amount of wheel for a screen, the same calm catch-up.
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25});
+// On a phone the finger travels farther for each composition than in About, and a flick carries on less: the words are
+// seen on their way, not skipped.
+const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,touch:1.7,flick:.1});
 document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
 window.raccord=J;

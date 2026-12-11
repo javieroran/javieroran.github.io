@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Built from labs/downtown/view/1 by labs/downtown/integrar.py. Edit the lab, then run it again. -->
 <html lang="en"><head><meta charset="utf-8">
-<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=8612488db7","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=55d37cf708","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=a2650248cf","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=8f22f366cd","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/enter/persiana.js":"/labs/downtown/enter/persiana.js?v=4d39865ceb","/labs/downtown/enter/raccord.js":"/labs/downtown/enter/raccord.js?v=b521667a51","/labs/downtown/enter/tinta.js":"/labs/downtown/enter/tinta.js?v=fde280de51","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=4adb22f752","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=ba02d06e0c","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=158040bbff","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=0b0d4b93cc","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=f8e58a4a0b","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=71ad1a8b06","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=250c4a2669","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=516bd52bda","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=8019ffa681"}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"/labs/downtown/about/content.js":"/labs/downtown/about/content.js?v=8612488db7","/labs/downtown/about/engine.js":"/labs/downtown/about/engine.js?v=cf693fea78","/labs/downtown/archive/photos.js":"/labs/downtown/archive/photos.js?v=cac174a9ce","/labs/downtown/archive/world.js":"/labs/downtown/archive/world.js?v=3491ae8b90","/labs/downtown/contact/data.js":"/labs/downtown/contact/data.js?v=a2650248cf","/labs/downtown/core.js":"/labs/downtown/core.js?v=bbcf2b9e26","/labs/downtown/enter/corte.js":"/labs/downtown/enter/corte.js?v=8f22f366cd","/labs/downtown/enter/mirilla.js":"/labs/downtown/enter/mirilla.js?v=cb60f7c5a9","/labs/downtown/enter/persiana.js":"/labs/downtown/enter/persiana.js?v=4d39865ceb","/labs/downtown/enter/raccord.js":"/labs/downtown/enter/raccord.js?v=b521667a51","/labs/downtown/enter/tinta.js":"/labs/downtown/enter/tinta.js?v=fde280de51","/labs/downtown/entrance/doors.js":"/labs/downtown/entrance/doors.js?v=4adb22f752","/labs/downtown/fragiles/luz.js":"/labs/downtown/fragiles/luz.js?v=7ff4b53230","/labs/downtown/fragiles/shared.js":"/labs/downtown/fragiles/shared.js?v=ba02d06e0c","/labs/downtown/home/manifesto.js":"/labs/downtown/home/manifesto.js?v=158040bbff","/labs/downtown/home/score.js":"/labs/downtown/home/score.js?v=72c5dc4666","/labs/downtown/home/stage.js":"/labs/downtown/home/stage.js?v=56392cd4d8","/labs/downtown/inside/film.js":"/labs/downtown/inside/film.js?v=2fb1ed42d1","/labs/downtown/purple-pages/site.js":"/labs/downtown/purple-pages/site.js?v=f8e58a4a0b","/labs/downtown/purple-site/site.js":"/labs/downtown/purple-site/site.js?v=71ad1a8b06","/labs/downtown/purple/inside.js":"/labs/downtown/purple/inside.js?v=8f5f8e97d7","/labs/downtown/purple/open.js":"/labs/downtown/purple/open.js?v=c5dc722713","/labs/downtown/purple/purple.js":"/labs/downtown/purple/purple.js?v=4f6210aa7c","/labs/downtown/routes.js":"/labs/downtown/routes.js?v=250c4a2669","/labs/downtown/view/door.js":"/labs/downtown/view/door.js?v=7f9ed94209","/labs/downtown/view/reel.js":"/labs/downtown/view/reel.js?v=8019ffa681"}}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>View Films — Mar del Corral</title>
 <meta name="description" content="Mar del Corral — View Films. Director and writer based in Madrid, working worldwide.">
 <link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -47,6 +47,15 @@ import {titleSize} from '/labs/downtown/purple/purple.js';
 const HANG={'no-es-un-lugar':'left','just-ball':'right','for-hemma':'band','altius':'left','meet-cycle':'right','the-del-pieros':'band','where-dreams-find-their-way':'left'};
 const SIZE=[0,.2,.125,.08];// height of a print by its distance from the film in front
 
+// How tall a title stands when it wraps within a width, measured with the title's own type (cached).
+const TH=new Map();let probe=null;
+function titleHeight(text,T,room){
+ const k=text+'|'+Math.round(T)+'|'+Math.round(room);if(TH.has(k))return TH.get(k);
+ if(!probe){probe=document.createElement('p');probe.className='title ink vt';probe.setAttribute('aria-hidden','true');
+  probe.style.visibility='hidden';probe.innerHTML='<span class="t"></span>';document.getElementById('lab').append(probe)}
+ const t=probe.firstChild;t.style.fontSize=T+'px';t.style.width=room+'px';t.style.transform='none';t.textContent=text;
+ const h=t.getBoundingClientRect().height;TH.set(k,h);return h;
+}
 function spread(a,{W,H,narrow,films,N,mod,offset}){
  const m=narrow?16:Math.max(20,W*.02),T=titleSize(W,H,narrow),r=j=>RATIOS[films[j].slug];
  const R=[],cap=[];let title;
@@ -58,9 +67,14 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
   // the contents as a list of small prints with their titles.
   const flip=(a%2)===1;
   const s=fit(hero,W*1.08,H*.36);R[hero]={x:flip?W-s.w+W*.04:-W*.04,y:H*.075,...s};
-  const c=fit(next,W*.46,H*.13);R[next]={x:flip?m:W-m-c.w,y:R[hero].y+R[hero].h,...c};
   title={x:m,y:R[hero].y+R[hero].h-T*.55,room:W-2*m};
-  let y=Math.max(R[next].y+R[next].h+H*.05,H*.5);const h0=H*.058,y0=y;
+  // The companion no longer hangs from the picture's edge, where the title crosses it: it comes after the title (one
+  // line or two) and the client under it, so every title reads whole.
+  const below=title.y+titleHeight(films[hero].title,T,title.room)+T*.3+16.5*2+14;
+  // Everything stops above the signature: on a low screen the companion and the list grow smaller, not longer.
+  const floor=H-86,room=floor-below,ch=Math.max(40,Math.min(H*.12,room*.42));
+  const c=fit(next,W*.46,ch);R[next]={x:flip?m:W-m-c.w,y:below,...c};
+  let y=Math.max(R[next].y+R[next].h+H*.03,H*.5);const h0=Math.max(22,Math.min(H*.052,(floor-y)/3-5)),y0=y;
   // The contents, in the loop's order; the farthest film behind waits beyond the left edge, the farthest ahead below the page.
   for(const j of [mod(a-2),mod(a-1),mod(a+2)]){const h=h0,w=h*r(j);R[j]={x:m,y,w,h};cap[j]={x:m+h*2.4+12,y:y+h/2-7,o:1};y+=h+5}
   {const j=mod(a-3),w=h0*r(j);R[j]={x:-w-W*.6,y:y0,w,h:h0};cap[j]={x:-W,y:y0,o:1}}

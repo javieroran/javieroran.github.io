@@ -83,7 +83,9 @@ cp.addEventListener('click',()=>copy(current,cp));
 // Pointing at a person gives the page to them; leaving the list gives it back to Mar.
 page.querySelectorAll('.pe[data-mail]').forEach(a=>{
  const on=()=>set(a.dataset.mail,a.dataset.name);
- a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on()});a.addEventListener('focus',on)});
+ a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on()});a.addEventListener('focus',on);
+ // On a phone there is no pointing: a tap gives the page to that person as well, while their mail opens; it stays theirs.
+ a.addEventListener('click',on)});
 let back=0;page.querySelectorAll('.col').forEach(c=>{c.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;clearTimeout(back);back=setTimeout(()=>set(MAIL,''),350)});
  c.addEventListener('pointerenter',()=>clearTimeout(back))});
 page.addEventListener('focusout',e=>{if(!page.contains(e.relatedTarget)||!e.relatedTarget.matches('.pe[data-mail]'))set(MAIL,'')});

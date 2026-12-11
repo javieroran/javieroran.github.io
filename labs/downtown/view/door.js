@@ -414,10 +414,13 @@ export async function viewFilms(root,{view:makeView,build}){
   const unit=innerHeight*(target<1?1.4:target>1+S?Math.max(1.4,J?.speed||1):(J?.speed||1));
   target=clamp(target+d/unit,0,2+S);run();awake();
   clearTimeout(timer);timer=setTimeout(settle,160)},{passive:false});
- addEventListener('touchstart',e=>{if(open())touch={y:e.touches[0].clientY,t:target}},{passive:true});
- addEventListener('touchmove',e=>{if(!touch)return;const d=touch.y-e.touches[0].clientY;if(Math.abs(d)>6){e.preventDefault();dir=Math.sign(d)||dir;
-  const unit=innerHeight*(touch.t<1||touch.t>1+S?.9:(J?.speed||1)*.8);target=clamp(touch.t+d/unit,0,2+S);run()}},{passive:false});
- addEventListener('touchend',()=>{if(touch)settle();touch=null});
+ // A finger: inside the journey half a screen of finger is a screen of page (a phone is short), and a flick carries on.
+ addEventListener('touchstart',e=>{if(open())touch={y:e.touches[0].clientY,t:target,ly:e.touches[0].clientY,at:performance.now(),v:0}},{passive:true});
+ const tunit=t=>innerHeight*(t<1||t>1+S?.9:(J?.speed||1)*.45);
+ addEventListener('touchmove',e=>{if(!touch)return;const yy=e.touches[0].clientY,d=touch.y-yy;if(Math.abs(d)>6){e.preventDefault();dir=Math.sign(d)||dir;
+  const now=performance.now();touch.v=(touch.ly-yy)/Math.max(1,now-touch.at);touch.ly=yy;touch.at=now;
+  target=clamp(touch.t+d/tunit(touch.t),0,2+S);run()}},{passive:false});
+ addEventListener('touchend',()=>{if(touch){if(target>=1&&target<=1+S&&performance.now()-touch.at<80)target=clamp(target+clamp(touch.v*260/tunit(target),-1.2,1.2),1,1+S);settle()}touch=null});
  addEventListener('resize',async()=>{if(!open()||film<0)return;L.redraw();const keep=p;measure();enter();await journey();p=Math.min(keep,2+S);target=Math.min(target,2+S);if(jmode){jmode=false;intoJourney()}draw()});
  // Arriving from a frame of a film on the Home (/work/?film=for-hemma): that film is already in front, chosen, with
  // its title and client, and nothing opens; going in is the visitor's choice. The address keeps the film, so a reload

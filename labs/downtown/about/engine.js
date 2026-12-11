@@ -26,7 +26,8 @@ export function fonts(){
 import {ROUTES,switcher} from '../routes.js';
 
 // lag: how long the page takes to catch up with the hand (ms); About keeps its calm 150.
-export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150}){
+// touch: screens of finger for one unit of the page; flick: how far a flick carries on (About keeps .9 and .22).
+export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,touch:TU=.9,flick=.22}){
  let t=0,target=0,raf=0,last=0,L=length();
  const max=()=>L;
  // The page is never sent more than this far ahead of what it shows: a hard spin of the wheel cannot fly off.
@@ -50,10 +51,10 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  addEventListener('touchstart',e=>{const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:target,axis:null,v:0,at:performance.now(),last:0}},{passive:true});
  addEventListener('touchmove',e=>{if(!touch||e.touches.length>1)return;const p=e.touches[0],dx=touch.x-p.clientX,dy=touch.y-p.clientY;
   if(!touch.axis&&Math.hypot(dx,dy)>8)touch.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(!touch.axis)return;
-  e.preventDefault();const d=touch.axis==='x'?dx/innerWidth:dy/(innerHeight*.9),now=performance.now();
+  e.preventDefault();const d=touch.axis==='x'?dx/(innerWidth*TU/.9):dy/(innerHeight*TU),now=performance.now();
   touch.v=(d-touch.last)/Math.max(1,now-touch.at)*1000;touch.last=d;touch.at=now;
   target=clamp(touch.t+d,0,max());run()},{passive:false});
- addEventListener('touchend',()=>{if(touch?.axis)send(target+clamp(touch.v*.22,-.7,.7));touch=null},{passive:true});
+ addEventListener('touchend',()=>{if(touch?.axis)send(target+(performance.now()-touch.at<90?clamp(touch.v*flick,-flick*3.2,flick*3.2):0));touch=null},{passive:true});
  // Keys: chapter by chapter.
  const next=d=>{const m=marks.map(x=>x.at);const c=d>0?m.find(x=>x>target+.02):[...m].reverse().find(x=>x<target-.02);return c??(d>0?max():0)};
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
