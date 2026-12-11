@@ -78,8 +78,8 @@ export async function corte(opts={}){
  const S=[
   F('no-es-un-lugar','frame-29',1500,[.6,.4]),F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816]}),F('just-ball','frame-112',900,[.5,.5]),
   F('altius','frame-17',800,[.62,.38]),F('for-hemma',38,380,[.5,.4]),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0}}),
-  F('no-es-un-lugar','frame-21',1300,[.55,.4]),F('the-del-pieros',30,600,[.55,.4]),F('just-ball','frame-111',650,[.4,.5]),
-  F('altius','frame-13',800,[.5,.45]),
+  F('no-es-un-lugar','frame-21',1300,[.55,.4]),F('the-del-pieros','frame-146',600,[.62,.45]),F('just-ball','frame-111',650,[.4,.5]),
+  F('altius','frame-13',800,[.5,.45]),F('the-del-pieros','frame-139',800,[.7,.45]),
   F('for-hemma','frame-51',1400,[.5,.4],{size:[1920,816]}),F('where-dreams-find-their-way','frame-45',750,[.5,.35]),
   F('for-hemma','dance',380,[.5,.4],{size:[2048,873]}),F('no-es-un-lugar',3,900,[.55,.42]),
   F('where-dreams-find-their-way','frame-32',800,[.55,.45]),F('meet-cycle','frame-77',1100,[.5,.42],{cut:{l:.241,t:.04}}),

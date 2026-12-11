@@ -383,28 +383,41 @@ function noEsUnLugar(c){
  return {...finish({K,mast,n:7,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
 }
 
-// ---------- The Del Pieros. A father who has always been filmed, a daughter filmed for the first time. Her small and
-// him large; the looks between them as a monumental crop; the day as a triptych, house, car, stadium, with the film
-// as the drive in the middle; then the team, and room for her game. The credits as a line-up on one axis.
+// ---------- The Del Pieros. A father who has always been filmed, a daughter filmed for the first time, with Mar's guide.
+// 1, Dorotea leaving home as a column cut by the top of the page, between her first words and her father kneeling to
+// help her, lower down; the film small above him. 2, her smile as a band across the whole top of the page; under it the
+// words, her laugh in the car and the film, small. 3, the day as a triptych from edge to edge: the car, the film as the
+// drive in the middle, the stadium. The credits as a line-up on one axis.
 function delPieros(c){
- const {narrow,R,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3,b4]=c.content.beats;
+ const {W,H,narrow,R,yb,spread,print,credits,finish,at}=kit(c),{el}=c,[b0,b1,b2]=c.content.beats;
+ const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
+ // A still and its own moment of the film: under it, or at a place of its own ([x,y]).
+ const still=(d,b,i,x,y,w,h,f,own)=>{const n=name(b,i);if(!n)return null;const s=print(d,n,x,y,w,h,f),m=b.echoes[i].moment;
+  if(m){const hh=h==null?w*W/s.ratio/H:h,e=own?at(el('div','at',d),own[0],own[1],.3):at(el('div','at',d),x,y+hh,w);c.moment(m,e)}return s};
+ // Her words; vh also measures the type by the height of the screen, so that on a low one they stay on it.
+ const words=(d,b,x,y,w,vh,box='say')=>{if(!b?.text)return null;const e=at(el('div',box,d),x,y,w),p=el('p','lead',e,b.text);
+  if(vh)p.style.fontSize=`clamp(16px,min(2vw,${vh}vh),34px)`;if(b.moment)c.moment(b.moment,e);return e};
  let d,mast,K;
  if(!narrow){
-  K=[{s:0,R:c.F},{s:1,R:R(.62,.08,.32)},{s:2,R:R(0,0,.62,1),f:[.45,.42]},{s:3,R:R(1/3,.14,1/3,.5),f:[.5,.45]},{s:4,R:R(.06,.5,.38)},{s:5,R:R(.06,.1,.26)}];
-  d=spread(1);print(d,'2',.06,.1,.16);words(d,b1,'pull',.06,.58,.52);
-  d=spread(2);words(d,b2,'lead',.68,.12,.27);print(d,'17',.68,.68,.2);
-  d=spread(3);print(d,'5',0,.14,1/3,.5);print(d,'25',2/3,.14,1/3,.5);words(d,b3,'lead',.06,.7,.5);
-  d=spread(4);print(d,'embrace',.5,.08,.44);words(d,b4,'aside',.06,.12,.34);
-  d=spread(5);mast=credits(d,'lineup',.36,.1,.58);
+  K=[{s:0,R:c.F},{s:1,R:R(.74,.1,.2)},{s:2,R:R(.84,.6,.14)},{s:3,R:R(1/3,.06,1/3,.44),f:[.5,.45]},{s:4,R:R(.06,.1,.26)}];
+  // 1 — Dorotea leaving home, a column cut by the top; her father kneeling, lower; the film small above him
+  d=spread(1);words(d,b0,.06,.1,.36,3.4);still(d,b0,0,.46,0,.24,.86,[.5,.5],[.46,.88]);still(d,b0,1,.74,.54,.22);
+  // 2 — her smile across the whole top of the page; the words, her laugh and the film under it
+  d=spread(2);still(d,b1,0,0,0,1,.5,[.45,.28],[.06,.52]);words(d,b1,.06,.58,.5,3);still(d,b1,1,.6,.6,.2);
+  // 3 — the day from edge to edge: the car, the film as the drive, the stadium; the words under the film
+  d=spread(3);still(d,b2,0,0,.06,1/3,.44,[.5,.5],[.06,.52]);still(d,b2,1,2/3,.06,1/3,.44,[.5,.5],[2/3+.03,.52]);words(d,b2,1/3,.6,.6,3.2);
+  d=spread(4);mast=credits(d,'lineup',.36,.1,.58);
  }else{
-  K=[{s:0,R:c.F},{s:1,R:R(.3,.06,.64)},{s:2,R:R(0,0,1,.46),f:[.45,.42]},{s:3,R:R(1/3,.1,1/3,.28),f:[.5,.45]},{s:4,R:R(.04,.56,.6)},{s:5,R:R(.04,.05,.5)}];
-  d=spread(1);print(d,'2',.04,.36,.3);words(d,b1,'pull',.04,.56,.92);
-  d=spread(2);words(d,b2,'aside',.04,.5,.92);print(d,'17',.52,.82,.42);
-  d=spread(3);print(d,'5',0,.1,1/3,.28);print(d,'25',2/3,.1,1/3,.28);words(d,b3,'lead',.04,.44,.92);
-  d=spread(4);print(d,'embrace',.3,.06,.64);words(d,b4,'aside',.04,.32,.92);
-  d=spread(5);mast=credits(d,'lineup',.04,yb(R(.04,.05,.5))+.04,.92);
+  const band=R(0,0,1,.24),top=yb(band)+.03;
+  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>1?.45:.6;let y=top;
+   for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+.02),top,w);if(s)y=Math.max(y,top+w*W/s.ratio/H+.06)}
+   words(d,b,.04,y+.03,.92,2.6)?.classList.add('voice')};
+  K=[{s:0,R:c.F}];
+  [b0,b1,b2].forEach((b,i)=>{K.push({s:i+1,R:band,f:[.5,.45]});page(i+1,b)});
+  K.push({s:4,R:R(.04,.05,.5)});
+  d=spread(4);mast=credits(d,'lineup',.04,yb(R(.04,.05,.5))+.04,.92);
  }
- return finish({K,mast,end:R=>({x:R.x,y:R.y+R.h+28})});
+ return {...finish({K,mast,n:4,inside:narrow?()=>true:null,end:R=>({x:R.x,y:R.y+R.h+28})}),ctlInside:narrow};
 }
 
 // ---------- Prototype: the credits roll over the film (?roll) ----------
