@@ -21,7 +21,7 @@ PAGES = [
     ('enter/1b-p', '', 'Mar del Corral — Director & Writer', 'Mar del Corral — Director & Writer. ' + DESC, CARD, 'Mar del Corral — director & writer'),
     ('view/1', 'work', 'View Films — Mar del Corral', 'Mar del Corral — View Films. ' + DESC, CARD, 'Mar del Corral — films'),
     ('about/3', 'about', 'About — Mar del Corral', 'Mar del Corral — About. ' + DESC, CARD, 'Mar del Corral — director & writer'),
-    ('archive/2', 'archive', 'Archive — Mar del Corral', 'Mar del Corral — Archive. ' + DESC, CARD, 'Mar del Corral — photographs'),
+    ('archive/2', 'archive', 'Photo — Mar del Corral', 'Mar del Corral — Photo. ' + DESC, CARD, 'Mar del Corral — photographs'),
     ('fragiles/t2', 'fragiles', 'Fragile — A Feature Film by Mar del Corral',
      'One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl. '
      'A feature film in development by Mar del Corral, selected for CIMA Impulsa VII.',

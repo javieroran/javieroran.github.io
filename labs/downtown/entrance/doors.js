@@ -8,7 +8,7 @@ import {ALT} from '/labs/downtown/home/manifesto.js';
 export const DOORS={
  work:{label:'View Films',href:ROUTES.work},
  about:{label:'About',href:ROUTES.about},
- archive:{label:'Archive',href:ROUTES.archive},
+ archive:{label:'Photo',href:ROUTES.archive},
  fragiles:{label:'Fragile',href:ROUTES.fragiles},
  contact:{label:'Contact',href:ROUTES.contact},
 };
