@@ -232,29 +232,50 @@ function altius(c){
  return finish({K,mast,end:R=>({x:R.x,y:R.y+R.h+28})});
 }
 
-// ---------- Just Ball. Energy and play: the film is never still in one place. Beside her first words, then cut by
-// two edges of the page as the Steadicam follows the children; the ground of the pitch along the bottom under her
-// sentence as a headline; Mar's two picture-only beats as a spread of play at very different scales. The credits
-// are the team sheet, passing under the film as a band across the top.
+// ---------- Just Ball. Ashley and the children of the pitch, in the warm light of the end of the day, with Mar's guide.
+// The film is never still in one place, and its size answers the stills: small where a still is large, large where
+// they are small. 1, Ashley looking at us, cut by the top and the right, as tall as the page; the film small under her
+// first words. 2, the classroom: the film large in the corner of the page; under it, the girl who speaks and the one who
+// listens at the same size, looking at each other. 3, the camera that follows them: the film as the pitch along the
+// whole bottom of the page; above it, the girls running hand in hand and the trainer's whistle. 4, the fence: the girl
+// behind it as tall as the page; the film small beside the huddle. 5, the shirt: the film as tall as the page on the
+// right; the younger girl lifting her shirt, small under the words. The credits are the team sheet, passing under the
+// film as a band across the top.
 function justBall(c){
- const {narrow,R,yb,spread,words,print,credits,finish}=kit(c),[b1,b2,b3]=c.content.beats;
+ const {W,H,narrow,R,yb,spread,print,credits,finish,at}=kit(c),{el}=c,[b0,b1,b2,b3,b4]=c.content.beats;
+ const name=(b,i=0)=>b?.echoes?.[i]?.src.split('/').pop().replace('.webp','');
+ // A still and its own moment of the film: under it, or at a place of its own ([x,y]).
+ const still=(d,b,i,x,y,w,h,f,own)=>{const n=name(b,i);if(!n)return null;const s=print(d,n,x,y,w,h,f),m=b.echoes[i].moment;
+  if(m){const hh=h==null?w*W/s.ratio/H:h,e=own?at(el('div','at',d),own[0],own[1],.3):at(el('div','at',d),x,y+hh,w);c.moment(m,e)}return s};
+ // Her words, and under them the moment she points to; vh also measures the type by the height of the screen.
+ const SIZE={lead:[16,2,34],aside:[15,1.45,24]};
+ const words=(d,b,cls,x,y,w,vh,box='say')=>{if(!b?.text)return null;const e=at(el('div',box,d),x,y,w),p=el('p',cls,e,b.text);
+  if(vh){const [lo,vw,hi]=SIZE[cls];p.style.fontSize=`clamp(${lo}px,min(${vw}vw,${vh}vh),${hi}px)`}if(b.moment)c.moment(b.moment,e);return e};
  let d,mast,K;
  if(!narrow){
-  K=[{s:0,R:c.F},{s:1,R:R(.5,.12,.44)},{s:2,R:R(0,.2,.6,.8),f:[.5,.45]},{s:3,R:R(0,.56,1,.44),f:[.5,.6]},{s:4,R:R(.42,.3,.26)},{s:5,R:R(0,0,1,.3),f:[.5,.55]}];
-  d=spread(1);words(d,b1,'lead',.06,.14,.36);print(d,'1',.06,.62,.2);
-  d=spread(2);words(d,b2,'aside',.66,.12,.28);print(d,'3',.66,.58,.22);
-  d=spread(3);words(d,b3,'pull',.06,.1,.66);print(d,'entrenador_01',.76,.1,.18);
-  d=spread(4);print(d,'5',0,0,.36,1,[.5,.4]);print(d,'8',.74,.08,.2);
-  d=spread(5);mast=credits(d,'sheet',.06,.36,.88);
+  K=[{s:0,R:c.F},{s:1,R:R(.06,.6,.26)},{s:2,R:R(0,0,.56,.54),f:[.5,.45]},{s:3,R:R(0,.56,1,.44),f:[.5,.55]},{s:4,R:R(.48,.6,.2)},{s:5,R:R(.46,0,.54,1),f:[.5,.45]},{s:6,R:R(0,0,1,.3),f:[.5,.55]}];
+  // 1 — Ashley as tall as the page, cut by the top and the right; the film small under her first words
+  d=spread(1);words(d,b0,'lead',.06,.12,.38,3.4);still(d,b0,0,.52,0,.48,.88,[.22,.42],[.52,.9]);
+  // 2 — the film large in the corner; the girl who speaks and the one who listens, looking at each other
+  d=spread(2);words(d,b1,'lead',.62,.1,.32,3.6);still(d,b1,0,.14,.64,.18);still(d,b1,1,.35,.64,.18);
+  // 3 — the film is the pitch along the bottom; the girls running hand in hand, the trainer's whistle
+  d=spread(3);words(d,b2,'lead',.06,.08,.4,3.4);still(d,b2,0,.52,.08,.24);still(d,b2,1,.79,.2,.15);
+  // 4 — the girl behind the fence as tall as the page; the film small beside the huddle
+  d=spread(4);still(d,b3,0,0,0,.4,.88,[.5,.45],[.22,.9]);words(d,b3,'lead',.48,.1,.44,3.6);still(d,b3,1,.72,.6,.22);
+  // 5 — the film as tall as the page; the younger girl lifting her shirt, small under the words
+  d=spread(5);words(d,b4,'lead',.06,.1,.34,3.4);still(d,b4,0,.2,.58,.2);
+  d=spread(6);mast=credits(d,'sheet',.06,.36,.88);
  }else{
-  K=[{s:0,R:c.F},{s:1,R:R(.2,.07,.8)},{s:2,R:R(0,0,.84,.5),f:[.5,.45]},{s:3,R:R(0,.66,1,.34),f:[.5,.6]},{s:4,R:R(.38,.5,.56)},{s:5,R:R(0,0,1,.22),f:[.5,.55]}];
-  d=spread(1);words(d,b1,'lead',.04,yb(R(.2,.07,.8))+.04,.92);print(d,'1',.04,.72,.44);
-  d=spread(2);words(d,b2,'aside',.04,.53,.92);print(d,'3',.5,.83,.44);
-  d=spread(3);words(d,b3,'pull',.04,.08,.92);print(d,'entrenador_01',.58,.44,.36);
-  d=spread(4);print(d,'5',0,0,.62,.55,[.5,.4]);print(d,'8',.04,.8,.34);
-  d=spread(5);mast=credits(d,'sheet',.04,.26,.92);
+  const band=R(0,0,1,.24),top=yb(band)+.03;
+  const page=(i,b)=>{d=spread(i);const n=b?.echoes?.length||0,w=n>1?.45:.6;let y=top;
+   for(let k=0;k<n;k++){const s=still(d,b,k,.04+k*(w+.02),top,w);if(s)y=Math.max(y,top+w*W/s.ratio/H+.06)}
+   words(d,b,'lead',.04,y+.03,.92)?.classList.add('voice')};
+  K=[{s:0,R:c.F}];
+  [b0,b1,b2,b3,b4].forEach((b,i)=>{K.push({s:i+1,R:band,f:[.5,.5]});page(i+1,b)});
+  K.push({s:6,R:R(0,0,1,.22),f:[.5,.55]});
+  d=spread(6);mast=credits(d,'sheet',.04,.26,.92);
  }
- return finish({K,mast});
+ return {...finish({K,mast,n:6,inside:narrow?()=>true:null}),ctlInside:narrow};
 }
 
 // ---------- Meet Cycle. Faces and words, in black and white, with Mar's guide. 1, the hands of Kenny across the whole
