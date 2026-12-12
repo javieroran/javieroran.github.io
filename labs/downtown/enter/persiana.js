@@ -91,7 +91,9 @@ export async function mirilla(o={}){
   going=true;C.lock(true);document.body.classList.add('going');gate.classList.add('lifting');
   const to=H()+60;set(to);
   const f=under.querySelector('iframe')||floor(back?.from||C.to(i),i);
-  await Promise.race([f.ready,new Promise(r=>setTimeout(r,1500))]);
+  // Back by the browser, the page left is still in its cache and is waited for; back by a link, the gate does not
+  // wait for it to load (there would be a blank page first): it comes down at once.
+  if(!back?.from)await Promise.race([f.ready,new Promise(r=>setTimeout(r,1500))]);
   await tween(1000,u=>set(to*Math.pow(1-u,3)));
   set(0);gate.classList.remove('lifting');
   going=false;document.body.classList.remove('going');C.lock(false);room4(C.cur);
