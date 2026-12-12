@@ -5,14 +5,26 @@
 //    the visitor left it on; the page stays as it is while it loads.
 //  - It falls as Persiana's does (slowing near the ground), with the same shadow under its edge.
 //  - Arriving, the Home starts on the shot the falling one was showing, with nothing more to come down (persiana.js).
+//  - But when the visitor came to this page straight from the Home, the name takes them back exactly as the browser's
+//    back does: to the Home as it was left, on its shot, its blind coming down over this page (persiana.js). Every
+//    entry this page adds to the history (a film opened in View Films) records how far it is from the page's first.
 const ID='mdc-drop';
 let busy=false;
+if(window.top===window&&location.pathname!=='/'){
+ const r=document.referrer?new URL(document.referrer):null,s=history.state||{};
+ if(s.mdcI===undefined)history.replaceState({...s,mdcI:0,mdcHome:!!(r&&r.origin===location.origin&&r.pathname==='/')},'');
+ const mine=()=>({mdcI:history.state?.mdcI??0,mdcHome:!!history.state?.mdcHome});
+ const push=history.pushState.bind(history),rep=history.replaceState.bind(history);
+ history.pushState=(st,...a)=>{const m=mine();return push({...(st||{}),mdcI:m.mdcI+1,mdcHome:m.mdcHome},...a)};
+ history.replaceState=(st,...a)=>rep({...(st||{}),...mine()},...a);
+}
 addEventListener('click',e=>{
  if(busy||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  if(window.top!==window||location.pathname==='/')return;
  const a=e.target.closest?.('a[href]');if(!a||(a.target&&a.target!=='_self'))return;
  const u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname!=='/')return;
- e.preventDefault();busy=true;fall(u);
+ e.preventDefault();busy=true;
+ if(history.state?.mdcHome)history.go(-((history.state.mdcI||0)+1));else fall(u);
 });
 async function fall(u){
  const to=innerHeight+60;
