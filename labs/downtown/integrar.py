@@ -13,7 +13,7 @@ import os, re, html, json, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = 'https://javieroran.github.io'
-CARD = SITE + '/media/social/site-card.jpg'
+CARD = SITE + '/media/social/home-card.jpg'
 DESC = 'Director and writer based in Madrid, working worldwide.'
 
 PAGES = [
