@@ -8,7 +8,7 @@ export const T={
  kicker:['Feature film in development','Largometraje en desarrollo'],
  title:['Fragile','Frágiles'],
  logline:['One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl.','Una noche de verano en Usera, Madrid, Léonie y Javi se encuentran al cuidado de una niña.'],
- author:['Written and directed by Mar del Corral','Escrita y dirigida por Mar del Corral'],
+ author:['A film by Mar del Corral','Una película de Mar del Corral'],
  encounter:['The encounter','El encuentro'],
  people:[
   [['Léonie','Léonie'],['An undocumented Ivorian woman.','Una mujer marfileña sin papeles.']],

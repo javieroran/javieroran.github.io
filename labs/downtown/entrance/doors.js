@@ -24,7 +24,7 @@ export const WORDS={
  inhabit:A.statement[0].split('. ')[1],
  attention:A.statement[5],
  logline:ES?'Una noche de verano en Usera, Madrid, Léonie y Javi se encuentran al cuidado de una niña.':'One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl.',
- byline:ES?'Escrita y dirigida por Mar del Corral':'Written and directed by Mar del Corral',
+ byline:ES?'Una película de Mar del Corral':'A film by Mar del Corral',
  stage:ES?'Largometraje en desarrollo':'Feature film in development',
  cima:ES?'Seleccionada en CIMA Impulsa — VII edición, 2026–2027.':'Selected for CIMA Impulsa — 7th Edition, 2026–2027.',
  email:'hello@mardelcorral.com',
