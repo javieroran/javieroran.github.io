@@ -43,7 +43,7 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  function run(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
 
  // Wheel and trackpad, either axis.
- addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();
+ addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();halt();
   const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
   if(manual)return;if(step){wheelStep(d);return}
   send(target+d/(innerHeight*speed))},{passive:false});
@@ -61,7 +61,7 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  function by(d){hand?.();go(Math.round(gliding?gTo:target)+d)}
  // A finger, either axis: the page follows it, and a flick carries on a little.
  let touch=null;
- addEventListener('touchstart',e=>{if(manual)return;const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:target,axis:null,v:0,at:performance.now(),last:0}},{passive:true});
+ addEventListener('touchstart',e=>{if(manual)return;halt();const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:target,axis:null,v:0,at:performance.now(),last:0}},{passive:true});
  addEventListener('touchmove',e=>{if(!touch||e.touches.length>1)return;const p=e.touches[0],dx=touch.x-p.clientX,dy=touch.y-p.clientY;
   if(!touch.axis&&Math.hypot(dx,dy)>8)touch.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(!touch.axis)return;
   if(step){e.preventDefault();touch.d=touch.axis==='x'?dx:dy;return}
@@ -78,6 +78,10 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
   else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:max())}});
  // A chosen chapter is reached by a glide, at most two screens a second.
  let glide=0,gliding=false,gTo=0;
+ // A chosen chapter is a glide that speeds up as it goes; the hand takes the page back at once. A turn of the wheel, a
+ // finger or a press anywhere but on the numbers stops the glide where it is, and from there the page is the hand's.
+ function halt(){if(!gliding||step)return;cancelAnimationFrame(glide);gliding=false;target=t;mark()}
+ addEventListener('pointerdown',e=>{if(!e.target.closest?.('.rail'))halt()},{passive:true});
  // In step mode the way between two compositions takes the same time whoever sends it, at an even pace (the page's own
  // draw gives it its S), and the page says when it has come to rest.
  function go(x){cancelAnimationFrame(glide);x=clamp(x,0,max());const from=t,dist=Math.abs(x-from),ms=step?stepMs*Math.max(.35,Math.min(dist,1)):Math.max(500,dist*520),t0=performance.now();
