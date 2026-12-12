@@ -87,12 +87,13 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
   if(tap?.(e))return;by(e.clientX>innerWidth*.35?1:-1)});
 
  // manual: the page moves only when told to (by, go, the numbers and the keys); the wheel and the finger do nothing.
- // cut: a chosen number goes straight to its chapter, without the glide through everything between (Fragile).
+ // cut: a chosen number two or more chapters away goes straight to it, without the glide through everything between;
+ // the one just before or after the current one is reached by its glide, as Next does (Fragile).
  function jump(x){cancelAnimationFrame(glide);cancelAnimationFrame(raf);raf=0;gliding=false;t=target=clamp(x,0,max());draw(t);mark();rest?.(t)}
  // The chapter rail, as on the original About: numbers in Syne, the current one in 800.
  let bar=null,cur=-1;
  if(rail&&marks.length){bar=document.createElement('nav');bar.className='rail';bar.setAttribute('aria-label','About chapters');
-  marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',m.label);b.onclick=()=>{hand?.();cut?jump(m.at):go(m.at)};bar.append(b)});
+  marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',m.label);b.onclick=()=>{hand?.();cut&&Math.abs(m.at-Math.round(gliding?gTo:t))>1?jump(m.at):go(m.at)};bar.append(b)});
   document.body.append(bar)}
  // A chapter is the current one from the moment its first thing is half a screen from the left edge, but never
  // before the page is halfway from the chapter before it: on a wide, low window the second chapter can already be
