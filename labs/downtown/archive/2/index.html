@@ -27,6 +27,8 @@ body:not(.x) .wall{overflow:hidden}
 .ui .switch a,.where button{transition:color .25s}
 .ui .sign img{filter:brightness(0);transition:filter .25s}
 .where{position:fixed;z-index:400;right:var(--m);bottom:var(--m);display:flex;gap:1.1em;font-size:12px;letter-spacing:.01em;color:#000}
+/* Where the line of series does not fit beside the signature, it goes on to a second line, to the right. */
+.where{flex-wrap:wrap;justify-content:flex-end;row-gap:.45em;max-width:calc(100% - clamp(150px,15vw,250px) - 3*var(--m))}
 .where button{opacity:.42}.where button:hover{opacity:1}.where button[aria-current=true]{opacity:1;font-weight:800}
 .stand{position:fixed;inset:0;z-index:600;display:none;cursor:zoom-out}
 .stand.on{display:block}
@@ -35,7 +37,7 @@ body:not(.x) .wall{overflow:hidden}
 .stand p b{font-weight:800}
 .stand .nx{position:absolute;right:var(--m);bottom:var(--m);display:flex;gap:1.1em;font-size:12px}
 /* On a phone the series are a column in the lower right corner, one under the other, each a way to its series. */
-@media (max-width:760px){.where{flex-direction:column;align-items:flex-end;gap:0;right:calc(var(--m) + 12px);font-size:11px;line-height:1}.where button{padding:3px 0}.stand img{max-height:calc(100vh - 9*var(--m))}}
+@media (max-width:760px){.where{flex-direction:column;align-items:flex-end;gap:0;max-width:none;flex-wrap:nowrap;right:calc(var(--m) + 12px);font-size:11px;line-height:1}.where button{padding:3px 0}.stand img{max-height:calc(100vh - 9*var(--m))}}
 </style></head>
 <body class="ui">
 <h1 class="sr">Mar del Corral — Photo</h1>

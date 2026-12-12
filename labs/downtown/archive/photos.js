@@ -122,7 +122,8 @@ a087 terrace 1
 a091 terrace 2
 a090 terrace 1`;
 // The series, in the order they are first met, with a word for each. Words, not places: what the pictures do.
-export const SETS={below:'Below',counter:'Counters',street:'Street',night:'Night',glass:'Glass',fire:'Fire',close:'Close',winter:'Winter',water:'Water',land:'Land',road:'Road',air:'Air',boulevard:'Boulevard',terrace:'Terraces'};
+// Titles chosen by Mar (Dec 2026), in this order.
+export const SETS={below:'Underneath',counter:'Exchanges',street:'Public Life',night:'After Hours',glass:'Refractions',fire:'Embers',close:'Intimacies',winter:'Winter Light',water:'Surface',land:'Territories',road:'In Transit',air:'Suspended',boulevard:'Passersby',terrace:'Outside In'};
 
 let CAT=null;
 export async function photos(){
