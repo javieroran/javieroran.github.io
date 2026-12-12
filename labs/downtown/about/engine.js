@@ -27,7 +27,7 @@ import {ROUTES,switcher} from '../routes.js';
 
 // lag: how long the page takes to catch up with the hand (ms); About keeps its calm 150.
 // touch: screens of finger for one unit of the page; flick: how far a flick carries on (About keeps .9 and .22).
-export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,touch:TU=.9,flick=.22,cut=false,step=false,stepMs=1400,rest=null,tap=null,hand=null}){
+export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,touch:TU=.9,flick=.22,cut=false,step=false,stepMs=1400,rest=null,tap=null,hand=null,manual=false}){
  let t=0,target=0,raf=0,last=0,L=length();
  const max=()=>L;
  // The page is never sent more than this far ahead of what it shows: a hard spin of the wheel cannot fly off.
@@ -45,7 +45,7 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  // Wheel and trackpad, either axis.
  addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();
   const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-  if(step){wheelStep(d);return}
+  if(manual)return;if(step){wheelStep(d);return}
   send(target+d/(innerHeight*speed))},{passive:false});
  // step: one gesture, one whole composition (Fragile). A flick of the wheel or trackpad sends the page to the next
  // whole number and plays the way there on its own; the rest of that gesture (a trackpad's inertia) is let go, so one
@@ -61,7 +61,7 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  function by(d){hand?.();go(Math.round(gliding?gTo:target)+d)}
  // A finger, either axis: the page follows it, and a flick carries on a little.
  let touch=null;
- addEventListener('touchstart',e=>{const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:target,axis:null,v:0,at:performance.now(),last:0}},{passive:true});
+ addEventListener('touchstart',e=>{if(manual)return;const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:target,axis:null,v:0,at:performance.now(),last:0}},{passive:true});
  addEventListener('touchmove',e=>{if(!touch||e.touches.length>1)return;const p=e.touches[0],dx=touch.x-p.clientX,dy=touch.y-p.clientY;
   if(!touch.axis&&Math.hypot(dx,dy)>8)touch.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(!touch.axis)return;
   if(step){e.preventDefault();touch.d=touch.axis==='x'?dx:dy;return}
@@ -83,9 +83,10 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  function go(x){cancelAnimationFrame(glide);x=clamp(x,0,max());const from=t,dist=Math.abs(x-from),ms=step?stepMs*Math.max(.35,Math.min(dist,1)):Math.max(500,dist*520),t0=performance.now();
   cancelAnimationFrame(raf);raf=0;gliding=true;gTo=x;
   const g=now=>{const u=still?1:clamp((now-t0)/ms);t=target=from+(x-from)*(step?u:ease(u));draw(t);mark();if(u<1)glide=requestAnimationFrame(g);else{gliding=false;rest?.(t)}};glide=requestAnimationFrame(g)}
- if(step)addEventListener('click',e=>{if(e.target.closest('a,button,nav,header,.rail,.switch,[role=button]'))return;
+ if(step&&!manual)addEventListener('click',e=>{if(e.target.closest('a,button,nav,header,.rail,.switch,[role=button]'))return;
   if(tap?.(e))return;by(e.clientX>innerWidth*.35?1:-1)});
 
+ // manual: the page moves only when told to (by, go, the numbers and the keys); the wheel and the finger do nothing.
  // cut: a chosen number goes straight to its chapter, without the glide through everything between (Fragile).
  function jump(x){cancelAnimationFrame(glide);cancelAnimationFrame(raf);raf=0;gliding=false;t=target=clamp(x,0,max());draw(t);mark();rest?.(t)}
  // The chapter rail, as on the original About: numbers in Syne, the current one in 800.

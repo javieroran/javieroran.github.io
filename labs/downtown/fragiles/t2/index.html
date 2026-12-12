@@ -50,7 +50,7 @@ body{touch-action:none}
 .name .n{display:block;font:italic 400 clamp(84px,12.5vw,230px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
 .name .d{display:block;margin-top:.9em;max-width:22ch;font:400 clamp(17px,1.35vw,22px)/1.4 'Libre Caslon Text',Georgia,serif}
 .n0{left:var(--m);top:19vh}
-.n1{right:var(--m);top:40vh;text-align:right}.n1 .d{margin-left:auto}
+.n1{right:calc(var(--m) + 76px);top:40vh;text-align:right}.n1 .d{margin-left:auto}
 .n2{left:22vw;bottom:8vh}
 .meet{left:30vw;top:27vh;max-width:19ch;font:400 clamp(28px,3.4vw,60px)/1.15 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em}
 .head{left:var(--m);bottom:9vh;font:italic 400 clamp(110px,20vw,380px)/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;white-space:nowrap}
@@ -71,6 +71,11 @@ body{touch-action:none}
 .ask .a0{display:block;font:400 13px/1.5 Syne,sans-serif;margin-bottom:1.2em}
 .ask .mail{display:inline-block;margin-top:.8em;font:italic 400 clamp(28px,3.2vw,56px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
 .ask .mail:hover,.facts a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+/* Next: the only way on, besides the numbers. On a computer it stands in the middle of the right edge; on a phone,
+   where the texts run the page's whole width, at the foot on the right, beside the numbers. */
+.next{position:fixed;z-index:31;right:var(--m);top:50%;transform:translateY(-50%);font:400 13px/1 Syne,sans-serif;letter-spacing:.01em;color:var(--white);background:none;border:0;padding:14px 0 14px 14px;cursor:pointer;opacity:.62;transition:opacity .3s}
+.next:hover,.next:focus-visible{opacity:1}
+.next[hidden]{display:block;opacity:0;pointer-events:none}
 /* The chapter rail, as in About. */
 .rail{position:fixed;z-index:30;left:0;right:0;bottom:calc(var(--m) - 6px);display:flex;justify-content:center;align-items:baseline;gap:clamp(8px,1.2vw,20px);color:var(--white);pointer-events:none}
 .rail button{pointer-events:auto}
@@ -98,6 +103,8 @@ body{touch-action:none}
  .ask{left:var(--m);right:var(--m);bottom:11vh}
  .run{bottom:calc(var(--m) + 30px)}
  .rail{gap:3px}.rail button{font-size:9.5px;padding:8px 1px}.rail button[aria-current=true]{font-size:12px}
+ .next{top:auto;transform:none;bottom:calc(var(--m) - 6px);font-size:12px;padding:8px 0 8px 10px}
+ .n1{right:var(--m)}
 }
 </style>
 </head>
@@ -249,9 +256,7 @@ function setBlock(b,mode,p){
   for(const w of l){w.style.opacity=o.toFixed(3);w.style.transform=y?`translate(0,${y.toFixed(1)}px)`:''}});
 }
 function place(d,x,y,s,o){d.style.visibility=o>.001?'visible':'hidden';d.style.opacity=o.toFixed(3);d.style.transform=`translate3d(${(x-d.ox*s).toFixed(1)}px,${(y-d.oy*s).toFixed(1)}px,0) scale(${s.toFixed(4)})`}
-let HINT=null;
 function draw(t){
- if(HINT)HINT.style.opacity=t<.04?'':'0';
  const dd=reduced?Math.round(t):dwell(t,.12),n=Math.min(Math.floor(dd),LAST),u=n>=LAST?0:dd-n;
  for(const b of BL){const A=b.a<=n&&n<=b.b,B=b.a<=n+1&&n+1<=b.b;
   setBlock(b,u===0?(A?'on':'off'):A&&B?'on':A?'out':B?'in':'off',u)}
@@ -284,12 +289,15 @@ const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // One gesture, one whole composition (Dec 2026, Mar's choice): a flick of the wheel or trackpad, a swipe, a key or a click
 // on the page (left third back, the rest on) plays the way to the next text on its own, always at the same pace;
 // nothing is left halfway. (A Play that ran the page on its own was tried and taken out.)
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,cut:true,step:true,stepMs:1400});
-// On a computer, a word beside the numbers on the first page says the page goes on sideways; it goes once it moves.
-HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll \u2192';document.querySelector('.rail')?.append(HINT);
-const hang=()=>{const b=[...document.querySelectorAll('.rail button')].pop();if(b)HINT.style.left=b.offsetLeft+b.offsetWidth+Math.max(14,Math.min(32,innerWidth*.02))+'px'};hang();addEventListener('resize',hang);document.fonts?.ready.then(hang);draw(J.t);
+// Dec 2026, Mar: no scroll at all. The page goes on only when Next is pressed (or a number, or the arrow keys); each
+// press plays the whole way to the next composition, words flying, at its own pace. The wheel and the finger do nothing.
+let NEXT=null;
+const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,cut:true,step:true,stepMs:1400,manual:true,
+ rest:t=>{if(NEXT)NEXT.hidden=Math.round(t)>=LAST}});
+NEXT=document.createElement('button');NEXT.type='button';NEXT.className='next';NEXT.onclick=()=>{J.by(1);if(Math.round(J.t)+1>=LAST)NEXT.hidden=true};
+const nextLabel=()=>{NEXT.textContent=L('Next','Siguiente')};nextLabel();document.body.append(NEXT);
 document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
-addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
+addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t);nextLabel()});
 window.raccord=J;
 </script>
 </body>
