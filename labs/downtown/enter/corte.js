@@ -73,17 +73,17 @@ export async function corte(opts={}){
  const hand=opts.hand||(()=>{});
  const root=opts.root||document.body;
  await catalog();
- const F=(slug,n,d,focus,o={})=>({...still(slug,n,{...o,focus}),d,...(o.ink&&{ink:o.ink})});
+ const F=(slug,n,d,focus,o={})=>({...still(slug,n,{...o,focus}),d,...(o.ink&&{ink:o.ink}),...(o.mf&&{mf:o.mf})});
  const P=(id,d,focus)=>({...photo(id),d,focus});
  const M=(k,d,focus)=>({...mar(k),d,focus});
  const S=[
-  F('no-es-un-lugar','frame-29',1500,[.6,.4]),F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816]}),F('just-ball','frame-112',900,[.5,.5]),
-  F('altius','frame-17',800,[.62,.38],{ink:'w'}),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0}}),
-  F('no-es-un-lugar','frame-21',1300,[.55,.4]),F('the-del-pieros','frame-146',600,[.62,.45]),F('just-ball','frame-111',650,[.4,.5]),
-  F('altius','frame-13',800,[.5,.45]),F('the-del-pieros','frame-139',800,[.7,.45]),
-  F('for-hemma','frame-51',1400,[.5,.4],{size:[1920,816],ink:'w'}),
-  F('for-hemma','dance',380,[.5,.4],{size:[2048,873]}),
-  F('where-dreams-find-their-way','frame-32',800,[.55,.45]),F('meet-cycle','frame-77',1100,[.5,.42],{cut:{l:.241,t:.04}}),
+  F('no-es-un-lugar','frame-29',1500,[.6,.4],{mf:[.36,.4]}),F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816],mf:[.49,.4]}),F('just-ball','frame-112',900,[.5,.5],{mf:[.57,.5]}),
+  F('altius','frame-17',800,[.62,.38],{ink:'w',mf:[.62,.4]}),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0},mf:[.68,.45]}),
+  F('no-es-un-lugar','frame-21',1300,[.55,.4],{mf:[.62,.5]}),F('the-del-pieros','frame-146',600,[.62,.45],{mf:[.66,.45]}),F('just-ball','frame-111',650,[.4,.5],{mf:[.55,.45]}),
+  F('altius','frame-13',800,[.5,.45],{mf:[.62,.5]}),(innerWidth<=760?F('the-del-pieros','frame-151',800,[.56,.45],{mf:[.56,.45]}):F('the-del-pieros','frame-139',800,[.7,.45])),
+  F('for-hemma','frame-51',1400,[.5,.4],{size:[1920,816],ink:'w',mf:[.63,.4]}),
+  F('for-hemma','dance',380,[.5,.4],{size:[2048,873],mf:[.73,.4]}),
+  F('where-dreams-find-their-way','frame-32',800,[.55,.45],{mf:[.53,.5]}),F('meet-cycle','frame-77',1100,[.5,.42],{cut:{l:.241,t:.04},mf:[.5,.45]}),
   // About: Mar, then Mar shooting, in turns.
   M('img_8613',1500,[.45,.34]),M('a05',1100,[.6,.38]),M('a01',1100,[.45,.22]),M('a06',1000,[.45,.35]),
   M('a02',900,[.45,.42]),M('a09',1000,[.58,.45]),M('a03',900,[.5,.42]),M('a07',900,[.78,.4]),
@@ -111,8 +111,11 @@ export async function corte(opts={}){
  });
  const W=()=>innerWidth,H=()=>innerHeight;
  function frame(i){const s=S[i];if(s.kind==='card')return;
-  const whole=kept(s,W(),H())<.55;
-  for(const im of [s.low,s.high])if(im)cover(im,s,W(),H(),s.focus,whole);
+  // On a phone, The del Piero's girl in the car (her line burnt in under the picture) gives way to the two girls on the pitch.
+  // A frame of a film always fills the screen, even on a phone, where it is cut to its strongest part (mf, the
+  // point kept in the middle on a narrow screen); a photograph that would lose too much is shown whole.
+  const film=s.kind==='film',whole=!film&&kept(s,W(),H())<.55;
+  for(const im of [s.low,s.high])if(im)cover(im,s,W(),H(),film&&W()<=760&&s.mf||s.focus,whole);
  }
  const word=document.querySelector('.word'),cap=document.querySelector('.cap'),count=document.querySelector('.count'),cut=document.querySelector('.cut'),nav=document.querySelector('.edit');
  let cur=-1;

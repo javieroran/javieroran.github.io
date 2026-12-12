@@ -1,8 +1,8 @@
-// The site's language: English, or Spanish if the visitor chose it (kept for the visit, under the same key as Fragile's
-// own switch, so the two always agree) or reads in Spanish. Every page reads it here once, on arrival; the switch
+// The site's language: English, unless the visitor chose Spanish (kept for the visit, under the same key as Fragile's
+// own switch, so the two always agree). Every page reads it here once, on arrival; the switch
 // beside the doors stores the other language and reads the page again in it.
 const KEY='fragiles-lang';
-export const ES=(sessionStorage.getItem(KEY)||(navigator.language||'').slice(0,2))==='es';
+export const ES=sessionStorage.getItem(KEY)==='es';
 export const L=(en,es)=>ES?es:en;
 document.documentElement.lang=ES?'es':'en';
 

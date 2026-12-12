@@ -47,8 +47,8 @@ export const MAILTO='mailto:hello@mardelcorral.com?subject=Fragile%20%E2%80%94%2
 // The subject of the enquiry in the visitor's language.
 export const mailto=()=>es?'mailto:hello@mardelcorral.com?subject=Fr%C3%A1giles%20%E2%80%94%20Consulta%20sobre%20el%20largometraje':MAILTO;
 
-// The language: English unless the visitor chose Spanish (kept for the visit) or reads in Spanish.
-let es=(sessionStorage.getItem('fragiles-lang')||(navigator.language||'').slice(0,2))==='es';
+// The language: English unless the visitor chose Spanish (kept for the visit).
+let es=sessionStorage.getItem('fragiles-lang')==='es';
 export const lang=()=>es?1:0;
 export const t=pair=>pair[es?1:0];
 export function setLang(v){es=v;sessionStorage.setItem('fragiles-lang',es?'es':'en');document.documentElement.lang=es?'es':'en';
