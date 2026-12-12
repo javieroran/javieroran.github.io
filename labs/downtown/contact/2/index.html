@@ -10,7 +10,7 @@
    them, set with as much care as the cover. Here the page is paper, as Treatment and About are, and one address
    fills it in Caslon italic, the line About is built on. It is the address of whoever the visitor points at: point
    at Pablo and the page is his address, point at Oscar and it is Oscar's; leave it and it goes back to Mar's. The page
-   speaks to the one you choose. One small picture, the one Contact already has: two hands reaching. */
+   speaks to the one you choose. One small picture at the end: a dry flower lit by the last sun (Dec 2026, Mar's choice). */
 html,body{background:#fdfdfb;color:#000}
 /* The signature and the switcher sit at the head of the page and leave with it. Where the window is too short for the
    whole colophon (small phones, phones on their side, low windows) the page scrolls, and fixed they would ride over
@@ -32,7 +32,8 @@ html,body{background:#fdfdfb;color:#000}
    running up to the picture as they always did; the role keeps the left. */
 .c0{grid-column:1/4}.c1{grid-column:5/7}.c2{grid-column:7/9}.c4{grid-column:9/11}
 .pic{grid-column:11/13;grid-row:3;align-self:end;margin:0}
-.pic img{width:100%;height:auto}
+/* The picture is upright: it keeps the small size of the one before it (the same height), against the right margin. */
+.pic img{width:44.4%;height:auto;display:block;margin-left:auto}
 /* The site's own credit, set as a magazine sets a photo credit: small, sideways in the margin beside the last picture,
    rising from its lower edge. Found, not announced. */
 .pic{position:relative}
@@ -71,7 +72,7 @@ const cols=`<div class="col c0"><p class="role">${ROLE}</p><p>${PLACE}</p><butto
  REPS.map((r,i)=>`<div class="col c${i+1}"><h2>${r.territory}</h2>${r.href?`<a class="co" href="${r.href}" ${ext}>${r.company}</a>`:`<p class="co">${r.company}</p>`}`+
  r.people.map(([n,e])=>e?`<a class="pe" href="mailto:${e}" data-mail="${e}" data-name="${n}, ${r.company}, ${r.territory}">${n}<span class="em">${e}</span></a>`:`<p>${n}</p>`).join('')+`</div>`).join('')+
  `<div class="col c4"><h2>${tr('Follow','Redes')}</h2>${SOCIAL.map(([t,h])=>`<a class="pe" href="${h}" ${ext}>${t}</a>`).join('')}</div>`+
- `<figure class="pic"><img alt="${tr('Two figures reach for each other\'s hands at dusk, from the photographic archive','Dos figuras se buscan las manos al anochecer, del archivo fotográfico')}" src="/media/archive/home-44-768.webp" srcset="/media/archive/home-44-768.webp 768w, /media/archive/home-44-1440.webp 1440w" sizes="(max-width:760px) 50vw, 16vw"><figcaption>Designed at Studio ORVN</figcaption></figure>`;
+ `<figure class="pic"><img alt="${tr('A dry flower head lit by the last sun, against a dusk sky, photographed by Mar','Una flor seca encendida por el último sol, contra el cielo del anochecer, fotografiada por Mar')}" src="/media/contact/flower-768.jpg" srcset="/media/contact/flower-768.jpg 767w, /media/contact/flower-1440.jpg 1439w" sizes="(max-width:760px) 23vw, 8vw"><figcaption>Designed at Studio ORVN</figcaption></figure>`;
 page.insertAdjacentHTML('beforeend',cols);
 const cp=page.querySelector('.copy');
 // The address is broken where an address breaks: at the @ and before the domain's end.
