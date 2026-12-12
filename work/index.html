@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/labs/downtown/base.css?v=d512d80966">
 <link rel="stylesheet" href="/labs/downtown/purple/purple.css?v=4a4a78d325">
 <link rel="stylesheet" href="/labs/downtown/inside/film.css?v=40d8e53819">
-<link rel="stylesheet" href="/labs/downtown/view/view.css?v=09c2e1bf7a">
+<link rel="stylesheet" href="/labs/downtown/view/view.css?v=40b4662cb6">
 <style>
 /* 01 — Pliegos. View Films as the contents of the magazine that Treatment goes on printing. All seven films are on the
    page at once, at their true formats, the way Tillmans hangs a wall: one monumental and cut by the edges of the page,
@@ -25,13 +25,15 @@
    contents page. Every film has its own spread. Turning the page (or choosing any print) re-hangs everything in one
    move: the small print grows to the edges, the monumental one goes back among the small ones. The title of the film
    in front is the approved Caslon line crossing the picture.
-   The circuit (Dec 2026): two of the seven always wait outside the page, one beyond each end of the contents. Each
-   turn, one comes in from the edge and one goes out by the other, so the wall never seems to end. */
+   All seven are on the page again (Dec 2026): the circuit that kept two waiting outside left only five in view. Each
+   turn the contents still re-hang in the loop's order, so the film at one end crosses to the other. */
 .lab .frame{background:#ecebe7}
 .cap{position:fixed;left:0;top:0;z-index:230;margin:0;font:400 12px/1.25 Syne,sans-serif;letter-spacing:.01em;white-space:nowrap;cursor:pointer;color:#000;opacity:.45;transition:opacity .25s}
 .cap:hover,.cap.hot{opacity:1;font-weight:800}
 .cap.r{text-align:right}
 .vt .t{text-wrap:balance}
+/* Trial (Dec 2026): the film in front titled in the Home's type, Syne 800, instead of the Caslon italic. */
+.title.vt .t{font:800 10px/.92 Syne,sans-serif;letter-spacing:-.02em}
 @media (max-width:760px){.cap{font-size:11px}}
 </style></head>
 <body>
@@ -40,7 +42,10 @@
 import {viewFilms,treatment} from '/labs/downtown/view/door.js';
 import {credit} from '/labs/downtown/credit.js';credit();
 import {reel,titles,RATIOS,lerp,clamp,smooth,inset,hoverable} from '/labs/downtown/view/reel.js';
-import {titleSize} from '/labs/downtown/purple/purple.js';
+import {titleSize as caslonSize} from '/labs/downtown/purple/purple.js';
+// Syne 800 is far wider and heavier than the Caslon italic it replaces: set smaller, so the title crosses the picture's
+// edge without covering the frame or running into the prints beside it.
+const titleSize=(W,H,narrow)=>caslonSize(W,H,narrow)*(narrow?.7:.56);
 
 // The three ways a spread is hung, and which one each film has (chosen for its format: For Hemma's 2.35 is a band).
 // 'left' and 'right': monumental, cut by the top and one side, the companion touching its edge, the contents as a
@@ -75,11 +80,9 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
   // Everything stops above the signature: on a low screen the companion and the list grow smaller, not longer.
   const floor=H-86,room=floor-below,ch=Math.max(40,Math.min(H*.12,room*.42));
   const c=fit(next,W*.46,ch);R[next]={x:flip?m:W-m-c.w,y:below,...c};
-  let y=Math.max(R[next].y+R[next].h+H*.03,H*.5);const h0=Math.max(22,Math.min(H*.052,(floor-y)/3-5)),y0=y;
+  let y=Math.max(R[next].y+R[next].h+H*.03,H*.5);const h0=Math.max(18,Math.min(H*.045,(floor-y)/5-5));
   // The contents, in the loop's order; the farthest film behind waits beyond the left edge, the farthest ahead below the page.
-  for(const j of [mod(a-2),mod(a-1),mod(a+2)]){const h=h0,w=h*r(j);R[j]={x:m,y,w,h};cap[j]={x:m+h*2.4+12,y:y+h/2-7,o:1};y+=h+5}
-  {const j=mod(a-3),w=h0*r(j);R[j]={x:-w-W*.6,y:y0,w,h:h0};cap[j]={x:-W,y:y0,o:1}}
-  {const j=mod(a+3),w=h0*r(j);R[j]={x:m,y:H+24,w,h:h0};cap[j]={x:m+h0*2.4+12,y:H+30,o:1}}
+  for(const j of [mod(a-3),mod(a-2),mod(a-1),mod(a+2),mod(a+3)]){const h=h0,w=h*r(j);R[j]={x:m,y,w,h};cap[j]={x:m+h*2.4+12,y:y+h/2-7,o:1};y+=h+5}
   cap[next]={x:flip?R[next].x+R[next].w+8:R[next].x-8,y:R[next].y+R[next].h-14,o:1,right:!flip};
   return {R,cap,title};
  }
@@ -94,9 +97,10 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
   let x=W-m;const top=R[hero].y+R[hero].h;
   // The contents in the loop's order from the right; the farthest film behind waits beyond the left edge, the farthest
   // ahead beyond the right one.
-  for(const j of [mod(a+2),mod(a-1),mod(a-2)]){const h=H*sz(j),w=h*r(j);x-=w;R[j]={x,y:top,w,h};cap[j]={x,y:top+h+8,o:1};}
-  {const j=mod(a-3),h=H*sz(j),w=h*r(j);R[j]={x:-w-W*.04,y:top,w,h};cap[j]={x:-w-W*.04,y:top+h+8,o:1}}
-  {const j=mod(a+3),h=H*sz(j),w=h*r(j);R[j]={x:W+W*.04,y:top,w,h};cap[j]={x:W+W*.04,y:top+h+8,o:1}}
+  // Five prints in the row: it never takes more than about half the page, so the title crossing the band keeps its room.
+  // Their titles hang under the tallest print, on two staggered lines, so a long title never runs under its neighbour.
+  const row=[mod(a+3),mod(a+2),mod(a-1),mod(a-2),mod(a-3)],k=Math.min(1,W*.46/row.reduce((n,j)=>n+H*sz(j)*r(j),0)),low=top+Math.max(...row.map(j=>H*sz(j)*k))+8;
+  row.forEach((j,i)=>{const h=H*sz(j)*k,w=h*r(j);x-=w;R[j]={x,y:top,w,h};cap[j]={x,y:low+(i%2)*15,o:1}});
   cap[next]={x:R[next].x,y:R[next].y+R[next].h+8,o:1};
   title=rise({x:R[hero].x+W*.09,y:R[hero].y+R[hero].h-T*.62,room:x-R[hero].x-W*.14});
   return {R,cap,title};
@@ -108,13 +112,13 @@ function spread(a,{W,H,narrow,films,N,mod,offset}){
  const ch=H*.32,cw=ch*r(next);
  R[next]={x:left?hx+s.w:hx-cw,y:H-ch*.86,w:cw,h:ch};
  // The contents: a column of small prints, one against the next, on the far side, each with its title beside it.
- let y=H*.12;const edge=left?W-m:m;
+ let y=H*.1;const edge=left?W-m:m;
  // The contents in the loop's order, top to bottom: the farthest film behind waits above the page, the farthest ahead
  // below it; turning, the column climbs, one print leaving by the top and the next coming in from the bottom.
- const col=(j,yy)=>{const h=H*sz(j),w=h*r(j);R[j]={x:left?edge-w:edge,y:yy,w,h};cap[j]={x:left?edge-w-10:edge+w+10,y:yy,o:1,right:left};return h};
- for(const j of [mod(a-2),mod(a-1),mod(a+2)])y+=col(j,y);
- col(mod(a+3),H+24);
- {const j=mod(a-3);col(j,-H*sz(j)-24)}
+ // Five prints in the column: it ends above the companion's caption, smaller if the page is low.
+ const list=[mod(a-3),mod(a-2),mod(a-1),mod(a+2),mod(a+3)],k=Math.min(1,(R[next].y-28-y)/list.reduce((n,j)=>n+H*sz(j),0));
+ const col=(j,yy)=>{const h=H*sz(j)*k,w=h*r(j);R[j]={x:left?edge-w:edge,y:yy,w,h};cap[j]={x:left?edge-w-10:edge+w+10,y:yy,o:1,right:left};return h};
+ for(const j of list)y+=col(j,y);
  cap[next]={x:left?R[next].x+R[next].w+10:R[next].x-10,y:R[next].y+6,o:1,right:!left};
  // On the left the title runs out of the picture's right edge, the client on the paper beside the picture (as approved);
  // on the right it crosses the picture's lower edge, the client under it.
@@ -142,7 +146,7 @@ async function view(root,{onOpen,blocked}){
     const hop=out(SA.R[j])&&out(SB.R[j]);
     const R=hop?(t<.5?SA.R[j]:SB.R[j]):lerpR(SA.R[j],SB.R[j],t);rects[j]=R;
     const front=j===mod(A)?1-t:j===mod(B)?t:0;
-    frames[j].style.cssText=`left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0);opacity:1;z-index:${100+Math.round(front*40)+(SA.cap[j]&&SB.cap[j]?20:0)}`;
+    frames[j].style.cssText=`--cx:${Math.max(0,-R.x)}px;--cy:${Math.max(0,-R.y)}px;left:0;top:0;width:${R.w}px;height:${R.h}px;transform:translate3d(${R.x}px,${R.y}px,0);opacity:1;z-index:${100+Math.round(front*40)+(SA.cap[j]&&SB.cap[j]?20:0)}`;
     // Titles of the small prints, where they hang on each spread.
     const ca=SA.cap[j],cb=SB.cap[j],c=caps[j];
     const o=(ca?1-t:0)+(cb?t:0),p=ca&&cb?{x:lerp(ca.x,cb.x,t),y:lerp(ca.y,cb.y,t),right:t<.5?ca.right:cb.right}:(ca||cb);
