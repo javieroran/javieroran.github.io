@@ -5,12 +5,12 @@ export {ES,L};
 // the company is not a link.
 // Checked on salveroma.tv (Dec 2026): pablo@ and oscar@ are published there; Albert Soler is listed without an
 // address, so albert@salveroma.tv comes only from Mar's own published Contact page.
+// Dec 2026, at Mar's request: Oscar Romagosa is listed with ROMA Spain; there is no International column any more.
 export const MAIL='hello@mardelcorral.com';
 export const ROLE=L('Director & Writer','Directora y guionista');
 export const PLACE=L('Madrid · Worldwide','Madrid · Todo el mundo');
 export const REPS=[
- {territory:L('Spain','España'),company:'ROMA',href:'https://www.salveroma.tv/director/mar-del-corral/',people:[['Pablo García Acón','pablo@salveroma.tv'],['Albert Soler','albert@salveroma.tv']]},
- {territory:L('International','Internacional'),company:'ROMA',href:'https://www.salveroma.tv/director/mar-del-corral/',people:[['Oscar Romagosa','oscar@salveroma.tv']]},
+ {territory:L('Spain','España'),company:'ROMA',href:'https://www.salveroma.tv/director/mar-del-corral/',people:[['Pablo García Acón','pablo@salveroma.tv'],['Albert Soler','albert@salveroma.tv'],['Oscar Romagosa','oscar@salveroma.tv']]},
  {territory:L('Fiction','Ficción'),company:'MAMMA TEAM',href:null,people:[['Maite Miqueo','maite@mammateam.com']]},
 ];
 export const SOCIAL=[['Instagram','https://www.instagram.com/mardelcorral/'],['Vimeo','https://vimeo.com/mardelcorral']];

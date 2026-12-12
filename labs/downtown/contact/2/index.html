@@ -28,7 +28,8 @@ html,body{background:#fdfdfb;color:#000}
 .col .pe{display:block;width:fit-content;text-align:left;cursor:pointer}
 .col .pe:hover,.col .pe:focus-visible,.col .pe[aria-current=true]{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
 .col .em{display:block;color:#8a8883;margin-bottom:.35em}
-.c0{grid-column:1/4}.c1{grid-column:4/6}.c2{grid-column:6/8}.c3{grid-column:8/10}.c4{grid-column:10/11}
+/* Three columns of names: ROMA Spain (three people), Fiction and Follow, spread evenly between the role and the picture. */
+.c0{grid-column:1/4}.c1{grid-column:4/7}.c2{grid-column:7/9}.c4{grid-column:9/11}
 .pic{grid-column:11/13;grid-row:3;align-self:end;margin:0}
 .pic img{width:100%;height:auto}
 /* The site's own credit, set as a magazine sets a photo credit: small, sideways in the margin beside the last picture,
@@ -39,18 +40,18 @@ html,body{background:#fdfdfb;color:#000}
 .c0 .role{font:italic 400 19px/1.25 'Libre Caslon Text',serif;margin-bottom:.2em}
 .copy{margin-top:.9em;color:#8a8883;font-size:12px}.copy:hover{color:#000}
 /* Between a phone and a wide desk the colophon is set on two levels, so that no name is broken (MAMMA TEAM was) and
-   the columns keep their air: the role and the two ROMA columns above, Fiction and Follow under them, the picture at
+   the columns keep their air: the role and ROMA through both levels, Fiction above and Follow under it, the picture at
    the right through both. */
 @media (min-width:761px) and (max-width:1179px){
  .page{grid-template-rows:auto 1fr auto auto}
- .c0{grid-column:1/5}.c1{grid-column:5/8}.c2{grid-column:8/11}.pic{grid-column:11/13;grid-row:3/5}
- .c3{grid-column:5/8;grid-row:4}.c4{grid-column:8/11;grid-row:4}
+ .c0{grid-column:1/5}.c1{grid-column:5/8;grid-row:3/5}.c2{grid-column:8/11}.pic{grid-column:11/13;grid-row:3/5}
+ .c4{grid-column:8/11;grid-row:4}
 }
 @media (max-width:760px){
  .page{grid-template-columns:1fr 1fr;row-gap:calc(var(--m)*1.3);padding-top:calc(var(--m)*7)}
  .addr{grid-column:1/3;grid-row:auto}
  .col{grid-row:auto;padding-top:0}
- .c0{grid-column:1/3}.c1,.c3{grid-column:1/2}.c2,.c4{grid-column:2/3}
+ .c0{grid-column:1/3}.c1{grid-column:1/2;grid-row:span 2}.c2,.c4{grid-column:2/3}
  .pic{grid-column:2/3;grid-row:auto}
 }
 </style></head>
