@@ -1,8 +1,9 @@
 // The public site's addresses, in one place. Every door, switcher and signature of the chosen labs reads them here,
-// so the labs and the published pages always lead to the same site.
+// so the labs and the published pages always lead to the same site. Photo lives at /photo/ (it was /archive/, which
+// still sends visitors there: see integrar.py).
 import {ES,langSwitch} from './lang.js';
 export {ES,L} from './lang.js';
-export const ROUTES={home:'/',work:'/work/',about:'/about/',archive:'/archive/',fragiles:'/fragiles/',contact:'/contact/'};
+export const ROUTES={home:'/',work:'/work/',about:'/about/',archive:'/photo/',fragiles:'/fragiles/',contact:'/contact/'};
 // The switcher, in its final order: [label, address].
 export const SITE=[['View Films',ROUTES.work],['About',ROUTES.about],['Photo',ROUTES.archive],[ES?'Frágiles':'Fragile',ROUTES.fragiles],['Contact',ROUTES.contact]];
 // A switcher for the page at `here` (one of the addresses above): the current one is marked, not linked away; then EN / ES.

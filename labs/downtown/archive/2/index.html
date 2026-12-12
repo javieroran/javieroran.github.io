@@ -102,23 +102,25 @@ function hang(){
  // The turn of the wall measures from the first series' start to where the next series would start after the last:
  // between Terraces and Below the same space as between any two series.
  len=cur-cur0;
- // The wall has no end: after its last picture the first comes round again. Each picture is hung on the turn of the
- // wall nearest to where one stands (see place). On a desk the wall is moved by hand, without limit; on a phone the
- // page is five turns long, one starts on the middle one, and when the page rests near either end it is taken back to
- // the middle turn without a visible move.
+ // The wall has no end going forward: after its last picture the first comes round again, with no cut. But it has a
+ // beginning: one always arrives at its first series, and from there it does not go back (the end is never shown
+ // before the start). Each picture is hung on the turn of the wall nearest to where one stands, never on a turn before
+ // the first (see place). On a desk the wall is moved by hand, forward without limit and back down to its start; on a
+ // phone the page is five turns long, one starts at its top, and when the page rests past the fourth turn it is taken
+ // back one turn without a visible move.
  if(X){wall.style.width=len+'px';wall.style.height=H+'px';pos=goal}else{wall.style.width=W+'px';wall.style.height=len*LAPS+'px';
-  if(!booted){booted=true;history.scrollRestoration='manual';scrollTo(0,Math.ceil(len*2))}else recentre()}
+  if(!booted){booted=true;history.scrollRestoration='manual';scrollTo(0,0)}else recentre()}
  draw();
 }
 const LAPS=5;let booted=false;
 const max=()=>Math.max(0,len-(X?W:H));
 // Where a thing of the wall hangs now: on the turn whose copy of it is nearest the middle of the view.
-const turn=(a,along)=>{const v=scrollPos()+(X?W:H)/2;return a+len*Math.round((v-a-along/2)/len)};
+const turn=(a,along)=>{const v=scrollPos()+(X?W:H)/2;return a+len*Math.max(0,Math.round((v-a-along/2)/len))};
 function place(){
  for(const t of items){const {a,c,along}=t.r,d=turn(a,along);t.d=d;if(t.b._d!==d){t.b._d=d;t.b.style[X?'left':'top']=d+'px'}}
  for(const o of words){const d=turn(o.a,o.along);if(o._d!==d){o._d=d;o.w.style.transform=X?`translate(${d}px,${o.c}px)`:`translate(${o.c}px,${d}px)`}}
 }
-function recentre(){if(X||!len)return;const y=scrollY;if(y<len||y>len*3){scrollTo(0,len*2+(((y%len)+len)%len));draw()}}
+function recentre(){if(X||!len)return;const y=scrollY;if(y>len*3){scrollTo(0,y-len*Math.floor((y-len*2)/len));draw()}}
 function scrollPos(){return X?pos:scrollY}
 // Pictures are loaded when they come near, at the size they are drawn.
 function load(){
@@ -147,7 +149,8 @@ function ink(){
 function draw(){if(X)wall.style.transform=`translate3d(${-pos}px,0,0)`;place();load();ink()}
 let raf=0;
 function tick(){pos+=(goal-pos)*(reduce?1:.11);if(Math.abs(goal-pos)<.4)pos=goal;draw();raf=pos!==goal?requestAnimationFrame(tick):0}
-const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+// Never before the start of the wall.
+const run=()=>{goal=Math.max(0,goal);if(!raf)raf=requestAnimationFrame(tick)};
 addEventListener('wheel',e=>{if(!X||stand.classList.contains('on'))return;e.preventDefault();goal=goal+(e.deltaY+e.deltaX)*(e.deltaMode?40:1);run()},{passive:false});
 let rest=0;addEventListener('scroll',()=>{if(!X){place();load();ink();clearTimeout(rest);rest=setTimeout(recentre,180)}},{passive:true});
 // A drag along the wall, on a desk.
@@ -156,7 +159,7 @@ wall.addEventListener('pointerdown',e=>{if(!X||e.pointerType!=='mouse')return;do
 addEventListener('pointermove',e=>{if(!down)return;const d=e.clientX-down.x;if(Math.abs(d)>6)dragged=true;if(dragged){goal=down.g-d*1.4;run()}});
 addEventListener('pointerup',()=>{down=null;setTimeout(()=>dragged=false,0)});
 // A series is reached on the nearest turn of the wall, forwards or back.
-function toSet(k){const t0=X?starts[k]-W*.06:words.find(w=>w.k===k).a-72,at=X?goal:scrollY,t=t0+len*Math.round((at-t0)/len);if(X){goal=t;run()}else scrollTo({top:t,behavior:reduce?'auto':'smooth'})}
+function toSet(k){const t0=X?starts[k]-W*.06:words.find(w=>w.k===k).a-72,at=X?goal:scrollY,t=Math.max(0,t0)+len*Math.max(0,Math.round((at-t0)/len));if(X){goal=t;run()}else scrollTo({top:t,behavior:reduce?'auto':'smooth'})}
 // Standing in front of one: the room takes the picture's own colour, the picture is whole.
 let at=-1,last=null;
 function open(i){
@@ -171,7 +174,7 @@ function open(i){
 }
 function close(){stand.classList.remove('on');const t=items[at];at=-1;ink();
  // the wall comes back with this picture in view
- const {along}=t.r,a=t.d;const span=X?W:H;if(a<scrollPos()||a+along>scrollPos()+span){const g=a+along/2-span/2;if(X){goal=g;pos=goal;draw()}else scrollTo({top:g})}
+ const {along}=t.r,a=t.d;const span=X?W:H;if(a<scrollPos()||a+along>scrollPos()+span){const g=a+along/2-span/2;if(X){goal=Math.max(0,g);pos=goal;draw()}else scrollTo({top:Math.max(0,g)})}
  (last&&last.focus)?last.focus({preventScroll:true}):0}
 stand.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k){e.stopPropagation();open(at+ +k.dataset.k)}else close()});
 addEventListener('keydown',e=>{
@@ -180,6 +183,6 @@ addEventListener('keydown',e=>{
  if(k){e.preventDefault();goal=goal+k*W;run()}else if(e.key==='Home'){goal-=((goal%len)+len)%len;run()}});
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(hang,80)});
 await document.fonts.ready;hang();
-window.muro={open,close,toSet,go:v=>{goal=v;pos=v;draw()},items};
+window.muro={open,close,toSet,go:v=>{goal=pos=Math.max(0,v);draw()},items};
 </script>
 </body></html>

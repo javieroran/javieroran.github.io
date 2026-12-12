@@ -21,7 +21,7 @@ PAGES = [
     ('enter/1b-p', '', 'Mar del Corral — Director & Writer', 'Mar del Corral — Director & Writer. ' + DESC, CARD, 'Mar del Corral — director & writer'),
     ('view/1', 'work', 'View Films — Mar del Corral', 'Mar del Corral — View Films. ' + DESC, CARD, 'Mar del Corral — films'),
     ('about/3', 'about', 'About — Mar del Corral', 'Mar del Corral — About. ' + DESC, CARD, 'Mar del Corral — director & writer'),
-    ('archive/2', 'archive', 'Photo — Mar del Corral', 'Mar del Corral — Photo. ' + DESC, CARD, 'Mar del Corral — photographs'),
+    ('archive/2', 'photo', 'Photo — Mar del Corral', 'Mar del Corral — Photo. ' + DESC, CARD, 'Mar del Corral — photographs'),
     ('fragiles/t2', 'fragiles', 'Fragile — A Feature Film by Mar del Corral',
      'One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl. '
      'A feature film in development by Mar del Corral, selected for CIMA Impulsa VII.',
@@ -160,7 +160,25 @@ def films():
         print('  /films/' + slug + '/ -> /work/#' + slug)
 
 
+# Addresses a page has left: they stay, and send the visitor on to where the page is now, with what followed the
+# address (?... or #...) kept. Not indexed; the canonical is the new address.
+MOVED = [('archive', '/photo/', 'Photo — Mar del Corral')]
+
+
+def moved():
+    for old, new, title in MOVED:
+        path = os.path.join(ROOT, old, 'index.html')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, 'w', encoding='utf-8').write(
+            '<!doctype html><meta charset="utf-8">'
+            f'<script>location.replace("{new}"+location.search+location.hash)</script>'
+            f'<meta http-equiv="refresh" content="0;url={new}"><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="{SITE}{new}"><title>{html.escape(title)}</title><a href="{new}">{html.escape(title)}</a>\n')
+        print('  /' + old + '/ -> ' + new)
+
+
 if __name__ == '__main__':
     for p in PAGES:
         build(*p)
     films()
+    moved()
