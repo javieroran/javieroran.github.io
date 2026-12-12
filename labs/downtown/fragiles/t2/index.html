@@ -75,6 +75,8 @@ body{touch-action:none}
 .rail{position:fixed;z-index:30;left:50%;bottom:calc(var(--m) - 6px);transform:translateX(-50%);display:flex;align-items:baseline;gap:clamp(8px,1.2vw,20px);color:var(--white)}
 .rail button{font:400 11px/1 Syne,sans-serif;color:inherit;background:none;border:0;padding:8px 2px;cursor:pointer;opacity:.5;font-variant-numeric:tabular-nums}
 .rail button[aria-current=true]{font-weight:800;font-size:15px;opacity:1}
+.rail .hint{font:400 11px/1 Syne,sans-serif;opacity:.5;margin-left:clamp(14px,2vw,32px);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
+@media (pointer:coarse),(max-width:760px){.rail .hint{display:none}}
 @media (max-width:760px){
  .by,.lbl{top:142px}
  .log{left:var(--m);right:var(--m);top:24vh;max-width:none;font-size:34px}
@@ -244,7 +246,9 @@ function setBlock(b,mode,p){
   for(const w of l){w.style.opacity=o.toFixed(3);w.style.transform=y?`translate(0,${y.toFixed(1)}px)`:''}});
 }
 function place(d,x,y,s,o){d.style.visibility=o>.001?'visible':'hidden';d.style.opacity=o.toFixed(3);d.style.transform=`translate3d(${(x-d.ox*s).toFixed(1)}px,${(y-d.oy*s).toFixed(1)}px,0) scale(${s.toFixed(4)})`}
+let HINT=null;
 function draw(t){
+ if(HINT)HINT.style.opacity=t<.04?'':'0';
  const dd=reduced?Math.round(t):dwell(t,.12),n=Math.min(Math.floor(dd),LAST),u=n>=LAST?0:dd-n;
  for(const b of BL){const A=b.a<=n&&n<=b.b,B=b.a<=n+1&&n+1<=b.b;
   setBlock(b,u===0?(A?'on':'off'):A&&B?'on':A?'out':B?'in':'off',u)}
@@ -274,7 +278,9 @@ const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // The wheel and the hand as in About: the same amount of wheel for a screen, the same calm catch-up.
 // On a phone the finger travels farther for each composition than in About, and a flick carries on less: the words are
 // seen on their way, not skipped.
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,touch:phone?1.25:1.7,flick:phone?.16:.1});
+const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,touch:phone?1.25:1.7,flick:phone?.16:.1,cut:true});
+// On a computer, a word beside the numbers on the first page says the page goes on sideways; it goes once it moves.
+HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll \u2192';document.querySelector('.rail')?.append(HINT);draw(J.t);
 document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
 window.raccord=J;

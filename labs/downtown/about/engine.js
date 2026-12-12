@@ -27,7 +27,7 @@ import {ROUTES,switcher} from '../routes.js';
 
 // lag: how long the page takes to catch up with the hand (ms); About keeps its calm 150.
 // touch: screens of finger for one unit of the page; flick: how far a flick carries on (About keeps .9 and .22).
-export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,touch:TU=.9,flick=.22}){
+export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,touch:TU=.9,flick=.22,cut=false}){
  let t=0,target=0,raf=0,last=0,L=length();
  const max=()=>L;
  // The page is never sent more than this far ahead of what it shows: a hard spin of the wheel cannot fly off.
@@ -67,10 +67,12 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
   cancelAnimationFrame(raf);raf=0;
   const g=now=>{const u=still?1:clamp((now-t0)/ms);t=target=from+(x-from)*ease(u);draw(t);mark();if(u<1)glide=requestAnimationFrame(g)};glide=requestAnimationFrame(g)}
 
+ // cut: a chosen number goes straight to its chapter, without the glide through everything between (Fragile).
+ function jump(x){cancelAnimationFrame(glide);cancelAnimationFrame(raf);raf=0;t=target=clamp(x,0,max());draw(t);mark()}
  // The chapter rail, as on the original About: numbers in Syne, the current one in 800.
  let bar=null,cur=-1;
  if(rail&&marks.length){bar=document.createElement('nav');bar.className='rail';bar.setAttribute('aria-label','About chapters');
-  marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',m.label);b.onclick=()=>go(m.at);bar.append(b)});
+  marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',m.label);b.onclick=()=>cut?jump(m.at):go(m.at);bar.append(b)});
   document.body.append(bar)}
  // A chapter is the current one from the moment its first thing is half a screen from the left edge, but never
  // before the page is halfway from the chapter before it: on a wide, low window the second chapter can already be
