@@ -93,7 +93,15 @@ export async function mirilla(o={}){
   const f=under.querySelector('iframe')||floor(back?.from||C.to(i),i);
   // Back by the browser, the page left is still in its cache and is waited for; back by a link, the gate does not
   // wait for it to load (there would be a blank page first): it comes down at once.
-  if(!back?.from)await Promise.race([f.ready,new Promise(r=>setTimeout(r,1500))]);
+  if(back?.from){
+   // The page just left is drawn under the gate as soon as it has its content (not its last picture), at once and
+   // where the visitor was on it, so the gate covers it, not a blank screen.
+   f.style.transition='none';const t0=Date.now();
+   await new Promise(r=>{const k=()=>{let d=null;try{d=f.contentDocument}catch(e){}
+    if(d&&d.URL!=='about:blank'&&d.readyState!=='loading'||Date.now()-t0>1200)return r();requestAnimationFrame(k)};k()});
+   try{const v=JSON.parse(sessionStorage.getItem('mdc-left')||'null');if(v&&v.p===new URL(back.from).pathname)f.contentWindow.scrollTo(0,v.y)}catch(e){}
+   f.classList.add('ready');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  }else await Promise.race([f.ready,new Promise(r=>setTimeout(r,1500))]);
   await tween(1000,u=>set(to*Math.pow(1-u,3)));
   set(0);gate.classList.remove('lifting');
   going=false;document.body.classList.remove('going');C.lock(false);room4(C.cur);

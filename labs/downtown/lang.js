@@ -19,3 +19,6 @@ if(!document.getElementById('lang-css')){const s=document.createElement('style')
 .switch .lang b.on{text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1px}`;
  document.head.append(s)}
 addEventListener('click',e=>{if(!e.target.closest?.('.switch .lang'))return;sessionStorage.setItem(KEY,ES?'en':'es');location.reload()});
+
+// Where the visitor was on the page they leave, so that the Home's gate comes down over it as it was (persiana.js).
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('mdc-left',JSON.stringify({p:location.pathname,y:scrollY}))}catch(e){}});
