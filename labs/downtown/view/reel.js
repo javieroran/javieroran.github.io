@@ -2,6 +2,7 @@
 // Each lab draws pos as it likes; this only keeps what the approved wheel already does well: the films in a loop,
 // direct selection of any of them, the clip playing inside the active frame, and a calm wheel, finger and keys.
 import {RATIOS} from '../purple/purple.js';
+import {ES} from '../lang.js';
 export {RATIOS};
 export const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -18,6 +19,8 @@ export const format=slug=>RATIOS[slug].toFixed(2)+' : 1';
 // instead of travelling past the films in between. unit: pixels of wheel for one film.
 export async function reel(root,{draw,direct=false,unit=()=>Math.max(260,innerHeight*.55),onActive=()=>{},onOpen=null,blocked=()=>false,stage=root.querySelector('.stage'),jumpMs=820}){
  const films=await fetch('/data/films.json').then(r=>r.json());
+ // In Spanish, No es un lugar goes by its own title and the Ministry by its Spanish name; every other title and client is a name.
+ if(ES)for(const f of films){if(f.slug==='no-es-un-lugar')f.title='No es un lugar';if(f.client==='MINISTRY OF EQUALITY')f.client='MINISTERIO DE IGUALDAD'}
  const N=films.length,mod=n=>(n%N+N)%N,rects=[];
  const offset=(j,p)=>mod(j-p+N/2)-N/2;// signed circular distance, in [-N/2,N/2)
  let pos=0,goal=0,raf=0,timer=0,active=-1,blend=null;

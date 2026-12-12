@@ -14,7 +14,8 @@
 import {MASTER} from '../purple/purple.js';
 import {clamp,lerp,step,lerpRect,inset,screen} from '../purple/open.js';
 import {links,arrive} from '../purple-pages/site.js';
-import {ROUTES,switcher} from '../routes.js';
+import {ROUTES,switcher,L as LL} from '../routes.js';
+import {es} from '../inside/es.js';
 export {clamp,lerp,step,lerpRect};
 
 const VIMEO={'altius':'1018918518?h=d8c56c32c3','for-hemma':'337510595','just-ball':'901855925','meet-cycle':'541007132','no-es-un-lugar':'1108198960','the-del-pieros':'832596988','where-dreams-find-their-way':'1018915740'};
@@ -35,10 +36,10 @@ async function read(slug){
   // A beat may also carry a line under Mar's words (.by), a quote from the film with who says it, and several stills,
   // each with its caption (Altius) or its own moment (For Hemma); the opening beat is the film's presentation. Films without them read as before.
   const q=b.querySelector('.quote');
-  return {text:b.querySelector('.beat-copy > p:not(.by)')?.textContent.trim()||b.querySelector('p')?.textContent.trim()||'',moment:m?{at:+m.dataset.seconds,label:m.textContent.trim()}:null,echo:b.querySelector('.film-echo img')?.getAttribute('src')||null,
-   opening:b.classList.contains('opening'),by:b.querySelector('.by')?.textContent.trim()||null,
+  return {text:es(b.querySelector('.beat-copy > p:not(.by)')?.textContent.trim()||b.querySelector('p')?.textContent.trim()||''),moment:m?{at:+m.dataset.seconds,label:es(m.textContent.trim())}:null,echo:b.querySelector('.film-echo img')?.getAttribute('src')||null,
+   opening:b.classList.contains('opening'),by:es(b.querySelector('.by')?.textContent.trim()||null),
    quote:q?{text:q.querySelector('p').textContent.trim(),by:q.querySelector('cite')?.textContent.trim()||''}:null,
-   echoes:[...b.querySelectorAll('.film-echo')].map(f=>{const fm=f.querySelector('.moment');return {src:f.querySelector('img').getAttribute('src'),caption:f.querySelector('figcaption')?.textContent.trim()||null,moment:fm?{at:+fm.dataset.seconds,label:fm.textContent.trim()}:null}})}});
+   echoes:[...b.querySelectorAll('.film-echo')].map(f=>{const fm=f.querySelector('.moment');return {src:f.querySelector('img').getAttribute('src'),caption:es(f.querySelector('figcaption')?.textContent.trim()||null),moment:fm?{at:+fm.dataset.seconds,label:es(fm.textContent.trim())}:null}})}});
  const credits=[...doc.querySelectorAll('.credit-scene')].map(sc=>[...sc.querySelectorAll('.credit')].map(c=>({role:c.querySelector('span').textContent.trim(),names:c.querySelector('p').textContent.split('\n').map(s=>s.trim()).filter(Boolean)})));
  return {beats,credits};
 }
@@ -63,11 +64,11 @@ const MARKUP=`<div class="mask"></div>
  <div class="screen" aria-hidden="true"><div class="pic"><video class="loop" muted playsinline loop preload="none"></video><div class="dip"></div></div></div>
  <div class="j over"></div>
  <div class="cw" aria-hidden="true"><p class="client"></p></div>
- <button class="hit" type="button" tabindex="-1" aria-label="Play or pause the film"></button>
- <div class="ctl"><div class="row"><button class="play" type="button" tabindex="-1">Play film</button><span class="time"></span><button class="again" type="button" tabindex="-1" hidden>From the beginning</button><button class="sound" type="button" tabindex="-1" hidden>Sound on</button><span class="nofilm">The film can’t play here just now</span><a class="elsewhere" target="_blank" rel="noopener noreferrer">Watch on Vimeo</a></div></div>
- <div class="bar" role="slider" aria-label="Position in the film" aria-valuemin="0" tabindex="-1"><span class="done"></span></div>
+ <button class="hit" type="button" tabindex="-1" aria-label="${LL('Play or pause the film','Reproducir o pausar la película')}"></button>
+ <div class="ctl"><div class="row"><button class="play" type="button" tabindex="-1">${LL('Play film','Ver la película')}</button><span class="time"></span><button class="again" type="button" tabindex="-1" hidden>${LL('From the beginning','Desde el principio')}</button><button class="sound" type="button" tabindex="-1" hidden>${LL('Sound on','Con sonido')}</button><span class="nofilm">${LL('The film can’t play here just now','Ahora mismo la película no puede verse aquí')}</span><a class="elsewhere" target="_blank" rel="noopener noreferrer">${LL('Watch on Vimeo','Verla en Vimeo')}</a></div></div>
+ <div class="bar" role="slider" aria-label="${LL('Position in the film','Posición en la película')}" aria-valuemin="0" tabindex="-1"><span class="done"></span></div>
  <nav class="fnav" aria-label="Film"><a href="#note" data-to="note">Behind the Film<i class="arrow" aria-hidden="true"></i></a></nav>
- <button class="note-back" type="button" hidden>Return to note</button>`;
+ <button class="note-back" type="button" hidden>${LL('Return to note','Volver al texto')}</button>`;
 
 // VIEW: the site in its final order.
 export async function viewFilms(root,{view:makeView,build}){
@@ -171,13 +172,13 @@ export async function viewFilms(root,{view:makeView,build}){
  const now=()=>state==='film'?Math.min(FILM[slug].dur,sec+(playing?(performance.now()-stamp)/1000:0)):0;
  function label(){
   if(!slug)return;const d=FILM[slug].dur;set('failed',failed);
-  playBtn.textContent=state==='film'?(playing?'Pause':'Play'):'Play film';
+  playBtn.textContent=state==='film'?(playing?LL('Pause','Pausa'):LL('Play','Seguir')):LL('Play film','Ver la película');
   time.textContent=state==='film'?clock(now())+' / '+clock(d):clock(d);
   again.hidden=state!=='film';
  }
  function layoutCtl(){
   const {end}=geo,keep=[playBtn.textContent,time.textContent,again.hidden];
-  playBtn.textContent='Pause';time.textContent=clock(FILM[slug].dur)+' / '+clock(FILM[slug].dur);again.hidden=false;
+  playBtn.textContent=LL('Pause','Pausa');time.textContent=clock(FILM[slug].dur)+' / '+clock(FILM[slug].dur);again.hidden=false;
   const w=ctl.querySelector('.row').offsetWidth;
   [playBtn.textContent,time.textContent,again.hidden]=keep;
   const fits=end.right-w>=end.clientRight+28;

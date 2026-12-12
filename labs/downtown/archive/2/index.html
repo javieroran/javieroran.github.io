@@ -42,9 +42,11 @@ body:not(.x) .wall{overflow:hidden}
 <div class="stand" role="dialog" aria-modal="true" aria-label="Photograph"><img alt=""><p></p><div class="nx"><button type="button" data-k="-1">Previous</button><button type="button" data-k="1">Next</button></div></div>
 <script type="module">
 import {photos,SETS,pick,chrome,light,clamp,reduce} from '../photos.js';
+import {ES} from '/labs/downtown/lang.js';
 const P=await photos();await light(P);
 const {nav,sign}=chrome(document.body);
 const wall=document.querySelector('.wall'),where=document.querySelector('.where'),stand=document.querySelector('.stand');
+if(ES){stand.setAttribute('aria-label','Fotografía');const [pv,nx]=stand.querySelectorAll('.nx button');pv.textContent='Anterior';nx.textContent='Siguiente'}
 const keys=Object.keys(SETS).filter(k=>P.some(p=>p.set===k));
 const order=keys.flatMap(k=>P.filter(p=>p.set===k));
 // A number from a picture's name, so that where it hangs is chosen once and stays put from visit to visit.
@@ -116,7 +118,7 @@ function under(el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.t
 const inked=new Map();
 function paint(el,dark,prop,on,off){const v=dark?on:off;if(inked.get(el)!==v){inked.set(el,v);el.style[prop]=v}}
 function ink(){
- for(const a of nav.querySelectorAll('a'))paint(a,under(a)<.5,'color','#fff','#000');
+ for(const a of nav.querySelectorAll('a,.lang'))paint(a,under(a)<.5,'color','#fff','#000');
  for(const im of sign.querySelectorAll('img'))paint(im,under(im)<.5,'filter','brightness(0) invert(1)','brightness(0)');
  for(const b of where.children)paint(b,under(b)<.5,'color','#fff','#000');
  const at=scrollPos();let cur=keys[0];for(const k of keys)if(starts[k]-(X?W*.5:H*.5)<=at)cur=k;
@@ -144,7 +146,7 @@ function open(i){
  stand.querySelector('p').innerHTML=`<b>${SETS[p.set]}</b> ${String(n).padStart(2,'0')} / ${String(inSet.length).padStart(2,'0')}`;
  if(!stand.classList.contains('on')){last=document.activeElement;stand.classList.add('on');stand.querySelector('[data-k="1"]').focus({preventScroll:true})}
  // in front of a picture the whole page is its colour: one ink for all
- const d=p.l<.42;for(const x of nav.querySelectorAll('a'))paint(x,d,'color','#fff','#000');for(const im of sign.querySelectorAll('img'))paint(im,d,'filter','brightness(0) invert(1)','brightness(0)');
+ const d=p.l<.42;for(const x of nav.querySelectorAll('a,.lang'))paint(x,d,'color','#fff','#000');for(const im of sign.querySelectorAll('img'))paint(im,d,'filter','brightness(0) invert(1)','brightness(0)');
 }
 function close(){stand.classList.remove('on');const t=items[at];at=-1;ink();
  // the wall comes back with this picture in view

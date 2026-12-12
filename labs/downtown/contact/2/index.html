@@ -60,14 +60,14 @@ html,body{background:#fdfdfb;color:#000}
  <h2 class="addr"><span class="who" aria-live="polite"></span><a href=""></a></h2>
 </main>
 <script type="module">
-import {MAIL,ROLE,PLACE,REPS,SOCIAL,ext,chrome,copy,fit} from '../data.js';
+import {MAIL,ROLE,PLACE,REPS,SOCIAL,ext,chrome,copy,fit,L as tr} from '../data.js';
 chrome(document.body);
 const page=document.querySelector('.page'),addr=document.querySelector('.addr'),link=addr.querySelector('a'),who=addr.querySelector('.who');
-const cols=`<div class="col c0"><p class="role">${ROLE}</p><p>${PLACE}</p><button class="copy" type="button">Copy</button></div>`+
+const cols=`<div class="col c0"><p class="role">${ROLE}</p><p>${PLACE}</p><button class="copy" type="button">${tr('Copy','Copiar')}</button></div>`+
  REPS.map((r,i)=>`<div class="col c${i+1}"><h2>${r.territory}</h2>${r.href?`<a class="co" href="${r.href}" ${ext}>${r.company}</a>`:`<p class="co">${r.company}</p>`}`+
  r.people.map(([n,e])=>e?`<a class="pe" href="mailto:${e}" data-mail="${e}" data-name="${n}, ${r.company}, ${r.territory}">${n}<span class="em">${e}</span></a>`:`<p>${n}</p>`).join('')+`</div>`).join('')+
- `<div class="col c4"><h2>Follow</h2>${SOCIAL.map(([t,h])=>`<a class="pe" href="${h}" ${ext}>${t}</a>`).join('')}</div>`+
- `<figure class="pic"><img alt="Two figures reach for each other's hands at dusk, from the photographic archive" src="/media/archive/home-44-768.webp" srcset="/media/archive/home-44-768.webp 768w, /media/archive/home-44-1440.webp 1440w" sizes="(max-width:760px) 50vw, 16vw"><figcaption>Designed at Studio ORVN</figcaption></figure>`;
+ `<div class="col c4"><h2>${tr('Follow','Redes')}</h2>${SOCIAL.map(([t,h])=>`<a class="pe" href="${h}" ${ext}>${t}</a>`).join('')}</div>`+
+ `<figure class="pic"><img alt="${tr('Two figures reach for each other\'s hands at dusk, from the photographic archive','Dos figuras se buscan las manos al anochecer, del archivo fotográfico')}" src="/media/archive/home-44-768.webp" srcset="/media/archive/home-44-768.webp 768w, /media/archive/home-44-1440.webp 1440w" sizes="(max-width:760px) 50vw, 16vw"><figcaption>Designed at Studio ORVN</figcaption></figure>`;
 page.insertAdjacentHTML('beforeend',cols);
 const cp=page.querySelector('.copy');
 // The address is broken where an address breaks: at the @ and before the domain's end.
@@ -82,7 +82,7 @@ function set(m,label){current=m;link.href='mailto:'+m;link.setAttribute('aria-la
   foot=Math.max(...parts.map(e=>e.getBoundingClientRect().bottom))-top,M=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m'))||20;
   const room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-foot-M*1.5,h=link.offsetHeight,lab=addr.offsetHeight-h;
   if(h+lab>room)addr.style.fontSize=s*Math.max(.5,(room-lab)/h)+'px'}
- cp.setAttribute('aria-label','Copy '+m);
+ cp.setAttribute('aria-label',tr('Copy ','Copiar ')+m);
  page.querySelectorAll('.pe[data-mail]').forEach(a=>a.setAttribute('aria-current',a.dataset.mail===m))}
 cp.addEventListener('click',()=>copy(current,cp));
 // Pointing at a person gives the page to them; leaving the list gives it back to Mar.

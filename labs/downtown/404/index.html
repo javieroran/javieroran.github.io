@@ -27,7 +27,8 @@ body{overflow:hidden}
  <p class="say">This page does not exist. <a href="/work/">View Films</a></p>
 </main>
 <script type="module">
-import {switcher} from '/labs/downtown/routes.js';
+import {switcher,ES,L} from '/labs/downtown/routes.js';
+if(ES){const o=document.querySelector('.out');o.setAttribute('aria-label','Fuera de campo');o.innerHTML='<span>Fuera de campo</span>';document.querySelector('.say').firstChild.textContent='Esta página no existe. '}
 import {credit} from '/labs/downtown/credit.js';credit();
 const nav=document.createElement('nav');nav.className='switch';nav.setAttribute('aria-label','Site');nav.innerHTML=switcher(null);
 const sign=document.createElement('a');sign.className='sign';sign.href='/';sign.setAttribute('aria-label','Mar del Corral, home');
@@ -38,7 +39,7 @@ document.body.append(nav,sign);
 const out=document.querySelector('.out');
 function set(){
  const W=document.documentElement.clientWidth,H=innerHeight,narrow=W<=760,m=parseFloat(getComputedStyle(out).left);
- out.innerHTML=narrow?'<span>Out of</span><span>frame</span>':'<span>Out of frame</span>';
+ out.innerHTML=narrow?L('<span>Out of</span><span>frame</span>','<span>Fuera de</span><span>campo</span>'):L('<span>Out of frame</span>','<span>Fuera de campo</span>');
  out.style.fontSize='100px';
  const ws=[...out.children].map(s=>s.getBoundingClientRect().width),last=ws[ws.length-1];
  let fs=100*(W-m)*1.06/last;

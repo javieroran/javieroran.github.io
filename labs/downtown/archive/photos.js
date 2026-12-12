@@ -1,5 +1,5 @@
 // Archive labs: Mar's own photographs, and the one list that says how the archive is kept.
-import {ROUTES,switcher} from '/labs/downtown/routes.js';
+import {ROUTES,switcher,ES} from '/labs/downtown/routes.js';
 // To add a photograph: put its files in /media/archive (as the others: id-768/1440/2560/3840.webp, through
 // the same export) and add one line below. A number is a home-NN picture; aNNN is an arc-NNN one, the archive's own
 // files (Mar's edits and Leica scans), kept apart so the Home and Contact, which share home-NN, never change with it. Nothing else changes: each lab hangs it by these fields.
@@ -123,7 +123,9 @@ a087 terrace 1
 a091 terrace 2
 a090 terrace 1`;
 // The series, in the order they are first met, with a word for each. Words, not places: what the pictures do.
-export const SETS={below:'Below',counter:'Counters',street:'Street',night:'Night',glass:'Glass',fire:'Fire',close:'Close',winter:'Winter',water:'Water',land:'Land',road:'Road',air:'Air',boulevard:'Boulevard',terrace:'Terraces'};
+const SETS_EN={below:'Below',counter:'Counters',street:'Street',night:'Night',glass:'Glass',fire:'Fire',close:'Close',winter:'Winter',water:'Water',land:'Land',road:'Road',air:'Air',boulevard:'Boulevard',terrace:'Terraces'};
+// In Spanish, a word of its own for each series, not a gloss of the English one.
+export const SETS=ES?{below:'Subsuelo',counter:'Barras',street:'Calle',night:'Noche',glass:'Cristal',fire:'Fuego',close:'Cerca',winter:'Invierno',water:'Agua',land:'Tierra',road:'Carretera',air:'Aire',boulevard:'Bulevar',terrace:'Terrazas'}:SETS_EN;
 
 let CAT=null;
 export async function photos(){

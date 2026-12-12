@@ -1,7 +1,7 @@
 // Shared by the three entrance labs: where each door leads, and Mar's own material for each one.
 // Nothing here is written for the labs: titles, texts and photographs come from the site as it is.
 import {A} from '/labs/downtown/about/content.js';
-import {ROUTES} from '/labs/downtown/routes.js';
+import {ROUTES,ES} from '/labs/downtown/routes.js';
 export {write} from '/labs/downtown/home/manifesto.js';
 import {ALT} from '/labs/downtown/home/manifesto.js';
 
@@ -9,26 +9,26 @@ export const DOORS={
  work:{label:'View Films',href:ROUTES.work},
  about:{label:'About',href:ROUTES.about},
  archive:{label:'Photo',href:ROUTES.archive},
- fragiles:{label:'Fragile',href:ROUTES.fragiles},
+ fragiles:{label:ES?'Frágiles':'Fragile',href:ROUTES.fragiles},
  contact:{label:'Contact',href:ROUTES.contact},
 };
 export const ORDER=['work','about','archive','fragiles','contact'];
 
-export const TITLES={'no-es-un-lugar':'It’s Not a Place','just-ball':'Just Ball','for-hemma':'For Hemma','altius':'Altius',
+export const TITLES={'no-es-un-lugar':ES?'No es un lugar':'It’s Not a Place','just-ball':'Just Ball','for-hemma':'For Hemma','altius':'Altius',
  'meet-cycle':'Meet Cycle','the-del-pieros':'The “del Piero’s”','where-dreams-find-their-way':'The Simple Act of Being'};
 
 // Her words, as they are on the site.
 export const WORDS={
  bio:A.bio[0],
- role:'Director & Writer',place:'Madrid · Worldwide',
+ role:ES?'Directora y guionista':'Director & Writer',place:ES?'Madrid · Todo el mundo':'Madrid · Worldwide',
  inhabit:A.statement[0].split('. ')[1],
  attention:A.statement[5],
- logline:'One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl.',
- byline:'Written and directed by Mar del Corral',
- stage:'Feature film in development',
- cima:'Selected for CIMA Impulsa — 7th Edition, 2026–2027.',
+ logline:ES?'Una noche de verano en Usera, Madrid, Léonie y Javi se encuentran al cuidado de una niña.':'One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl.',
+ byline:ES?'Escrita y dirigida por Mar del Corral':'Written and directed by Mar del Corral',
+ stage:ES?'Largometraje en desarrollo':'Feature film in development',
+ cima:ES?'Seleccionada en CIMA Impulsa — VII edición, 2026–2027.':'Selected for CIMA Impulsa — 7th Edition, 2026–2027.',
  email:'hello@mardelcorral.com',
- reps:[['Repped by ROMA','Spain'],['MAMMA TEAM','Fiction']],
+ reps:ES?[['ROMA','Representación · España'],['MAMMA TEAM','Ficción']]:[['Repped by ROMA','Spain'],['MAMMA TEAM','Fiction']],
 };
 
 // A still from one of her films, cut to its real picture. The files are 16:9 (Just Ball 1576×1080, Simple. More. Joy.
@@ -41,7 +41,7 @@ export const still=(slug,n,o={})=>{
  const [w,h]=o.size||MASTER[slug]||[1920,1080],cut={l:0,t:0,...(o.size?{}:BANDS[slug]),...o.cut},full=w/h;
  return {door:'work',kind:'film',slug,title:TITLES[slug],full,cut,r:full*(1-2*cut.l)/(1-2*cut.t),focus:o.focus,
  src:`/media/films/${slug}/${n}.webp`,srcset:`/media/films/${slug}/${n}-small.webp 768w, /media/films/${slug}/${n}.webp ${w}w`,
- alt:`A frame from ${TITLES[slug]}`}};
+ alt:ES?`Un fotograma de ${TITLES[slug]}`:`A frame from ${TITLES[slug]}`}};
 // One of her own photographs from the archive.
 let CAT=null;
 export const catalog=async()=>CAT||=await fetch('/media/archive/catalog.json').then(r=>r.json());
