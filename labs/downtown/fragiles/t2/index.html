@@ -227,7 +227,11 @@ function layout(){
 const lerp=(a,b,x)=>a+(b-a)*x,ss=x=>x*x*(3-2*x);
 // Each composition holds still for a seventh of its stretch, and the way between two is a soft S (not About's steeper
 // curve): the page never stops dead and then rushes, it keeps moving with the hand.
-const dwell=(t,hold)=>{const n=Math.floor(t),f=t-n;return n+ss(clamp((f-hold/2)/(1-hold)))};
+const dwell=(t,hold)=>{const n=Math.floor(t),f=t-n;return n+(phone?.5*ss(f)+.5*f:ss(clamp((f-hold/2)/(1-hold))))};
+// On a phone the finger had to push two or three times through a composition at rest before the next one came: there
+// the rest gives way at once (no still stretch, a gentler S), and the finger is given more reach, so that the way
+// between two compositions takes the same push as before and only the rest is shorter.
+const phone=matchMedia('(pointer:coarse)').matches&&innerWidth<=760;
 const eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x,eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 function setBlock(b,mode,p){
  if(mode==='off'){if(b.state!=='off'){b.el.style.visibility='hidden';b.state='off'}return}
@@ -270,7 +274,7 @@ const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // The wheel and the hand as in About: the same amount of wheel for a screen, the same calm catch-up.
 // On a phone the finger travels farther for each composition than in About, and a flick carries on less: the words are
 // seen on their way, not skipped.
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,touch:1.7,flick:.1});
+const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,touch:phone?1.25:1.7,flick:phone?.16:.1});
 document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
 window.raccord=J;
