@@ -11,7 +11,7 @@
 //    mask, no hole, nothing of the section is seen through it. The section is loaded quietly under the gate, which
 //    hides it whole, and it is seen only once the gate starts to rise.
 //  - Each element's ink is read from the picture under it (tinta.js), not one ink for the whole shot.
-import {STYLE,MARKUP,corte,choose,leaving,returning,ease,tween,clamp,reduced,DOORS} from './corte.js';
+import {STYLE,MARKUP,corte,choose,leaving,returning,lastShot,dropped,ease,tween,clamp,reduced,DOORS} from './corte.js';
 import {tinta} from './tinta.js';
 export {ease,tween,clamp,reduced};
 
@@ -32,13 +32,17 @@ html body .tag.ink-w{color:#000}html body .tag.ink-k{color:#fdfdfb}
 @media (max-width:760px){.card{padding-top:20vh}}`;
 
 export async function mirilla(o={}){
+ // drop: this Home is the one coming down over a page (drop.js), unseen until it falls; dr: the Home it became. That
+ // one is not drawn until its shot is: until then the browser keeps the fallen Home of the page left on screen.
+ const drop=new URLSearchParams(location.search).has('drop'),dr=drop?null:dropped();
+ if(dr)document.documentElement.style.visibility='hidden';
  document.getElementById('corte').textContent=STYLE+CSS;
  document.body.insertAdjacentHTML('afterbegin','<div class="under" aria-hidden="true"></div><div class="gate"></div>');
  const gate=document.querySelector('.gate'),under=document.querySelector('.under');
  gate.insertAdjacentHTML('afterbegin',MARKUP+(o.markup||''));
  const word=document.querySelector('.word');
  const W=()=>innerWidth,H=()=>innerHeight,narrow=()=>W()<=760;
- const back=returning();
+ const back=drop||dr?null:returning();
  let C=null,going=false,lines=[],loadT=0,ink=null;
  const api={get C(){return C},get going(){return going},word,W,H,narrow,rect:null};
 
@@ -76,7 +80,7 @@ export async function mirilla(o={}){
   f.ready.then(()=>f.classList.add('ready'));under.append(f);return f;
  }
  // (The edit can show its first shot before it has finished loading: then the room is made once it has.)
- function room4(i){clearTimeout(loadT);loadT=setTimeout(()=>{if(!going&&C)floor(C.to(i),i)},back?0:380)}
+ function room4(i){if(drop)return;clearTimeout(loadT);loadT=setTimeout(()=>{if(!going&&C)floor(C.to(i),i)},back?0:380)}
  async function go(href,i){
   if(going)return;going=true;C.lock(true);document.body.classList.add('going');document.body.classList.remove('press');
   const f=floor(href,i);gate.classList.add('lifting');
@@ -115,9 +119,15 @@ export async function mirilla(o={}){
  word.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();api.go()});
  // Coming back, the gate is up before anything is drawn: the Home is not seen until it comes down.
  if(back)gate.style.transform=`translate3d(0,${-(H()+60)}px,0)`;
- C=await corte({cards:false,go,root:gate,tapAnywhere:o.tapAnywhere!==false,start:()=>back?.i??0,
+ C=await corte({cards:false,go,root:gate,tapAnywhere:o.tapAnywhere!==false,start:()=>drop?lastShot():dr?dr.i:back?.i??0,
   shown:i=>{setWord();ink?.apply(i);room4(i);o.shown?.(i)},fitted:()=>{setWord();if(C)ink?.apply(C.cur)}});
  ink=tinta({C,word});ink.apply(C.cur);
+ // The falling Home stays on its shot, so the Home it becomes starts on the very shot that came down.
+ if(drop)C.lock(true);
+ if(drop||dr){window.__home=api;const im=[...gate.querySelectorAll('.shot.on img')].pop();
+  await Promise.race([im?.decode?.().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+  if(dr)document.documentElement.style.visibility='';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.dataset.ready='1'}))}
  if(back)down(back.i);else room4(C.cur);
  addEventListener('pageshow',e=>{if(e.persisted&&going)down(C.cur)});
  return api;

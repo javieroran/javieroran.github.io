@@ -248,6 +248,9 @@ export function behind(host,href){
 // comes back with Back, the lab plays its way out from that shot.
 const KEY='enter-lab';
 export function leaving(i){sessionStorage.setItem(KEY,JSON.stringify({path:location.pathname,i,at:Date.now()}))}
+// The shot the visitor left the Home on (0 if none), and the shot a Home that came down over a page was showing (drop.js).
+export function lastShot(){try{const v=JSON.parse(sessionStorage.getItem(KEY)||'null');return v&&v.path===location.pathname?v.i:0}catch(e){return 0}}
+export function dropped(){try{const v=JSON.parse(sessionStorage.getItem('mdc-drop')||'null');sessionStorage.removeItem('mdc-drop');if(v&&Date.now()-v.at<8000)return v}catch(e){}return null}
 export function returning(){
  try{const v=JSON.parse(sessionStorage.getItem(KEY)||'null');
   const nav=performance.getEntriesByType('navigation')[0];
