@@ -79,13 +79,14 @@ export async function corte(opts={}){
  // On a phone, some films show another frame of their own, one that holds a narrow screen (see frame()).
  const phone=innerWidth<=760;
  const S=[
-  F('no-es-un-lugar','frame-29',1500,[.6,.4],{mf:[.36,.4]}),(phone?F('for-hemma','frame-54',420,[.7,.4],{size:[1920,816],mf:[.7,.4]}):F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816]})),(phone?F('just-ball','4',900,[.63,.4],{mf:[.63,.4]}):F('just-ball','frame-112',900,[.5,.5])),
-  F('altius','frame-17',800,[.62,.38],{ink:'w',mf:[.62,.4]}),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0},mf:[.68,.45]}),
-  F('no-es-un-lugar','frame-21',1300,[.55,.4],{mf:[.62,.5]}),F('the-del-pieros','frame-146',600,[.62,.45],{mf:[.5,.45]}),F('just-ball','frame-111',650,[.4,.5],{mf:[.55,.45]}),
-  F('altius','frame-13',800,[.5,.45],{mf:[.48,.5]}),(phone?F('the-del-pieros','frame-151',800,[.56,.45],{mf:[.56,.45]}):F('the-del-pieros','frame-139',800,[.7,.45])),
-  F('for-hemma','frame-51',1400,[.5,.4],{size:[1920,816],ink:'w',mf:[.63,.4]}),
-  F('for-hemma','dance',380,[.5,.4],{size:[2048,873],mf:[.73,.4]}),
-  F('where-dreams-find-their-way','frame-32',800,[.55,.45],{mf:[.53,.5]}),F('meet-cycle','frame-77',1100,[.5,.42],{cut:{l:.241,t:.04},mf:[.5,.45]}),
+  // Close-ups take turns with wider frames, so no two faces of the same scale come one after another.
+  F('no-es-un-lugar','frame-29',1500,[.6,.4],{mf:[.36,.4]}),F('altius','frame-17',800,[.62,.38],{ink:'w',mf:[.62,.4]}),
+  (phone?F('for-hemma','frame-54',420,[.7,.4],{size:[1920,816],mf:[.7,.4]}):F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816]})),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0},mf:[.68,.45]}),
+  (phone?F('just-ball','4',900,[.63,.4],{mf:[.63,.4]}):F('just-ball','frame-112',900,[.5,.5])),F('the-del-pieros','frame-146',600,[.62,.45],{mf:[.5,.45]}),
+  F('for-hemma','frame-51',1400,[.5,.4],{size:[1920,816],ink:'w',mf:[.63,.4]}),F('no-es-un-lugar','frame-21',1300,[.55,.4],{mf:[.62,.5]}),
+  (phone?F('the-del-pieros','frame-151',800,[.56,.45],{mf:[.56,.45]}):F('the-del-pieros','frame-139',800,[.7,.45])),F('altius','frame-13',800,[.5,.45],{mf:[.48,.5]}),
+  F('just-ball','frame-111',650,[.4,.5],{mf:[.55,.45]}),F('for-hemma','dance',380,[.5,.4],{size:[2048,873],mf:[.73,.4]}),
+  F('meet-cycle','frame-77',1100,[.5,.42],{cut:{l:.241,t:.04},mf:[.5,.45]}),F('where-dreams-find-their-way','frame-32',800,[.55,.45],{mf:[.53,.5]}),
   // About: Mar, then Mar shooting, in turns.
   M('img_8613',1500,[.45,.34]),M('a05',1100,[.6,.38]),M('a01',1100,[.45,.22]),M('a06',1000,[.45,.35]),
   M('a02',900,[.45,.42]),M('a09',1000,[.58,.45]),M('a03',900,[.5,.42]),M('a07',900,[.78,.4]),
