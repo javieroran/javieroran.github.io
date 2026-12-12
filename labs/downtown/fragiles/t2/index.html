@@ -278,7 +278,10 @@ const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // The wheel and the hand as in About: the same amount of wheel for a screen, the same calm catch-up.
 // On a phone the finger travels farther for each composition than in About, and a flick carries on less: the words are
 // seen on their way, not skipped.
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,touch:phone?1.25:1.7,flick:phone?.16:.1,cut:true});
+// One gesture, one whole composition (Dec 2026, Mar's choice): a flick of the wheel or trackpad, a swipe, a key or a click
+// on the page (left third back, the rest on) plays the way to the next text on its own, always at the same pace;
+// nothing is left halfway. (A Play that ran the page on its own was tried and taken out.)
+const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,cut:true,step:true,stepMs:1400});
 // On a computer, a word beside the numbers on the first page says the page goes on sideways; it goes once it moves.
 HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll \u2192';document.querySelector('.rail')?.append(HINT);draw(J.t);
 document.querySelector('.rail')?.setAttribute('aria-label',get('title'));

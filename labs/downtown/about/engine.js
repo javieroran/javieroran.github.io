@@ -27,7 +27,7 @@ import {ROUTES,switcher} from '../routes.js';
 
 // lag: how long the page takes to catch up with the hand (ms); About keeps its calm 150.
 // touch: screens of finger for one unit of the page; flick: how far a flick carries on (About keeps .9 and .22).
-export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,touch:TU=.9,flick=.22,cut=false}){
+export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,lag=150,touch:TU=.9,flick=.22,cut=false,step=false,stepMs=1400,rest=null,tap=null,hand=null}){
  let t=0,target=0,raf=0,last=0,L=length();
  const max=()=>L;
  // The page is never sent more than this far ahead of what it shows: a hard spin of the wheel cannot fly off.
@@ -45,34 +45,52 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  // Wheel and trackpad, either axis.
  addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();
   const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+  if(step){wheelStep(d);return}
   send(target+d/(innerHeight*speed))},{passive:false});
+ // step: one gesture, one whole composition (Fragile). A flick of the wheel or trackpad sends the page to the next
+ // whole number and plays the way there on its own; the rest of that gesture (a trackpad's inertia) is let go, so one
+ // gesture never carries past one composition.
+ // A new gesture is told from the tail of the last one by a pause, by a turn of direction, or by a push that grows
+ // again while the tail was dying away; it counts even while the page is still on its way (it goes on one more).
+ let acc=0,lastW=0,lockW=false,prev=0,dir=0,fired=0;
+ function wheelStep(d){const now=performance.now(),a=Math.abs(d),sg=Math.sign(d);
+  if(now-lastW>160||sg!==dir||(a>prev*1.8&&a>6&&now-fired>220)){acc=0;lockW=false}
+  lastW=now;prev=a;dir=sg;
+  if(lockW)return;acc+=d;if(Math.abs(acc)>10){lockW=true;acc=0;fired=now;by(sg)}}
+ function by(d){hand?.();go(Math.round(gliding?gTo:target)+d)}
  // A finger, either axis: the page follows it, and a flick carries on a little.
  let touch=null;
  addEventListener('touchstart',e=>{const p=e.touches[0];touch={x:p.clientX,y:p.clientY,t:target,axis:null,v:0,at:performance.now(),last:0}},{passive:true});
  addEventListener('touchmove',e=>{if(!touch||e.touches.length>1)return;const p=e.touches[0],dx=touch.x-p.clientX,dy=touch.y-p.clientY;
   if(!touch.axis&&Math.hypot(dx,dy)>8)touch.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(!touch.axis)return;
+  if(step){e.preventDefault();touch.d=touch.axis==='x'?dx:dy;return}
   e.preventDefault();const d=touch.axis==='x'?dx/(innerWidth*TU/.9):dy/(innerHeight*TU),now=performance.now();
   touch.v=(d-touch.last)/Math.max(1,now-touch.at)*1000;touch.last=d;touch.at=now;
   target=clamp(touch.t+d,0,max());run()},{passive:false});
- addEventListener('touchend',()=>{if(touch?.axis)send(target+(performance.now()-touch.at<90?clamp(touch.v*flick,-flick*3.2,flick*3.2):0));touch=null},{passive:true});
+ addEventListener('touchend',()=>{if(step){if(touch?.axis&&Math.abs(touch.d||0)>20)by(Math.sign(touch.d));touch=null;return}
+  if(touch?.axis)send(target+(performance.now()-touch.at<90?clamp(touch.v*flick,-flick*3.2,flick*3.2):0));touch=null},{passive:true});
  // Keys: chapter by chapter.
  const next=d=>{const m=marks.map(x=>x.at);const c=d>0?m.find(x=>x>target+.02):[...m].reverse().find(x=>x<target-.02);return c??(d>0?max():0)};
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
-  if(k){e.preventDefault();go(next(e.shiftKey&&e.key===' '?-1:k))}
+  if(k){e.preventDefault();hand?.();go(next(e.shiftKey&&e.key===' '?-1:k))}
   else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:max())}});
  // A chosen chapter is reached by a glide, at most two screens a second.
- let glide=0;
- function go(x){cancelAnimationFrame(glide);x=clamp(x,0,max());const from=t,dist=Math.abs(x-from),ms=Math.max(500,dist*520),t0=performance.now();
-  cancelAnimationFrame(raf);raf=0;
-  const g=now=>{const u=still?1:clamp((now-t0)/ms);t=target=from+(x-from)*ease(u);draw(t);mark();if(u<1)glide=requestAnimationFrame(g)};glide=requestAnimationFrame(g)}
+ let glide=0,gliding=false,gTo=0;
+ // In step mode the way between two compositions takes the same time whoever sends it, at an even pace (the page's own
+ // draw gives it its S), and the page says when it has come to rest.
+ function go(x){cancelAnimationFrame(glide);x=clamp(x,0,max());const from=t,dist=Math.abs(x-from),ms=step?stepMs*Math.max(.35,Math.min(dist,1)):Math.max(500,dist*520),t0=performance.now();
+  cancelAnimationFrame(raf);raf=0;gliding=true;gTo=x;
+  const g=now=>{const u=still?1:clamp((now-t0)/ms);t=target=from+(x-from)*(step?u:ease(u));draw(t);mark();if(u<1)glide=requestAnimationFrame(g);else{gliding=false;rest?.(t)}};glide=requestAnimationFrame(g)}
+ if(step)addEventListener('click',e=>{if(e.target.closest('a,button,nav,header,.rail,.switch,[role=button]'))return;
+  if(tap?.(e))return;by(e.clientX>innerWidth*.35?1:-1)});
 
  // cut: a chosen number goes straight to its chapter, without the glide through everything between (Fragile).
- function jump(x){cancelAnimationFrame(glide);cancelAnimationFrame(raf);raf=0;t=target=clamp(x,0,max());draw(t);mark()}
+ function jump(x){cancelAnimationFrame(glide);cancelAnimationFrame(raf);raf=0;gliding=false;t=target=clamp(x,0,max());draw(t);mark();rest?.(t)}
  // The chapter rail, as on the original About: numbers in Syne, the current one in 800.
  let bar=null,cur=-1;
  if(rail&&marks.length){bar=document.createElement('nav');bar.className='rail';bar.setAttribute('aria-label','About chapters');
-  marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',m.label);b.onclick=()=>cut?jump(m.at):go(m.at);bar.append(b)});
+  marks.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',m.label);b.onclick=()=>{hand?.();cut?jump(m.at):go(m.at)};bar.append(b)});
   document.body.append(bar)}
  // A chapter is the current one from the moment its first thing is half a screen from the left edge, but never
  // before the page is halfway from the chapter before it: on a wide, low window the second chapter can already be
@@ -84,7 +102,7 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  const remeasure=()=>{const f=L?t/L:0;layout();L=length();t=target=clamp(f*L,0,L);draw(t);mark()};
  addEventListener('resize',remeasure);document.fonts.addEventListener?.('loadingdone',remeasure);
  layout();L=length();draw(0);mark();
- window.about={seek(x){cancelAnimationFrame(raf);raf=0;t=target=clamp(x,0,max());draw(t);mark()},get t(){return t},get length(){return L},go};
+ window.about={seek(x){cancelAnimationFrame(raf);raf=0;t=target=clamp(x,0,max());draw(t);mark()},get t(){return t},get length(){return L},go,by,get gliding(){return gliding}};
  return window.about;
 }
 
