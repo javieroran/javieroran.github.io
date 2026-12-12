@@ -50,13 +50,14 @@ export function journey({length,draw,marks=[],layout=()=>{},speed=1.9,rail=true,
  // step: one gesture, one whole composition (Fragile). A flick of the wheel or trackpad sends the page to the next
  // whole number and plays the way there on its own; the rest of that gesture (a trackpad's inertia) is let go, so one
  // gesture never carries past one composition.
- // A new gesture is told from the tail of the last one by a pause, by a turn of direction, or by a push that grows
- // again while the tail was dying away; it counts even while the page is still on its way (it goes on one more).
- let acc=0,lastW=0,lockW=false,prev=0,dir=0,fired=0;
- function wheelStep(d){const now=performance.now(),a=Math.abs(d),sg=Math.sign(d);
-  if(now-lastW>160||sg!==dir||(a>prev*1.8&&a>6&&now-fired>220)){acc=0;lockW=false}
-  lastW=now;prev=a;dir=sg;
-  if(lockW)return;acc+=d;if(Math.abs(acc)>10){lockW=true;acc=0;fired=now;by(sg)}}
+ // A new gesture is told from the last one only by a pause in the wheel or a turn of direction: a scroll held down, or
+ // a trackpad's long inertia, is one gesture and moves one composition, never more. A new gesture counts even while
+ // the page is still on its way (it goes on one more).
+ let acc=0,lastW=0,lockW=false,dir=0;
+ function wheelStep(d){const now=performance.now(),sg=Math.sign(d);
+  if(now-lastW>160||sg!==dir){acc=0;lockW=false}
+  lastW=now;dir=sg;
+  if(lockW)return;acc+=d;if(Math.abs(acc)>10){lockW=true;acc=0;by(sg)}}
  function by(d){hand?.();go(Math.round(gliding?gTo:target)+d)}
  // A finger, either axis: the page follows it, and a flick carries on a little.
  let touch=null;

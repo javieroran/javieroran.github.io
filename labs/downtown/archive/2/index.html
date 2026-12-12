@@ -65,7 +65,7 @@ function hang(){
  W=document.documentElement.clientWidth;H=innerHeight;X=W>760;document.body.classList.toggle('x',X);
  const room=X?H:W,m=X?Math.max(20,W*.02):16;
  const size={3:room,2:room*(X?.64:.72),1:room*(X?.12:.28)};
- let cur=X?W*.2:H*.34,prev=null,flip=0;
+ let cur=X?W*.2:H*.34,prev=null,flip=0;const cur0=cur;
  for(const k of keys){
   const set=items.filter(t=>t.p.set===k);
   starts[k]=cur;
@@ -99,7 +99,9 @@ function hang(){
  }
  for(const o of words)o.along=X?o.w.offsetWidth:o.w.offsetHeight;
  for(const t of items)t.b._d=null;for(const o of words)o._d=null;
- len=cur;
+ // The turn of the wall measures from the first series' start to where the next series would start after the last:
+ // between Terraces and Below the same space as between any two series.
+ len=cur-cur0;
  // The wall has no end: after its last picture the first comes round again. Each picture is hung on the turn of the
  // wall nearest to where one stands (see place). On a desk the wall is moved by hand, without limit; on a phone the
  // page is five turns long, one starts on the middle one, and when the page rests near either end it is taken back to
