@@ -145,7 +145,7 @@ function script(){
  const fly=(i,from,to,o={})=>FL.push({i,from,to,...o});
  // 0 · Fragile.
  blk('ttl','ttl',0,0,words(get('title'),[{s:get('title'),k:'t'}]),{fit:.92});
- blk('by','by',0,0,`<span class="wd">${esc(get('author'))}</span><br><span class="wd g">${esc(get('kicker'))}</span>`);
+ blk('by','by',0,0,`<span class="wd">${esc(get('author'))}</span>`);
  // What the film has already earned is said at once, beside the title: the producer, CIMA Impulsa, and the sources.
  blk('rec','facts rec',0,0,`<span class="fk g">${words(get('facts'))}</span><span class="f1">${words(get('producer'))}</span><span class="f1">${words(get('cima'))}</span><span class="f2 g">${words(get('cimaText'))}</span>`+
   T.links.map(l=>`<a class="wd" href="${l[1]}" target="_blank" rel="noopener noreferrer">${esc(tr(l[0]))}</a>`).join('<br>'));
@@ -205,7 +205,7 @@ function build(){
   f.fa=document.createElement('div');f.fb=document.createElement('div');
   for(const [d,s] of [[f.fa,f.A],[f.fb,f.B]]){d.className='fly';d.innerHTML=`<span>${esc(s.textContent)}</span>`;stage.append(d)}}
  // Everything, readable without the motion.
- document.getElementById('text').innerHTML=`<h1>${esc(get('title'))}</h1>`+['logline','author','kicker','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
+ document.getElementById('text').innerHTML=`<h1>${esc(get('title'))}</h1>`+['logline','author','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
   T.people.map(p=>`<p>${esc(tr(p[0]))}. ${esc(tr(p[1]))}</p>`).join('')+['meeting','note','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+`<p><a href="${mailto()}">${EMAIL}</a></p>`;
 }
 // The big words that stand on the bottom of the page (the title, the headings) keep their descenders off the chapter

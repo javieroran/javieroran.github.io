@@ -28,11 +28,12 @@ export const T={
   ['The film is conceived through a close, observational camera, attentive to bodies, domestic spaces and the particular rhythm of a summer night in Madrid.','La película se concibe desde una cámara cercana y observacional, atenta a los cuerpos, los espacios domésticos y el ritmo particular de una noche de verano en Madrid.'],
   ['I want Fragile to inhabit the complexity of its characters without judging them, finding intimacy in the ordinary and allowing the political dimension of their lives to emerge through the everyday.','Quiero que Frágiles habite la complejidad de sus personajes sin juzgarlos, encontrando intimidad en lo ordinario y dejando que la dimensión política de sus vidas emerja a través de lo cotidiano.'],
  ],
- facts:['Feature film · Spain · Fiction','Largometraje · España · Ficción'],
+ facts:['Debut feature · Spain · Fiction','Ópera prima · España · Ficción'],
  dev:['In development','En desarrollo'],
- producer:['In development with producer Maite Miqueo.','En desarrollo junto a la productora Maite Miqueo.'],
- cima:['Selected for CIMA Impulsa — 7th Edition, 2026–2027.','Seleccionada en CIMA Impulsa — VII edición, 2026–2027.'],
- cimaText:['CIMA Impulsa is a development programme led by CIMA, with the support of Netflix and the Spanish Institute of Cinematography and Audiovisual Arts (ICAA).','CIMA Impulsa es un programa de desarrollo liderado por CIMA, con el apoyo de Netflix y el Instituto de la Cinematografía y de las Artes Audiovisuales (ICAA).'],
+ producer:['Currently in development with producer Maite Miqueo.','Actualmente en desarrollo junto a la productora Maite Miqueo.'],
+ // One sentence (Dec 2026), set in two voices: the selection, then what the programme is.
+ cima:['Selected for the 7th edition of CIMA Impulsa (2026–2027),','Seleccionada en la VII edición de CIMA Impulsa (2026–2027),'],
+ cimaText:['a programme led by CIMA with the support of Netflix and the Spanish Institute of Cinematography and Audiovisual Arts (ICAA).','un programa liderado por CIMA con el apoyo de Netflix y el Instituto de la Cinematografía y de las Artes Audiovisuales (ICAA).'],
  links:[
   [['Official selection — CIMA','Selección oficial — CIMA'],'https://cimaimpulsa.com/cima-impulsa-anuncia-los-proyectos-seleccionados-para-su-vii-edicion'],
   [['Official announcement — Netflix','Anuncio oficial — Netflix'],'https://about.netflix.com/en/news/cima-impulsa-announces-the-projects-selected-for-its-vii-edition'],
