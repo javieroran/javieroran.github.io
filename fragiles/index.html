@@ -98,6 +98,8 @@ body{touch-action:none}
 .rail button[aria-current=true]{font-weight:800;font-size:15px;opacity:1}
 .rail .hint{font:400 11px/1 Syne,sans-serif;opacity:.5;white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
 @media (pointer:coarse),(max-width:760px){.rail .hint{display:none}}
+/* On a phone Fragile goes without the studio credit (Dec 2026). */
+@media (max-width:760px){.orvn{display:none}}
 @media (max-width:760px){
  .by,.lbl{top:142px}
  .log{left:var(--m);right:var(--m);top:24vh;max-width:none;font-size:34px}
