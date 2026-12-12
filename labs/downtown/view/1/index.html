@@ -20,6 +20,9 @@
    turn the contents still re-hang in the loop's order, so the film at one end crosses to the other. */
 .lab .frame{background:#ecebe7}
 .cap{position:fixed;left:0;top:0;z-index:230;margin:0;font:400 12px/1.25 Syne,sans-serif;letter-spacing:.01em;white-space:nowrap;cursor:pointer;color:#000;opacity:.45;transition:opacity .25s}
+/* The title of a small print is a way to it as much as the print is: under the pointer both answer, and a click on
+   either chooses that film (view.css takes the pointer off every .vx; the title takes it back). */
+.cap{pointer-events:auto}
 .cap:hover,.cap.hot{opacity:1;font-weight:800}
 .cap.r{text-align:right}
 .vt .t{text-wrap:balance}
