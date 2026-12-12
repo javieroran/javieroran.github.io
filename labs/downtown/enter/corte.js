@@ -74,7 +74,7 @@ export async function corte(opts={}){
  const root=opts.root||document.body;
  await catalog();
  const F=(slug,n,d,focus,o={})=>({...still(slug,n,{...o,focus}),d,...(o.ink&&{ink:o.ink}),...(o.mf&&{mf:o.mf})});
- const P=(id,d,focus)=>({...photo(id),d,focus});
+ const P=(id,d,focus,mf)=>({...photo(id),d,focus,...(mf&&{mf})});
  const M=(k,d,focus)=>({...mar(k),d,focus});
  // On a phone, some films show another frame of their own, one that holds a narrow screen (see frame()).
  const phone=innerWidth<=760;
@@ -90,10 +90,10 @@ export async function corte(opts={}){
   // About: Mar, then Mar shooting, in turns.
   M('img_8613',1500,[.45,.34]),M('a05',1100,[.6,.38]),M('a01',1100,[.45,.22]),M('a06',1000,[.45,.35]),
   M('a02',900,[.45,.42]),M('a09',1000,[.58,.45]),M('a03',900,[.5,.42]),M('a07',900,[.78,.4]),
-  // Photo: the strongest of the wall, in Photo's current files.
-  P('a041',1300,[.4,.5]),P(4,600,[.45,.5]),P(6,700,[.5,.4]),P(16,900,[.5,.45]),P('a023',700,[.5,.4]),P('a054',700,[.5,.5]),
-  P(28,260,[.5,.55]),P(29,260,[.5,.55]),P(30,700,[.5,.55]),P('a032',800,[.5,.4]),P('a043',700,[.5,.4]),P('a004',800,[.45,.45]),
-  P('a044',800,[.5,.5]),P(43,700,[.5,.4]),P('a055',800,[.55,.4]),P('a072',700,[.5,.5]),
+  // Photo: the strongest of the wall, in Photo's current files (on a phone, each cut to its subject: mf).
+  P('a041',1300,[.4,.5],[.45,.5]),P(4,600,[.45,.5],[.32,.5]),P(6,700,[.5,.4],[.3,.4]),P(16,900,[.5,.45],[.74,.4]),P('a023',700,[.5,.4],[.38,.4]),P('a054',700,[.5,.5],[.43,.5]),
+  P(28,260,[.5,.55],[.48,.55]),P(29,260,[.5,.55],[.55,.55]),P(30,700,[.5,.55],[.56,.4]),P('a032',800,[.5,.4],[.48,.4]),P('a043',700,[.5,.4],[.52,.4]),P('a004',800,[.45,.45],[.56,.35]),
+  P('a044',800,[.5,.5],[.56,.4]),P(43,700,[.5,.4],[.54,.5]),P('a055',800,[.55,.4],[.71,.4]),P('a072',700,[.5,.5],[.72,.5]),
   {door:'fragiles',kind:'card',d:2600,html:`<p class="big"${ES?' style="font-size:min(clamp(72px,19vw,330px),24vw)"':''}>${ES?'Frágiles':'Fragile'}</p><small>${WORDS.stage}</small>`,tone:'night',named:true},
   {door:'fragiles',kind:'card',d:3400,html:`<p class="line">${WORDS.logline}</p>`,tone:'night'},
   {door:'fragiles',kind:'card',d:2400,html:`<p class="line">${WORDS.byline}</p><small>${WORDS.cima}</small>`,tone:'night'},
