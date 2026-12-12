@@ -79,7 +79,7 @@ export async function corte(opts={}){
  // On a phone, some films show another frame of their own, one that holds a narrow screen (see frame()).
  const phone=innerWidth<=760;
  const S=[
-  F('no-es-un-lugar','frame-29',1500,[.6,.4],{mf:[.36,.4]}),(phone?F('for-hemma','gesture40',420,[.21,.4],{size:[1920,816],mf:[.21,.4]}):F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816]})),(phone?F('just-ball','4',900,[.63,.4],{mf:[.63,.4]}):F('just-ball','frame-112',900,[.5,.5])),
+  F('no-es-un-lugar','frame-29',1500,[.6,.4],{mf:[.36,.4]}),(phone?F('for-hemma','frame-54',420,[.7,.4],{size:[1920,816],mf:[.7,.4]}):F('for-hemma','frame-68',420,[.5,.45],{size:[1920,816]})),(phone?F('just-ball','4',900,[.63,.4],{mf:[.63,.4]}):F('just-ball','frame-112',900,[.5,.5])),
   F('altius','frame-17',800,[.62,.38],{ink:'w',mf:[.62,.4]}),F('meet-cycle','frame-72',700,[.5,.45],{cut:{l:.115,t:0},mf:[.68,.45]}),
   F('no-es-un-lugar','frame-21',1300,[.55,.4],{mf:[.62,.5]}),F('the-del-pieros','frame-146',600,[.62,.45],{mf:[.5,.45]}),F('just-ball','frame-111',650,[.4,.5],{mf:[.55,.45]}),
   F('altius','frame-13',800,[.5,.45],{mf:[.48,.5]}),(phone?F('the-del-pieros','frame-151',800,[.56,.45],{mf:[.56,.45]}):F('the-del-pieros','frame-139',800,[.7,.45])),
