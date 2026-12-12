@@ -90,7 +90,7 @@ export async function mirilla(o={}){
  async function down(i){
   going=true;C.lock(true);document.body.classList.add('going');gate.classList.add('lifting');
   const to=H()+60;set(to);
-  const f=under.querySelector('iframe')||floor(C.to(i),i);
+  const f=under.querySelector('iframe')||floor(back?.from||C.to(i),i);
   await Promise.race([f.ready,new Promise(r=>setTimeout(r,1500))]);
   await tween(1000,u=>set(to*Math.pow(1-u,3)));
   set(0);gate.classList.remove('lifting');

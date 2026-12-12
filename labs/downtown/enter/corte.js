@@ -115,10 +115,13 @@ export async function corte(opts={}){
  const W=()=>innerWidth,H=()=>innerHeight;
  function frame(i){const s=S[i];if(s.kind==='card')return;
   // On a phone: Just Ball, For Hemma and The del Piero's (whose girl in the car has her line burnt in) show other frames.
-  // A frame of a film always fills the screen, even on a phone, where it is cut to its strongest part (mf, the
-  // point kept in the middle on a narrow screen); a photograph that would lose too much is shown whole.
-  const film=s.kind==='film',whole=!film&&kept(s,W(),H())<.55;
-  for(const im of [s.low,s.high])if(im)cover(im,s,W(),H(),film&&W()<=760&&s.mf||s.focus,whole);
+  // Every picture fills the screen. On a computer a photograph that would lose too much is shown whole; on a phone
+  // nothing is: a frame of a film is cut to its strongest part (mf, the point kept in the middle on a narrow screen),
+  // a photograph to its focus.
+  const phone=W()<=760,whole=!phone&&s.kind!=='film'&&kept(s,W(),H())<.55;
+  for(const im of [s.low,s.high])if(im){cover(im,s,W(),H(),phone&&s.mf||s.focus,whole);
+   // The file is chosen by the width the picture is drawn at, not the screen's: cut to fill a phone, it is far wider.
+   if(im.srcset)im.sizes=Math.round(parseFloat(im.style.width))+'px'}
  }
  const word=document.querySelector('.word'),cap=document.querySelector('.cap'),count=document.querySelector('.count'),cut=document.querySelector('.cut'),nav=document.querySelector('.edit');
  let cur=-1;
@@ -248,7 +251,12 @@ export function leaving(i){sessionStorage.setItem(KEY,JSON.stringify({path:locat
 export function returning(){
  try{const v=JSON.parse(sessionStorage.getItem(KEY)||'null');
   const nav=performance.getEntriesByType('navigation')[0];
-  if(v&&v.path===location.pathname&&nav?.type==='back_forward')return v;}catch(e){}
+  const mine=v&&v.path===location.pathname;
+  if(mine&&nav?.type==='back_forward')return v;
+  // Back by a link too (the name Mar del Corral, the menu): the gate comes down over the page just left (from).
+  const r=document.referrer?new URL(document.referrer):null;
+  if(r&&r.origin===location.origin&&r.pathname!==location.pathname&&nav?.type==='navigate')return {...(mine?v:{i:0}),from:r.href};
+ }catch(e){}
  return null;
 }
 // In the room behind a frame of a film, that film is put in front, as it will be on arriving.
