@@ -64,7 +64,6 @@ a035 close 2
 a043 close 3 look
 a039 winter 2
 a002 winter 2
-a004 winter 3
 11 water 1
 12 water 2
 a044 water 3
