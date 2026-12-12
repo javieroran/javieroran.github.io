@@ -72,10 +72,13 @@ body{touch-action:none}
 .ask .mail{display:inline-block;margin-top:.8em;font:italic 400 clamp(28px,3.2vw,56px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
 .ask .mail:hover,.facts a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 /* The chapter rail, as in About. */
-.rail{position:fixed;z-index:30;left:50%;bottom:calc(var(--m) - 6px);transform:translateX(-50%);display:flex;align-items:baseline;gap:clamp(8px,1.2vw,20px);color:var(--white)}
+.rail{position:fixed;z-index:30;left:0;right:0;bottom:calc(var(--m) - 6px);display:flex;justify-content:center;align-items:baseline;gap:clamp(8px,1.2vw,20px);color:var(--white);pointer-events:none}
+.rail button{pointer-events:auto}
+/* The numbers alone are centred: the hint hangs beside the last one without moving them. */
+.rail .hint{position:absolute;bottom:9px}
 .rail button{font:400 11px/1 Syne,sans-serif;color:inherit;background:none;border:0;padding:8px 2px;cursor:pointer;opacity:.5;font-variant-numeric:tabular-nums}
 .rail button[aria-current=true]{font-weight:800;font-size:15px;opacity:1}
-.rail .hint{font:400 11px/1 Syne,sans-serif;opacity:.5;margin-left:clamp(14px,2vw,32px);white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
+.rail .hint{font:400 11px/1 Syne,sans-serif;opacity:.5;white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
 @media (pointer:coarse),(max-width:760px){.rail .hint{display:none}}
 @media (max-width:760px){
  .by,.lbl{top:142px}
@@ -283,7 +286,8 @@ const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // nothing is left halfway. (A Play that ran the page on its own was tried and taken out.)
 const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,cut:true,step:true,stepMs:1400});
 // On a computer, a word beside the numbers on the first page says the page goes on sideways; it goes once it moves.
-HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll \u2192';document.querySelector('.rail')?.append(HINT);draw(J.t);
+HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll \u2192';document.querySelector('.rail')?.append(HINT);
+const hang=()=>{const b=[...document.querySelectorAll('.rail button')].pop();if(b)HINT.style.left=b.offsetLeft+b.offsetWidth+Math.max(14,Math.min(32,innerWidth*.02))+'px'};hang();addEventListener('resize',hang);document.fonts?.ready.then(hang);draw(J.t);
 document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
 window.raccord=J;
