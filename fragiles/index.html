@@ -85,6 +85,10 @@ body{touch-action:none}
 .next{position:fixed;z-index:31;right:var(--m);top:50%;transform:translateY(-50%);font:400 13px/1 Syne,sans-serif;letter-spacing:.01em;color:var(--white);background:none;border:0;padding:14px 0 14px 14px;cursor:pointer;opacity:.62;transition:opacity .3s}
 .next:hover,.next:focus-visible{opacity:1}
 .next[hidden]{display:block;opacity:0;pointer-events:none}
+/* Back, its mirror: the middle of the left edge (on a phone, at the foot on the left). */
+.next.back{right:auto;left:var(--m);padding:14px 14px 14px 0}
+/* The title at the end, as large as it can be, would reach Back: it starts just after it. */
+.endT{left:calc(var(--m) + 64px)!important}
 /* The chapter rail, as in About. */
 .rail{position:fixed;z-index:30;left:0;right:0;bottom:calc(var(--m) - 6px);display:flex;justify-content:center;align-items:baseline;gap:clamp(8px,1.2vw,20px);color:var(--white);pointer-events:none}
 .rail button{pointer-events:auto}
@@ -113,6 +117,8 @@ body{touch-action:none}
  .run{bottom:calc(var(--m) + 30px)}
  .rail{gap:3px}.rail button{font-size:9.5px;padding:8px 1px}.rail button[aria-current=true]{font-size:12px}
  .next{top:auto;transform:none;bottom:calc(var(--m) - 6px);font-size:12px;padding:8px 0 8px 10px}
+ .next.back{padding:8px 10px 8px 0}
+ .endT{left:var(--m)!important}
  .n1{right:var(--m)}
 }
 </style>
@@ -231,6 +237,13 @@ function layout(){
  const by=id=>BL.find(b=>b.id===id);
  clearOf(by('ttl'),by('rec'),false);clearOf(by('endT'),by('ask'),true);
  clearRail();clearOf(by('ttl'),by('rec'),false);
+ // The three names: on a low window "A little girl" grew up into Javi's line and its l crossed "fishmonger". When the
+ // last name would reach the words above it, all three names are made smaller together, until it clears them by a gap.
+ {const ns=[0,1,2].map(i=>by('n'+i).el.querySelector('.n'));ns.forEach(n=>n.style.fontSize='');
+  const top=by('n2').el.querySelector('.n'),above=by('n1').el.querySelector('.d'),g=Math.max(18,H*.03);
+  for(let i=0;i<6;i++){const r=ink(top),q=above.getBoundingClientRect();if(r.left>q.right||r.right<q.left)break;
+   const over=q.bottom+g-r.top;if(over<=1)break;const k=Math.max(.6,1-over/r.height);
+   ns.forEach(n=>n.style.fontSize=parseFloat(getComputedStyle(n).fontSize)*k+'px')}}
  // Lines: the words of a block that share a line move together.
  for(const b of BL){const ws=[...b.el.querySelectorAll('.wd')],tops=[];b.lines=[];
   for(const w of ws){const y=Math.round(w.getBoundingClientRect().top);let i=tops.findIndex(t=>Math.abs(t-y)<6);if(i<0){tops.push(y);i=tops.length-1;b.lines[i]=[]}b.lines[i].push(w)}
@@ -298,13 +311,17 @@ const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
 // One gesture, one whole composition (Dec 2026, Mar's choice): a flick of the wheel or trackpad, a swipe, a key or a click
 // on the page (left third back, the rest on) plays the way to the next text on its own, always at the same pace;
 // nothing is left halfway. (A Play that ran the page on its own was tried and taken out.)
-// Dec 2026, Mar: no scroll at all. The page goes on only when Next is pressed (or a number, or the arrow keys); each
+// Dec 2026, Mar: no scroll at all. The page goes on only when Next (or back, with Back) is pressed (or a number, or the arrow keys); each
 // press plays the whole way to the next composition, words flying, at its own pace. The wheel and the finger do nothing.
-let NEXT=null;
+let NEXT=null,BACK=null;
 const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,cut:true,step:true,stepMs:1400,manual:true,
- rest:t=>{if(NEXT)NEXT.hidden=Math.round(t)>=LAST}});
-NEXT=document.createElement('button');NEXT.type='button';NEXT.className='next';NEXT.onclick=()=>{J.by(1);if(Math.round(J.t)+1>=LAST)NEXT.hidden=true};
-const nextLabel=()=>{NEXT.textContent=L('Next','Siguiente')};nextLabel();document.body.append(NEXT);
+ rest:t=>{if(NEXT){NEXT.hidden=Math.round(t)>=LAST;BACK.hidden=Math.round(t)<=0}}});
+NEXT=document.createElement('button');NEXT.type='button';NEXT.className='next';NEXT.onclick=()=>J.by(1);
+BACK=document.createElement('button');BACK.type='button';BACK.className='next back';BACK.hidden=true;BACK.onclick=()=>J.by(-1);
+const nextLabel=()=>{NEXT.textContent=L('Next','Siguiente');BACK.textContent=L('Back','Atrás')};nextLabel();document.body.append(BACK,NEXT);
+// Each shows only where it leads somewhere; they answer at once to a press, before the page has come to rest.
+const ends=t=>{const n=Math.round(t);NEXT.hidden=n>=LAST;BACK.hidden=n<=0};
+for(const b of [NEXT,BACK])b.addEventListener('click',()=>requestAnimationFrame(()=>ends(J.gliding?J.t+(b===NEXT?1:-1)*.5:J.t)));
 document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
 addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t);nextLabel()});
 window.raccord=J;
