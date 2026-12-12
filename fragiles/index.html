@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Built from labs/downtown/fragiles/t2 by labs/downtown/integrar.py. Edit the lab, then run it again. -->
+<!-- Built from labs/downtown/fragiles/t4 by labs/downtown/integrar.py. Edit the lab, then run it again. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -18,23 +18,24 @@
 <link rel="preload" href="/assets/fonts/syne-8vIH7w4qzmVxm2BL9G78HEY.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/librecaslontext-DdT878IGsGw1aF1JU10PUbTvNNaDMfq41-JJHRO0.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/librecaslontext-DdT678IGsGw1aF1JU10PUbTvNNaDMfq95-BDGjG2u9s.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/7cda3004.css?v=f9d866e5e4">
 <link rel="stylesheet" href="/labs/downtown/fragiles/shared.css?v=005bcc8092">
 <style>
-/* Raccord. No word on this page arrives from nowhere. The words that matter travel from one composition to the next,
-   the way a raccord carries a gesture across a cut: the names leave the logline and become the cast; the cast
-   gathers into "three people"; every heading is a word lifted out of the text it introduces, and while you read it
-   falls back into its sentence, at reading size, in its place. The title, small in the corner all along, lands
-   twice in Mar's note as Frágiles, and at the end it comes back to its full size. Read on a black page, at About's
-   calm pace: the wheel, a finger or the keys, and the numbers at the bottom.
-   Fluency (Dec 2026): the words are no longer each a layer of their own (324 of them were), only the flying words
-   are; and each composition holds still for a quarter of its stretch instead of 42%, so the wheel answers sooner.
-   Dec 2026: the wheel and the hand as in About. A flying word lands on the letters of its place (it used to land on
-   the taller box of its line, and then drop). The film's recognition (producer, CIMA Impulsa) is on the first page,
-   beside the title; and the title at the end is never larger than the room above the enquiries. */
+/* T4 (Dec 2026, Mar's choice C). The compositions of Raccord (T2), each a screen of its own, one under the other on a
+   black page, read with the browser's own scroll: the finger, the wheel and the trackpad move the page as they move
+   any page, with the phone's own inertia, and nothing ever holds or pulls. Each text arrives as its screen comes in,
+   line by line; the small title stays in the corner while the film is told; the numbers at the bottom go to each
+   screen. The words no longer fly from one composition to the next: that needed the page to be driven, not scrolled. */
 :root{--black:#000;--white:#f6f5f2;--grey:#8b8b86;--inv:1}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--black);color:var(--white)}
-body{touch-action:none}
+html,body{background:var(--black);color:var(--white)}
+html{scroll-behavior:auto}
 .chrome{color:var(--white)}
-.stage{position:fixed;inset:0;overflow:hidden}
-.blk{position:absolute;margin:0;visibility:hidden}
+.stage{position:relative}
+.sec{position:relative;height:100vh;overflow:hidden}
+.blk{position:absolute;margin:0}
+/* A text arrives line by line as its screen comes in, and is put back when the screen has gone, to arrive again. */
+.ln{opacity:0;transform:translate(0,.45em);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*80ms + 80ms)}
+.sec.seen .ln{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ln{opacity:1;transform:none;transition:none}}
+.run.fixed{position:fixed;z-index:15;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.run.fixed.on{opacity:1}
 /* The big italic words reach outside their own box (the foot of the F to the left, descenders below, accents above,
    on a line height under 1). Safari does not repaint what lies outside the box when a block is hidden, and left a
    white mark of the F behind. So these boxes are made larger by a margin they give back: their ink is inside, and
@@ -112,11 +113,10 @@ body{touch-action:none}
 </head>
 <body>
 <article class="sr" id="text"></article>
-<div class="stage" id="stage" aria-hidden="true"></div>
+<main class="stage" id="stage" aria-hidden="true"></main>
 <script type="module">
 import {T,EMAIL,mailto,chrome,fonts,reduced,clamp,t as tr,lang} from '/labs/downtown/fragiles/shared.js';
 import {credit} from '/labs/downtown/credit.js';credit();
-import {journey} from '/labs/downtown/about/engine.js';
 
 const get=k=>tr(k.split('.').reduce((o,x)=>o[x],T));
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -192,114 +192,73 @@ function clearOf(b,o,below){const g=Math.max(24,H*.04);
   if(over<=1)return;const fs=parseFloat(getComputedStyle(b.el).fontSize);b.el.style.fontSize=fs*Math.max(.5,1-over/r.height)+'px'}}
 const inner=el=>{const c=getComputedStyle(el);return el.offsetWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};
 function fit(el,w,max){let lo=10,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;el.style.fontSize=m+'px';if(inner(el)<=w)lo=m;else hi=m}el.style.fontSize=lo+'px'}
+
+const SEC=[];let RUN=null,RAIL=null,HINT=null,cur=-1;
 function build(){
- script();stage.innerHTML='';
- for(const b of BL){const e=document.createElement('div');e.className='blk '+b.cls;e.innerHTML=b.html;stage.append(e);b.el=e;b.state='';
-  b.keys={};e.querySelectorAll('.k').forEach(k=>b.keys[k.dataset.k]=k)}
- const by=id=>BL.find(b=>b.id===id);
- for(const f of FL){f.A=by(f.from[0]).keys[f.from[1]];f.B=by(f.to[0]).keys[f.to[1]];
-  f.fa=document.createElement('div');f.fb=document.createElement('div');
-  for(const [d,s] of [[f.fa,f.A],[f.fb,f.B]]){d.className='fly';d.innerHTML=`<span>${esc(s.textContent)}</span>`;stage.append(d)}}
- // Everything, readable without the motion.
+ script();stage.innerHTML='';SEC.length=0;RUN?.remove();
+ for(let n=0;n<=LAST;n++){const s=document.createElement('section');s.className='sec';s.dataset.n=n;stage.append(s);SEC.push(s)}
+ const all=[];
+ for(const b of BL){
+  if(b.id==='run'){const e=document.createElement('div');e.className='blk run fixed';e.innerHTML=b.html;document.body.append(e);RUN=e;continue}
+  // A label that stands over several compositions is on each of their screens.
+  for(let n=b.a;n<=b.b;n++){const e=document.createElement('div');e.className='blk '+b.cls;e.innerHTML=b.html;SEC[n].append(e);all.push({...b,el:e,n})}
+ }
+ BL=all;
  document.getElementById('text').innerHTML=`<h1>${esc(get('title'))}</h1>`+['logline','author','kicker','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
   T.people.map(p=>`<p>${esc(tr(p[0]))}. ${esc(tr(p[1]))}</p>`).join('')+['meeting','note','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+`<p><a href="${mailto()}">${EMAIL}</a></p>`;
+ for(const s of SEC)seen.observe(s);
 }
-// The big words that stand on the bottom of the page (the title, the headings) keep their descenders off the chapter
-// numbers: on a low window the g of Frágiles came down over them. Only a word that would touch them is lifted, by
-// exactly what it needs; everywhere else the composition is as it was.
+// The big words that stand on the foot of their screen keep their descenders off the chapter numbers.
 const ruler=document.createElement('canvas').getContext('2d');
 function clearRail(){
- const rail=document.querySelector('.rail');if(!rail)return;const top=rail.getBoundingClientRect().top-10;
+ if(!RAIL)return;const room=innerHeight-RAIL.getBoundingClientRect().top+10;
  for(const b of BL){if(!/\b(ttl|head|devH)\b/.test(b.el.className))continue;
   b.el.style.bottom='';const cs=getComputedStyle(b.el),fs=parseFloat(cs.fontSize);
   ruler.font=`${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;const m=ruler.measureText(b.el.textContent.trim());
-  const r=b.el.getBoundingClientRect(),lh=parseFloat(cs.lineHeight)||fs*.86;
-  const base=r.top+parseFloat(cs.paddingTop)+(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
-  const over=base+m.actualBoundingBoxDescent-top;if(over>0)b.el.style.bottom=(parseFloat(cs.bottom)+over)+'px'}
+  const sec=b.el.parentNode.getBoundingClientRect(),r=b.el.getBoundingClientRect(),lh=parseFloat(cs.lineHeight)||fs*.86;
+  const base=r.top-sec.top+parseFloat(cs.paddingTop)+(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
+  const over=base+m.actualBoundingBoxDescent-(sec.height-room);if(over>0)b.el.style.bottom=(parseFloat(cs.bottom)+over)+'px'}
 }
 function layout(){
  W=innerWidth;H=innerHeight;N=W<=760;M=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m'))||18;
- for(const b of BL){b.el.style.visibility='hidden';b.state='';b.el.querySelectorAll('.wd').forEach(w=>{w.style.transform='';w.style.opacity='';w.style.visibility='';w._v=undefined})}
  for(const b of BL)if(b.fit){b.el.style.fontSize='';fit(b.el,(W-2*M)*b.fit,N?H*.3:H*.42)}
  const by=id=>BL.find(b=>b.id===id);
  clearOf(by('ttl'),by('rec'),false);clearOf(by('endT'),by('ask'),true);
  clearRail();clearOf(by('ttl'),by('rec'),false);
- // Lines: the words of a block that share a line move together.
- for(const b of BL){const ws=[...b.el.querySelectorAll('.wd')],tops=[];b.lines=[];
-  for(const w of ws){const y=Math.round(w.getBoundingClientRect().top);let i=tops.findIndex(t=>Math.abs(t-y)<6);if(i<0){tops.push(y);i=tops.length-1;b.lines[i]=[]}b.lines[i].push(w)}
-  const ord=tops.map((t,i)=>[t,i]).sort((a,c)=>a[0]-c[0]).map(x=>x[1]);b.lines=ord.map(i=>b.lines[i]);
-  b.lh=b.lines.length?ink(ws[0]).height:20}
- // Where each travelling word starts and lands, and how its two faces sit in their own boxes.
- for(const f of FL){
-  const ra=ink(f.A),rb=ink(f.B);f.ra=ra;f.rb=rb;
-  const ca=getComputedStyle(f.A),cb=getComputedStyle(f.B);f.sa=parseFloat(ca.fontSize);f.sb=parseFloat(cb.fontSize);
-  for(const [d,c,s] of [[f.fa,ca,f.sa],[f.fb,cb,f.sb]]){Object.assign(d.style,{font:`${c.fontStyle} ${c.fontWeight} ${s}px/1 ${c.fontFamily}`,letterSpacing:c.letterSpacing,color:c.color,transform:'none'});
-   const r=ink(d.firstChild),o=d.getBoundingClientRect();d.ox=r.left-o.left;d.oy=r.top-o.top;d.w=r.width}
-  f.same=ca.fontFamily===cb.fontFamily&&ca.fontStyle===cb.fontStyle&&ca.fontWeight===cb.fontWeight&&f.A.textContent===f.B.textContent;
- }
+ // Lines: the words of a block that share a line arrive together, one line after the other.
+ for(const b of BL){const ws=[...b.el.querySelectorAll('.wd')],tops=[];
+  for(const w of ws){const y=Math.round(w.getBoundingClientRect().top);let i=tops.findIndex(t=>Math.abs(t-y)<6);if(i<0){tops.push(y);i=tops.length-1}w._y=tops[i]}
+  const ord=[...tops].sort((a,c)=>a-c);for(const w of ws){w.classList.add('ln');w.style.setProperty('--i',Math.min(ord.indexOf(w._y),8))}}
+ if(RUN){const b=document.querySelector('.run.fixed');b.querySelectorAll('.wd').forEach(w=>w.classList.remove('ln'))}
+ where();
 }
-const lerp=(a,b,x)=>a+(b-a)*x,ss=x=>x*x*(3-2*x);
-// Each composition holds still for a seventh of its stretch, and the way between two is a soft S (not About's steeper
-// curve): the page never stops dead and then rushes, it keeps moving with the hand.
-const dwell=(t,hold)=>{const n=Math.floor(t),f=t-n;return n+(phone?.5*ss(f)+.5*f:ss(clamp((f-hold/2)/(1-hold))))};
-// On a phone the finger had to push two or three times through a composition at rest before the next one came: there
-// the rest gives way at once (no still stretch, a gentler S), and the finger is given more reach, so that the way
-// between two compositions takes the same push as before and only the rest is shorter.
-const phone=matchMedia('(pointer:coarse)').matches&&innerWidth<=760;
-const eo=x=>1-Math.pow(1-x,3),ei=x=>x*x*x,eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-function setBlock(b,mode,p){
- if(mode==='off'){if(b.state!=='off'){b.el.style.visibility='hidden';b.state='off'}return}
- b.el.style.visibility='visible';
- if(mode==='on'){if(b.state!=='on'){for(const l of b.lines)for(const w of l){w.style.transform='';w.style.opacity=''}b.state='on'}return}
- b.state=mode;const n=b.lines.length,d=b.lh*.55;
- b.lines.forEach((l,i)=>{const lag=n>1?i/(n-1):0;let o,y;
-  if(mode==='out'){const q=clamp((p-lag*.22)/.42);o=1-ss(q);y=-ei(q)*d}
-  else{const q=clamp((p-.42-lag*.22)/.36);o=ss(q);y=(1-eo(q))*d}
-  for(const w of l){w.style.opacity=o.toFixed(3);w.style.transform=y?`translate(0,${y.toFixed(1)}px)`:''}});
-}
-function place(d,x,y,s,o){d.style.visibility=o>.001?'visible':'hidden';d.style.opacity=o.toFixed(3);d.style.transform=`translate3d(${(x-d.ox*s).toFixed(1)}px,${(y-d.oy*s).toFixed(1)}px,0) scale(${s.toFixed(4)})`}
-let HINT=null;
-function draw(t){
- if(HINT)HINT.style.opacity=t<.04?'':'0';
- const dd=reduced?Math.round(t):dwell(t,.12),n=Math.min(Math.floor(dd),LAST),u=n>=LAST?0:dd-n;
- for(const b of BL){const A=b.a<=n&&n<=b.b,B=b.a<=n+1&&n+1<=b.b;
-  setBlock(b,u===0?(A?'on':'off'):A&&B?'on':A?'out':B?'in':'off',u)}
- // A word can end one flight and start the next: it is shown only where no flight has it in the air or elsewhere.
- const hide=new Set(),all=new Set();
- for(const f of FL){all.add(f.A);all.add(f.B);
-  const live=f.i===n&&u>0,before=n<=f.i&&!live;
-  // Before its flight a word is in its first place; in the air it is in neither; after it, in its second.
-  if(!before&&!f.keep)hide.add(f.A);if(live||before)hide.add(f.B)}
- for(const e of all){const v=hide.has(e)?'hidden':'';if(e._v!==v){e.style.visibility=v;e._v=v}}
- for(const f of FL){
-  const live=f.i===n&&u>0;
-  if(!live){f.fa.style.visibility=f.fb.style.visibility='hidden';continue}
-  // The word travels on a curve: across first, then down (or the other way), and changes size as it goes.
-  const q=eio(clamp((u-.06)/.8)),qx=lerp(eo(q),q,.45),qy=lerp(ei(q),q,.45);
-  const x=lerp(f.ra.left,f.rb.left,qx),y=lerp(f.ra.top,f.rb.top,qy);
-  const k=Math.exp(lerp(Math.log(f.ra.height),Math.log(f.rb.height),q));
-  const sa=k/f.ra.height,sb=k/f.rb.height;
-  if(f.same){place(f.fb,x,y,sb,1);f.fa.style.visibility='hidden'}
-  else{const g=ss(clamp((q-.3)/.4));place(f.fa,x,y,sa,1-g);place(f.fb,x,y,sb,g)}
- }
+// A screen is seen when a quarter of it is in view; it is put back once it has wholly left.
+const seen=new IntersectionObserver(es=>{for(const e of es){if(e.intersectionRatio>=.25)e.target.classList.add('seen');else if(!e.isIntersecting)e.target.classList.remove('seen')}},{threshold:[0,.25]});
+// Which screen is being read: the last one whose top has passed the middle of the window.
+function where(){
+ const y=scrollY+innerHeight*.5;let n=0;SEC.forEach((s,i)=>{if(s.offsetTop<=y)n=i});
+ RUN?.classList.toggle('on',n>=1&&n<LAST);
+ if(HINT)HINT.style.opacity=scrollY<innerHeight*.05?'':'0';
+ if(n===cur)return;cur=n;RAIL&&[...RAIL.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-current',String(j===n)));
 }
 chrome();
 await fonts();
-build();layout();
-const marks=CHAPTERS.map(([at,k])=>({at,label:get(k).slice(0,40)}));
-// The wheel and the hand as in About: the same amount of wheel for a screen, the same calm catch-up.
-// On a phone the finger travels farther for each composition than in About, and a flick carries on less: the words are
-// seen on their way, not skipped.
-// One gesture, one whole composition (Dec 2026, Mar's choice): a flick of the wheel or trackpad, a swipe, a key or a click
-// on the page (left third back, the rest on) plays the way to the next text on its own, always at the same pace;
-// nothing is left halfway. (A Play that ran the page on its own was tried and taken out.)
-const J=journey({length:()=>LAST,draw,layout,marks,speed:1.25,cut:true,step:true,stepMs:1400});
-// On a computer, a word beside the numbers on the first page says the page goes on sideways; it goes once it moves.
-HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll \u2192';document.querySelector('.rail')?.append(HINT);
-const hang=()=>{const b=[...document.querySelectorAll('.rail button')].pop();if(b)HINT.style.left=b.offsetLeft+b.offsetWidth+Math.max(14,Math.min(32,innerWidth*.02))+'px'};hang();addEventListener('resize',hang);document.fonts?.ready.then(hang);draw(J.t);
-document.querySelector('.rail')?.setAttribute('aria-label',get('title'));
-addEventListener('fragiles-lang',()=>{if(!BL.length)return;const t=J.t;build();layout();J.seek(t)});
-window.raccord=J;
+build();
+// The numbers at the bottom, as in About: each goes to its screen.
+RAIL=document.createElement('nav');RAIL.className='rail';RAIL.setAttribute('aria-label',get('title'));
+CHAPTERS.forEach(([at,k],i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',get(k).slice(0,40));
+ b.onclick=()=>scrollTo({top:SEC[at].offsetTop,behavior:reduced?'auto':'smooth'});RAIL.append(b)});
+document.body.append(RAIL);
+// On a computer, a word beside the numbers on the first screen says the page goes on down.
+HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll ↓';RAIL.append(HINT);
+const hang=()=>{const b=[...RAIL.querySelectorAll('button')].pop();if(b)HINT.style.left=b.offsetLeft+b.offsetWidth+Math.max(14,Math.min(32,innerWidth*.02))+'px'};
+layout();hang();
+let rq=0;addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;where()})},{passive:true});
+// A new size: everything measured again, the same screen kept in view.
+let rt=0,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const n=cur,off=scrollY-SEC[n].offsetTop;layout();hang();
+ if(innerWidth!==lastW){lastW=innerWidth;scrollTo(0,SEC[n].offsetTop+off)}},120)});
+document.fonts?.ready.then(()=>{layout();hang()});
+addEventListener('fragiles-lang',()=>{if(!BL.length)return;const n=cur;build();cur=-1;layout();hang();scrollTo(0,SEC[n].offsetTop);RAIL.setAttribute('aria-label',get('title'))});
 </script>
 </body>
 </html>

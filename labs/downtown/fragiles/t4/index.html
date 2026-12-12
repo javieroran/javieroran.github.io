@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frágiles T4, Pliego — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;800&family=Libre+Caslon+Text:ital@0;1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* T4 (Dec 2026, Mar's choice C). The compositions of Raccord (T2), each a screen of its own, one under the other on a
+   black page, read with the browser's own scroll: the finger, the wheel and the trackpad move the page as they move
+   any page, with the phone's own inertia, and nothing ever holds or pulls. Each text arrives as its screen comes in,
+   line by line; the small title stays in the corner while the film is told; the numbers at the bottom go to each
+   screen. The words no longer fly from one composition to the next: that needed the page to be driven, not scrolled. */
+:root{--black:#000;--white:#f6f5f2;--grey:#8b8b86;--inv:1}
+html,body{background:var(--black);color:var(--white)}
+html{scroll-behavior:auto}
+.chrome{color:var(--white)}
+.stage{position:relative}
+.sec{position:relative;height:100vh;overflow:hidden}
+.blk{position:absolute;margin:0}
+/* A text arrives line by line as its screen comes in, and is put back when the screen has gone, to arrive again. */
+.ln{opacity:0;transform:translate(0,.45em);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*80ms + 80ms)}
+.sec.seen .ln{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ln{opacity:1;transform:none;transition:none}}
+.run.fixed{position:fixed;z-index:15;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.run.fixed.on{opacity:1}
+/* The big italic words reach outside their own box (the foot of the F to the left, descenders below, accents above,
+   on a line height under 1). Safari does not repaint what lies outside the box when a block is hidden, and left a
+   white mark of the F behind. So these boxes are made larger by a margin they give back: their ink is inside, and
+   not one letter moves. */
+.blk.ttl,.blk.head,.blk.devH,.blk.endT,.blk.name,.blk.camL{box-sizing:content-box;padding:.3em .25em;margin:-.3em -.25em}
+.wd{display:inline-block}
+/* Safari draws a moving word (one with a transform or an opacity of its own) only inside its box, and the big italic
+   letters reach outside it: the top of the J of Javi, an accent, a descender were cut while they moved. Every word's
+   box is made larger by a margin it gives back, so its letters are inside and nothing moves on the page; the flying
+   words likewise. */
+.wd{padding:.28em .14em;margin:-.28em -.14em}
+.k{white-space:nowrap}
+.cas{font-family:'Libre Caslon Text',Georgia,serif}
+.g{color:var(--grey)}
+.fly{position:absolute;left:0;top:0;padding:.3em .3em;transform-origin:0 0;white-space:nowrap;line-height:1;pointer-events:none;visibility:hidden;will-change:transform,opacity;z-index:5}
+/* Compositions. */
+.ttl{left:var(--m);bottom:9vh;white-space:nowrap;font:italic 400 100px/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em}
+.by{left:var(--m);top:calc(var(--m) + 92px);font:400 13px/1.5 Syne,sans-serif}
+.run{left:var(--m);bottom:calc(var(--m) - 4px);font:italic 400 22px/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.01em}
+.log{left:8vw;top:24vh;max-width:16ch;font:400 clamp(32px,4.6vw,84px)/1.08 'Libre Caslon Text',Georgia,serif;letter-spacing:-.018em}
+.lbl{left:var(--m);top:calc(var(--m) + 92px);font:400 13px/1.5 Syne,sans-serif}
+.name .n{display:block;font:italic 400 clamp(84px,12.5vw,230px)/.9 'Libre Caslon Text',Georgia,serif;letter-spacing:-.04em}
+.name .d{display:block;margin-top:.9em;max-width:22ch;font:400 clamp(17px,1.35vw,22px)/1.4 'Libre Caslon Text',Georgia,serif}
+.n0{left:var(--m);top:19vh}
+.n1{right:var(--m);top:40vh;text-align:right}.n1 .d{margin-left:auto}
+.n2{left:22vw;bottom:8vh}
+.meet{left:30vw;top:27vh;max-width:19ch;font:400 clamp(28px,3.4vw,60px)/1.15 'Libre Caslon Text',Georgia,serif;letter-spacing:-.016em}
+.head{left:var(--m);bottom:9vh;font:italic 400 clamp(110px,20vw,380px)/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;white-space:nowrap}
+.col{top:21vh;max-width:31ch;font:400 clamp(20px,1.72vw,30px)/1.45 'Libre Caslon Text',Georgia,serif}
+.c0{left:40vw}.c1{left:20vw}.c2{left:46vw;top:30vh}.c3{left:24vw}.c4{left:38vw}
+.camL{left:46vw;top:16vh;font:italic 400 clamp(40px,4.4vw,80px)/1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.03em}
+.devH{left:var(--m);bottom:9vh;font:800 100px/.86 Syne,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.facts{left:44vw;top:20vh;max-width:34ch}
+.facts .f1{display:block;font:400 clamp(20px,1.7vw,29px)/1.36 'Libre Caslon Text',Georgia,serif;margin-bottom:.8em}
+.facts .f2{display:block;font:400 13px/1.55 Syne,sans-serif;max-width:46ch;margin-bottom:1em}
+.facts a{display:inline-block;margin:.2em 0;font:400 13px/1.5 Syne,sans-serif;text-decoration:underline;text-underline-offset:.25em}
+.facts .fk{display:block;font:400 13px/1.5 Syne,sans-serif;margin-bottom:1.6em}
+.rec{left:50vw;top:calc(var(--m) + 92px);max-width:38ch}
+.rec .f1{font-size:clamp(17px,1.3vw,22px);margin-bottom:.6em}
+.endT{left:var(--m);top:max(18vh,130px);font:italic 400 100px/.86 'Libre Caslon Text',Georgia,serif;letter-spacing:-.045em;white-space:nowrap}
+.ask{left:44vw;bottom:13vh;max-width:34ch}
+.ask .a1{display:block;font:400 clamp(18px,1.5vw,25px)/1.38 'Libre Caslon Text',Georgia,serif;margin-bottom:.4em}
+.ask .a0{display:block;font:400 13px/1.5 Syne,sans-serif;margin-bottom:1.2em}
+.ask .mail{display:inline-block;margin-top:.8em;font:italic 400 clamp(28px,3.2vw,56px)/1.1 'Libre Caslon Text',Georgia,serif;letter-spacing:-.015em}
+.ask .mail:hover,.facts a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+/* The chapter rail, as in About. */
+.rail{position:fixed;z-index:30;left:0;right:0;bottom:calc(var(--m) - 6px);display:flex;justify-content:center;align-items:baseline;gap:clamp(8px,1.2vw,20px);color:var(--white);pointer-events:none}
+.rail button{pointer-events:auto}
+/* The numbers alone are centred: the hint hangs beside the last one without moving them. */
+.rail .hint{position:absolute;bottom:9px}
+.rail button{font:400 11px/1 Syne,sans-serif;color:inherit;background:none;border:0;padding:8px 2px;cursor:pointer;opacity:.5;font-variant-numeric:tabular-nums}
+.rail button[aria-current=true]{font-weight:800;font-size:15px;opacity:1}
+.rail .hint{font:400 11px/1 Syne,sans-serif;opacity:.5;white-space:nowrap;pointer-events:none;transition:opacity .5s ease}
+@media (pointer:coarse),(max-width:760px){.rail .hint{display:none}}
+@media (max-width:760px){
+ .by,.lbl{top:142px}
+ .log{left:var(--m);right:var(--m);top:24vh;max-width:none;font-size:34px}
+ .name .n{font-size:min(19vw,96px)}.name .d{font-size:16px}
+ .n0{top:24vh}.n1{top:46vh}.n2{left:var(--m);bottom:12vh}
+ .meet{left:var(--m);right:var(--m);top:26vh;max-width:none;font-size:30px}
+ .head{bottom:14vh}
+ .col{left:var(--m)!important;right:var(--m);top:184px!important;max-width:none;font-size:17.5px;line-height:1.48}
+ .camL{left:var(--m);top:24vh}
+ /* The small "The camera" stands above its paragraph, never over it. */
+ .c2{top:calc(24vh + 62px)!important}
+ .devH{bottom:14vh}
+ .facts{left:var(--m);right:var(--m);top:150px;max-width:none}
+ .rec{left:var(--m);right:var(--m);top:196px;max-width:none}
+ .endT{top:150px}
+ .ask{left:var(--m);right:var(--m);bottom:11vh}
+ .run{bottom:calc(var(--m) + 30px)}
+ .rail{gap:3px}.rail button{font-size:9.5px;padding:8px 1px}.rail button[aria-current=true]{font-size:12px}
+}
+</style>
+</head>
+<body>
+<article class="sr" id="text"></article>
+<main class="stage" id="stage" aria-hidden="true"></main>
+<script type="module">
+import {T,EMAIL,mailto,chrome,fonts,reduced,clamp,t as tr,lang} from '../shared.js';
+import {credit} from '/labs/downtown/credit.js';credit();
+
+const get=k=>tr(k.split('.').reduce((o,x)=>o[x],T));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const stage=document.getElementById('stage');
+
+// Words, each in its own span so a line can move as a line; the words that travel are marked, and must be found in
+// the approved text exactly as they are written there.
+function words(text,marks=[]){
+ const at=[];for(const m of marks){let i=-1;for(let n=0;n<=(m.n||0);n++)i=text.indexOf(m.s,i+1);
+  if(i<0){console.warn('not found',m.s,'in',text);continue}at.push({i,j:i+m.s.length,k:m.k})}
+ at.sort((a,b)=>a.i-b.i);
+ const out=[],plain=s=>s.split(/(\s+)/).forEach(p=>out.push(/^\s+$/.test(p)?' ':p?`<span class="wd">${esc(p)}</span>`:''));
+ let p=0;for(const a of at){plain(text.slice(p,a.i));out.push(`<span class="wd k" data-k="${a.k}">${esc(text.slice(a.i,a.j))}</span>`);p=a.j}
+ plain(text.slice(p));return out.join('');
+}
+const L=(en,es)=>lang()?es:en;
+
+let BL=[],FL=[],LAST=0;
+function script(){
+ BL=[];FL=[];
+ const blk=(id,cls,a,b,html,o={})=>BL.push({id,cls,a,b,html,...o});
+ const fly=(i,from,to,o={})=>FL.push({i,from,to,...o});
+ // 0 · Fragile.
+ blk('ttl','ttl',0,0,words(get('title'),[{s:get('title'),k:'t'}]),{fit:.92});
+ blk('by','by',0,0,`<span class="wd">${esc(get('author'))}</span><br><span class="wd g">${esc(get('kicker'))}</span>`);
+ // What the film has already earned is said at once, beside the title: the producer, CIMA Impulsa, and the sources.
+ blk('rec','facts rec',0,0,`<span class="fk g">${words(get('facts'))}</span><span class="f1">${words(get('producer'))}</span><span class="f1">${words(get('cima'))}</span><span class="f2 g">${words(get('cimaText'))}</span>`+
+  T.links.map(l=>`<a class="wd" href="${l[1]}" target="_blank" rel="noopener noreferrer">${esc(tr(l[0]))}</a>`).join('<br>'));
+ // The title becomes the small running title it will stay all along.
+ blk('run','run',1,10,words(get('title'),[{s:get('title'),k:'t'}]));
+ fly(0,['ttl','t'],['run','t']);
+ // 1 · The logline. Its three names are marked: they leave it.
+ const girl=L('a little girl','una niña');
+ blk('log','log',1,1,words(get('logline'),[{s:'Léonie',k:'a'},{s:'Javi',k:'b'},{s:girl,k:'c'}]));
+ // 2 · The encounter: the names, at the size of a cast, each with what we know of them.
+ blk('enc','lbl',2,3,`<span class="wd">${esc(get('encounter'))}</span>`);
+ T.people.forEach((p,i)=>blk('n'+i,'name n'+i,2,2,`<span class="n">${words(tr(p[0]),[{s:tr(p[0]),k:'n'}])}</span><span class="d">${words(tr(p[1]))}</span>`));
+ fly(1,['log','a'],['n0','n']);fly(1,['log','b'],['n1','n']);fly(1,['log','c'],['n2','n']);
+ // 3 · The three of them gather into "three people".
+ blk('meet','meet',3,3,words(get('meeting'),[{s:L('three people','tres personas'),k:'3'}]));
+ for(let i=0;i<3;i++)fly(2,['n'+i,'n'],['meet','3']);
+ // 4–6 · Care: the heading is a word of the note; it falls into its sentence.
+ blk('note1','lbl',4,6,`<span class="wd">${esc(get('note'))}</span>`);
+ blk('careH','head',4,4,words(get('care'),[{s:get('care'),k:'h'}]));
+ blk('care0','col c0',5,5,words(get('careText.0'),[{s:L('care','cuidados'),k:'h'}]));
+ fly(4,['careH','h'],['care0','h']);
+ blk('care1','col c1',6,6,words(get('careText.1'),[{s:get('title'),k:'f'}]));
+ fly(5,['run','t'],['care1','f'],{keep:1});
+ // 7–10 · The camera.
+ blk('note2','lbl',7,10,`<span class="wd">${esc(get('note'))}</span>`);
+ blk('camH','head',7,7,words(get('camera'),[{s:get('camera'),k:'h'}]),{fit:.95});
+ blk('camL','camL',8,8,words(get('camera'),[{s:get('camera'),k:'h'}]));
+ blk('cam0','col c2',8,8,words(get('cameraText.0')));
+ fly(7,['camH','h'],['camL','h']);
+ // The vision does not fly on into the next paragraph: it used to land on its word «camera», which is no longer its name.
+ blk('cam1','col c3',9,9,words(get('cameraText.1')));
+ blk('cam2','col c4',10,10,words(get('cameraText.2'),[{s:get('title'),k:'f'}]));
+ fly(9,['run','t'],['cam2','f'],{keep:1});
+ // 11 · The title comes back, as large as it can be above the enquiries.
+ blk('endT','endT',11,11,words(get('title'),[{s:get('title'),k:'t'}]),{fit:.9});
+ blk('ask','ask',11,11,`<span class="a0 g">${words(get('enquiries'))}</span><span class="a1">${words(get('ask'))}</span><span class="a1">${words(get('more'))}</span><a class="mail wd" href="${mailto()}">${EMAIL}</a>`);
+ fly(10,['run','t'],['endT','t']);
+ LAST=11;
+}
+const CHAPTERS=[[0,'title'],[1,'logline'],[2,'encounter'],[3,'meeting'],[4,'care'],[5,'careText.0'],[6,'careText.1'],[7,'camera'],[8,'cameraText.0'],[9,'cameraText.1'],[10,'cameraText.2'],[11,'enquiries']];
+
+let W,H,M,N;
+// The box of a word's letters (not of its line, which in a paragraph is taller than the letters).
+const ink=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect()};
+// A big title never runs into the block beside it: it is made smaller, if it must, until it clears it by a gap.
+function clearOf(b,o,below){const g=Math.max(24,H*.04);
+ for(let i=0;i<4;i++){const r=ink(b.el),q=o.el.getBoundingClientRect(),over=below?r.bottom-(q.top-g):(q.bottom+g)-r.top;
+  if(over<=1)return;const fs=parseFloat(getComputedStyle(b.el).fontSize);b.el.style.fontSize=fs*Math.max(.5,1-over/r.height)+'px'}}
+const inner=el=>{const c=getComputedStyle(el);return el.offsetWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)};
+function fit(el,w,max){let lo=10,hi=max;for(let i=0;i<16;i++){const m=(lo+hi)/2;el.style.fontSize=m+'px';if(inner(el)<=w)lo=m;else hi=m}el.style.fontSize=lo+'px'}
+
+const SEC=[];let RUN=null,RAIL=null,HINT=null,cur=-1;
+function build(){
+ script();stage.innerHTML='';SEC.length=0;RUN?.remove();
+ for(let n=0;n<=LAST;n++){const s=document.createElement('section');s.className='sec';s.dataset.n=n;stage.append(s);SEC.push(s)}
+ const all=[];
+ for(const b of BL){
+  if(b.id==='run'){const e=document.createElement('div');e.className='blk run fixed';e.innerHTML=b.html;document.body.append(e);RUN=e;continue}
+  // A label that stands over several compositions is on each of their screens.
+  for(let n=b.a;n<=b.b;n++){const e=document.createElement('div');e.className='blk '+b.cls;e.innerHTML=b.html;SEC[n].append(e);all.push({...b,el:e,n})}
+ }
+ BL=all;
+ document.getElementById('text').innerHTML=`<h1>${esc(get('title'))}</h1>`+['logline','author','kicker','encounter'].map(k=>`<p>${esc(get(k))}</p>`).join('')+
+  T.people.map(p=>`<p>${esc(tr(p[0]))}. ${esc(tr(p[1]))}</p>`).join('')+['meeting','note','care','careText.0','careText.1','camera','cameraText.0','cameraText.1','cameraText.2','dev','facts','producer','cima','cimaText','enquiries','ask','more'].map(k=>`<p>${esc(get(k))}</p>`).join('')+`<p><a href="${mailto()}">${EMAIL}</a></p>`;
+ for(const s of SEC)seen.observe(s);
+}
+// The big words that stand on the foot of their screen keep their descenders off the chapter numbers.
+const ruler=document.createElement('canvas').getContext('2d');
+function clearRail(){
+ if(!RAIL)return;const room=innerHeight-RAIL.getBoundingClientRect().top+10;
+ for(const b of BL){if(!/\b(ttl|head|devH)\b/.test(b.el.className))continue;
+  b.el.style.bottom='';const cs=getComputedStyle(b.el),fs=parseFloat(cs.fontSize);
+  ruler.font=`${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;const m=ruler.measureText(b.el.textContent.trim());
+  const sec=b.el.parentNode.getBoundingClientRect(),r=b.el.getBoundingClientRect(),lh=parseFloat(cs.lineHeight)||fs*.86;
+  const base=r.top-sec.top+parseFloat(cs.paddingTop)+(lh-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent))/2+m.fontBoundingBoxAscent;
+  const over=base+m.actualBoundingBoxDescent-(sec.height-room);if(over>0)b.el.style.bottom=(parseFloat(cs.bottom)+over)+'px'}
+}
+function layout(){
+ W=innerWidth;H=innerHeight;N=W<=760;M=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m'))||18;
+ for(const b of BL)if(b.fit){b.el.style.fontSize='';fit(b.el,(W-2*M)*b.fit,N?H*.3:H*.42)}
+ const by=id=>BL.find(b=>b.id===id);
+ clearOf(by('ttl'),by('rec'),false);clearOf(by('endT'),by('ask'),true);
+ clearRail();clearOf(by('ttl'),by('rec'),false);
+ // Lines: the words of a block that share a line arrive together, one line after the other.
+ for(const b of BL){const ws=[...b.el.querySelectorAll('.wd')],tops=[];
+  for(const w of ws){const y=Math.round(w.getBoundingClientRect().top);let i=tops.findIndex(t=>Math.abs(t-y)<6);if(i<0){tops.push(y);i=tops.length-1}w._y=tops[i]}
+  const ord=[...tops].sort((a,c)=>a-c);for(const w of ws){w.classList.add('ln');w.style.setProperty('--i',Math.min(ord.indexOf(w._y),8))}}
+ if(RUN){const b=document.querySelector('.run.fixed');b.querySelectorAll('.wd').forEach(w=>w.classList.remove('ln'))}
+ where();
+}
+// A screen is seen when a quarter of it is in view; it is put back once it has wholly left.
+const seen=new IntersectionObserver(es=>{for(const e of es){if(e.intersectionRatio>=.25)e.target.classList.add('seen');else if(!e.isIntersecting)e.target.classList.remove('seen')}},{threshold:[0,.25]});
+// Which screen is being read: the last one whose top has passed the middle of the window.
+function where(){
+ const y=scrollY+innerHeight*.5;let n=0;SEC.forEach((s,i)=>{if(s.offsetTop<=y)n=i});
+ RUN?.classList.toggle('on',n>=1&&n<LAST);
+ if(HINT)HINT.style.opacity=scrollY<innerHeight*.05?'':'0';
+ if(n===cur)return;cur=n;RAIL&&[...RAIL.querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-current',String(j===n)));
+}
+chrome();
+await fonts();
+build();
+// The numbers at the bottom, as in About: each goes to its screen.
+RAIL=document.createElement('nav');RAIL.className='rail';RAIL.setAttribute('aria-label',get('title'));
+CHAPTERS.forEach(([at,k],i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');b.setAttribute('aria-label',get(k).slice(0,40));
+ b.onclick=()=>scrollTo({top:SEC[at].offsetTop,behavior:reduced?'auto':'smooth'});RAIL.append(b)});
+document.body.append(RAIL);
+// On a computer, a word beside the numbers on the first screen says the page goes on down.
+HINT=document.createElement('span');HINT.className='hint';HINT.setAttribute('aria-hidden','true');HINT.textContent='Scroll ↓';RAIL.append(HINT);
+const hang=()=>{const b=[...RAIL.querySelectorAll('button')].pop();if(b)HINT.style.left=b.offsetLeft+b.offsetWidth+Math.max(14,Math.min(32,innerWidth*.02))+'px'};
+layout();hang();
+let rq=0;addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;where()})},{passive:true});
+// A new size: everything measured again, the same screen kept in view.
+let rt=0,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const n=cur,off=scrollY-SEC[n].offsetTop;layout();hang();
+ if(innerWidth!==lastW){lastW=innerWidth;scrollTo(0,SEC[n].offsetTop+off)}},120)});
+document.fonts?.ready.then(()=>{layout();hang()});
+addEventListener('fragiles-lang',()=>{if(!BL.length)return;const n=cur;build();cur=-1;layout();hang();scrollTo(0,SEC[n].offsetTop);RAIL.setAttribute('aria-label',get('title'))});
+</script>
+</body>
+</html>
