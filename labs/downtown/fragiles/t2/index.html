@@ -157,8 +157,8 @@ function script(){
  blk('camL','camL',8,8,words(get('camera'),[{s:get('camera'),k:'h'}]));
  blk('cam0','col c2',8,8,words(get('cameraText.0')));
  fly(7,['camH','h'],['camL','h']);
- blk('cam1','col c3',9,9,words(get('cameraText.1'),[{s:L('camera','cámara'),k:'h'}]));
- fly(8,['camL','h'],['cam1','h']);
+ // The vision does not fly on into the next paragraph: it used to land on its word «camera», which is no longer its name.
+ blk('cam1','col c3',9,9,words(get('cameraText.1')));
  blk('cam2','col c4',10,10,words(get('cameraText.2'),[{s:get('title'),k:'f'}]));
  fly(9,['run','t'],['cam2','f'],{keep:1});
  // 11 · The title comes back, as large as it can be above the enquiries.
