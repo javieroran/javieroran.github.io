@@ -45,7 +45,8 @@ export const still=(slug,n,o={})=>{
 // One of her own photographs from the archive.
 let CAT=null;
 export const catalog=async()=>CAT||=await fetch('/media/archive/catalog.json').then(r=>r.json());
-export const photo=(id)=>{const a=CAT['home-'+String(id).padStart(2,'0')];
+// A number is a home-NN picture; 'a041' is the archive's own arc-041 (Photo's current files: Mar's edits, Leica scans).
+export const photo=(id)=>{const a=CAT[typeof id==='string'&&id[0]==='a'?'arc-'+id.slice(1):'home-'+String(id).padStart(2,'0')];
  return {door:'archive',kind:'photo',id,r:a.width/a.height,src:a.src,srcset:a.srcset,alt:ALT[id]||''}};
 // Mar herself, from About.
 export const mar=(k)=>{const p=A.photos[k];return {door:'about',kind:'mar',k,r:p.r,src:p.src,srcset:p.srcset,alt:p.alt}};
