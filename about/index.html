@@ -117,7 +117,7 @@ mark(firstP,A.chapters[7]);
 gap(.3);
 // Archive, and what she is.
 const p13=photo('a11',6.4);mark(p13,A.chapters[8]);const gEnd=gap(.5);
-const end=words(A.role,'sy');note(end,`<span class="g">${A.place}</span>`,'',0,240);
+const end=words(A.role,'sy');end.style.cssText='display:inline-block;white-space:nowrap';note(end,`<span class="g">${A.place}</span>`,'',0,240);
 
 let W,H,F,N,pad,base,len=1;
 function layout(){
@@ -131,7 +131,7 @@ function layout(){
  // Wide enough that, when her words end the line alone, the picture before them has left the page whole.
  gEnd.style.width=Math.max(.5*F,pad+6)+'px';
  // The last words always fit the page whole.
- end.style.fontSize='';const room=W-2*pad;if(end.offsetWidth>room)end.style.fontSize=parseFloat(getComputedStyle(end).fontSize)*room/end.offsetWidth*.98+'px';
+ end.style.fontSize='';const room=W-2*pad;if(end.offsetWidth>room)end.style.fontSize=parseFloat(getComputedStyle(end).fontSize)*room/end.offsetWidth*.95+'px';
  // Put the baseline of the line where it belongs.
  const probe=document.createElement('span');probe.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';row.prepend(probe);
  row.style.top='0px';const bl=probe.offsetTop;probe.remove();
@@ -162,6 +162,11 @@ function draw(t){
 }
 layout();
 journey({length:()=>len,draw,layout,marks:MARKS,speed:1.25});
+// On a phone the last words were seen cut by the edge: Syne can arrive after the page is measured, without the face
+// event some browsers never send. Whenever her last words change size, or the faces are all in, everything is measured
+// again, so the line still ends on them whole.
+const again=()=>dispatchEvent(new Event('resize'));
+document.fonts?.ready.then(again);new ResizeObserver(again).observe(end);
 write(sig,{speed:.9});
 </script>
 </body></html>
