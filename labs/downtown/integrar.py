@@ -189,7 +189,10 @@ def build(lab, folder, title, desc, image, alt, og_type='website', graph=None, p
     out, n = re.subn(r'<title>.*?</title>', lambda m: tags, out, count=1, flags=re.S)
     assert n == 1, lab
     out = re.sub(r'<!DOCTYPE html>|<!doctype html>', f'<!DOCTYPE html>\n<!-- Built from labs/downtown/{lab} by labs/downtown/integrar.py. Edit the lab, then run it again. -->', out, count=1)
-    out, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + '\n' + importmap(), out, count=1, flags=re.I)
+    # Analytics (only on mardelcorral.com, only with consent: see analytics.js), first of the page's modules, so that
+    # it knows the address the visit arrived at. Public pages only: the labs never carry it.
+    out, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + '\n' + importmap()
+                     + '<script type="module">import \'/labs/downtown/analytics.js\';</script>', out, count=1, flags=re.I)
     assert n == 1, lab
     out = stamp_styles(out)
     out = local_fonts(out, lab)
