@@ -256,8 +256,6 @@ def seo():
     open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8').write(
         '# mardelcorral.com\n'
         'User-agent: *\n'
-        '# The project\'s own notes, not part of the site.\n'
-        'Disallow: /CAMBIOS-V012\n'
         'Allow: /\n\n'
         f'Sitemap: {SITE}/sitemap.xml\n')
     print('  /sitemap.xml (' + str(len(urls)) + ' pages), /robots.txt')

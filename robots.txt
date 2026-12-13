@@ -1,7 +1,5 @@
 # mardelcorral.com
 User-agent: *
-# The project's own notes, not part of the site.
-Disallow: /CAMBIOS-V012
 Allow: /
 
 Sitemap: https://mardelcorral.com/sitemap.xml

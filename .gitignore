@@ -1,2 +1,10 @@
 .DS_Store
 .claude/
+
+# Working files: kept on this computer, never published (Dec 2026).
+CAMBIOS-V012.md
+version-espanola-comparativa.md
+_auditoria/
+_originales/
+labs/**/*.md
+labs/downtown/_safari-*.html

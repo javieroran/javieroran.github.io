@@ -1,0 +1,2 @@
+exclude:
+  - labs/downtown/integrar.py
