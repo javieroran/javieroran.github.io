@@ -47,6 +47,9 @@ PAGES = [
 ]
 
 NOINDEX = {'privacy'}
+ANALYTICS = False
+if not ANALYTICS:
+    PAGES = [p for p in PAGES if p[1] != 'privacy']
 
 
 # Structured data (schema.org, JSON-LD): who Mar is, from About and Contact, word for word where it can be; the site;
@@ -199,8 +202,11 @@ def build(lab, folder, title, desc, image, alt, og_type='website', graph=None, p
     out = re.sub(r'<!DOCTYPE html>|<!doctype html>', f'<!DOCTYPE html>\n<!-- Built from labs/downtown/{lab} by labs/downtown/integrar.py. Edit the lab, then run it again. -->', out, count=1)
     # Analytics (only on mardelcorral.com, only with consent: see analytics.js), first of the page's modules, so that
     # it knows the address the visit arrived at. Public pages only: the labs never carry it.
+    # Off since 14 Dec 2026, at the client's request: the experience comes before any measuring. ANALYTICS = True puts it
+    # back (and the page Privacy & cookies with it); all the work is kept (analytics.js, privacy/1).
     out, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + '\n' + importmap()
-                     + '<script type="module">import \'/labs/downtown/analytics.js\';</script>', out, count=1, flags=re.I)
+                     + ('<script type="module">import \'/labs/downtown/analytics.js\';</script>' if ANALYTICS else ''),
+                     out, count=1, flags=re.I)
     assert n == 1, lab
     out = stamp_styles(out)
     out = local_fonts(out, lab)
