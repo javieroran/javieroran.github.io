@@ -37,6 +37,13 @@ function start() {
  if (on || !(LIVE || TEST)) return;
  on = true;
  window['ga-disable-' + ID] = false;
+ // An address can carry anything a link put in it (?name=…, ?email=…). Only what the site itself uses is kept
+ // (film, for View Films; drop, for the Home) and the campaign tags of a link (utm_…): the rest leaves the address
+ // before Google's tag reads it, so it can never be sent. Nothing on the page changes. (Google also redacts email addresses itself.)
+ const q = new URLSearchParams(location.search), keep = new URLSearchParams();
+ for (const [k, v] of q) if (k === 'film' || k === 'drop' || k.startsWith('utm_')) keep.append(k, v);
+ if ([...q].length !== [...keep].length)
+  history.replaceState(history.state, '', location.pathname + (keep.toString() ? '?' + keep : '') + location.hash);
  gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
  gtag('consent', 'update', {analytics_storage: 'granted'});
  gtag('js', new Date());
@@ -177,10 +184,10 @@ function ask() {
  box.setAttribute('role', 'dialog');
  box.setAttribute('aria-label', 'Cookies');
  const now = read();
- box.innerHTML = `<p>${L('With your consent, this site uses Google Analytics cookies to count visits and see which pages and films are seen. Until you choose, nothing is stored.',
-  'Si lo aceptas, esta web usa cookies de Google Analytics para contar las visitas y saber qué páginas y películas se ven. Hasta que elijas, no se guarda nada.')}</p>
- <p class="more" hidden>${L('Cookies _ga and _ga_BXS48Y0MCY, from Google Analytics (Google Ireland Ltd.), kept for up to two years, only to measure visits to this site; no advertising. Google may process the data in the United States under the EU–US Data Privacy Framework. Your choice is kept for a year in this browser; you can change it whenever you like in ' + link('Privacy & cookies') + ', which says it all. Questions: hello@mardelcorral.com.',
-  'Cookies _ga y _ga_BXS48Y0MCY, de Google Analytics (Google Ireland Ltd.), que se guardan hasta dos años, solo para medir las visitas a esta web; nada de publicidad. Google puede tratar los datos en Estados Unidos, dentro del Marco de Privacidad de Datos UE–EE. UU. Tu elección se guarda un año en este navegador; puedes cambiarla cuando quieras en ' + link('Privacidad y cookies') + ', donde se explica todo. Dudas: hello@mardelcorral.com.')}</p>
+ box.innerHTML = `<p>${L('We use cookies to measure and improve your experience.',
+  'Usamos cookies para medir y mejorar tu experiencia.')}</p>
+ <p class="more" hidden>${L('They are Google Analytics cookies, set only if you accept: until you choose, none is set and nothing is measured. Cookies _ga and _ga_BXS48Y0MCY, from Google Ireland Ltd., kept for up to two years, only to measure visits to this site; no advertising. Google may process the data in the United States under the EU–US Data Privacy Framework. Your choice is kept for a year in this browser; you can change it whenever you like in ' + link('Privacy & cookies') + ', which says it all. Questions: hello@mardelcorral.com.',
+  'Son cookies de Google Analytics y solo se guardan si las aceptas: hasta que elijas, no se guarda ninguna ni se mide nada. Cookies _ga y _ga_BXS48Y0MCY, de Google Ireland Ltd., que se guardan hasta dos años, solo para medir las visitas a esta web; nada de publicidad. Google puede tratar los datos en Estados Unidos, dentro del Marco de Privacidad de Datos UE–EE. UU. Tu elección se guarda un año en este navegador; puedes cambiarla cuando quieras en ' + link('Privacidad y cookies') + ', donde se explica todo. Dudas: hello@mardelcorral.com.')}</p>
  ${now ? `<p class="more now">${now === 'granted' ? L('Now: accepted.', 'Ahora: aceptadas.') : L('Now: declined.', 'Ahora: rechazadas.')}</p>` : ''}
  <div class="row"><button type="button" data-c="granted">${L('Accept', 'Aceptar')}</button><button type="button" data-c="denied">${L('Decline', 'Rechazar')}</button><button type="button" class="info" aria-expanded="false">${L('More', 'Más')}</button></div>`;
  box.addEventListener('click', e => {
