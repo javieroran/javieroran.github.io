@@ -145,21 +145,36 @@ document.addEventListener('click', e => {
 // ---------- The choice ----------
 // A block of type, opaque, as the ENTER label is on the Home, the other way round: paper letters on black, so it reads
 // the same over a photograph and over the paper pages. No shadow, no veil over the page, nothing moves.
-// It lives in its own shadow root: no page's styles reach it (About and Fragile style their sections and buttons).
+// A small box fixed in the bottom-right corner (Dec 2026), over whatever is there until the visitor chooses; it moves
+// nothing on the page. More opens above it.
+// It lives in its own shadow root: no page's styles reach it (About and Fragile style their sections and buttons), and
+// nothing done in it reaches the page (see isolate()).
 const CSS = `:host{all:initial}
-.mdc-cookies{position:fixed;z-index:2147483000;left:max(20px,2vw);top:calc(max(20px,2vw) + 76px);width:min(316px,calc(100vw - 2*max(20px,2vw)));
- box-sizing:border-box;margin:0;padding:15px 17px 14px;background:#000;color:#fdfdfb;font:400 12px/1.5 Syne,sans-serif;letter-spacing:.01em;
- text-align:left;-webkit-font-smoothing:antialiased}
+.mdc-cookies{position:fixed;z-index:2147483000;right:var(--m);bottom:var(--m);width:236px;max-width:calc(100vw - 2*var(--m));
+ --m:max(16px,1.65vw);box-sizing:border-box;margin:0;padding:11px 14px 12px;background:#000;color:#fdfdfb;font:400 12px/1.5 Syne,sans-serif;
+ letter-spacing:.01em;text-align:left;-webkit-font-smoothing:antialiased;display:flex;flex-wrap:wrap;cursor:auto;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .mdc-cookies p{margin:0}
-.mdc-cookies .more{margin-top:.8em;color:#b9b7b2}
+.mdc-cookies .more{order:-1;flex:1 0 100%;margin-bottom:.8em;color:#b9b7b2;user-select:text;-webkit-user-select:text}
 .mdc-cookies .more[hidden]{display:none}
-.mdc-cookies .row{display:flex;gap:1.4em;margin-top:1em;align-items:baseline}
+.mdc-cookies .row{flex:1 0 100%;display:flex;gap:1.4em;align-items:baseline;margin-top:.6em}
 .mdc-cookies button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;
  text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
 .mdc-cookies button:hover{text-decoration-thickness:2px}
 .mdc-cookies button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
-.mdc-cookies .info{margin-left:auto;color:#9d9b96}
-.mdc-cookies a{color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}`;
+.mdc-cookies .info{color:#9d9b96}
+.mdc-cookies a{color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+`;
+
+// Nothing done in the block reaches the page: a press, a tap, a click, a key, a wheel or the pointer passing over it
+// stop at its door, so that Accept, Decline or More never cut to another shot, open a section, move the Home's cut or
+// scroll View Films. (The page's own listeners are all on the window, the document or the body, past the door.)
+function isolate(el) {
+ for (const t of ['pointerdown', 'pointerup', 'pointermove', 'pointercancel', 'pointerover', 'pointerout', 'mousedown',
+  'mouseup', 'mousemove', 'mouseover', 'mouseout', 'click', 'dblclick', 'auxclick', 'contextmenu', 'touchstart',
+  'touchmove', 'touchend', 'touchcancel', 'wheel', 'keydown', 'keyup', 'keypress', 'focusin', 'focusout'])
+  el.addEventListener(t, e => e.stopPropagation());
+}
 
 let host = null, box = null;
 const link = t => `<a href="/privacy/">${t}</a>`;
@@ -197,7 +212,16 @@ function ask() {
   choose(b.dataset.c);
  });
  root.append(box);
+ isolate(host);
+ // It appears once the page has arrived, so that it never competes with the page's first moments. Asked again from a
+ // page (Privacy & cookies), at once.
+ const shown = host;
+ host.style.visibility = 'hidden';
  document.body.append(host);
+ const reveal = () => { if (host === shown) host.style.visibility = '' };
+ if (early) (document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, {once: true})))
+  .then(() => (window.requestIdleCallback || (f => setTimeout(f, 200)))(reveal, {timeout: 1500}));
+ else reveal();
 }
 
 if (LIVE || TEST) {

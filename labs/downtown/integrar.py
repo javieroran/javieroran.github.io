@@ -47,7 +47,7 @@ PAGES = [
 ]
 
 NOINDEX = {'privacy'}
-ANALYTICS = False
+ANALYTICS = True
 if not ANALYTICS:
     PAGES = [p for p in PAGES if p[1] != 'privacy']
 
