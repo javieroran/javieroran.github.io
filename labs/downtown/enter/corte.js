@@ -103,7 +103,10 @@ export async function corte(opts={}){
  S.sort((a,b)=>ORDER.indexOf(a.door)-ORDER.indexOf(b.door));
  const credit={a01:ES?'foto de Nuria Rius':'photo by Nuria Rius'};
  // A frame of a film leads to View Films with that film chosen in front (not into the film: that is the visitor's choice there).
- const to=i=>S[i].kind==='film'?`${DOORS.work.href}?film=${S[i].slug}`:DOORS[S[i].door].href;
+ // opts.enter: one door for the picture, whatever shot is on screen (the Home, Dec 2026: View Films, so a first visit
+ // never falls into Fragile, About or Photo by a click on a photograph). A frame of a film still puts that film in
+ // front. The edit's own links keep their doors.
+ const to=i=>S[i].kind==='film'?`${DOORS.work.href}?film=${S[i].slug}`:DOORS[opts.enter||S[i].door].href;
  const zones=ORDER.map(d=>S.map((s,i)=>s.door===d?i:-1).filter(i=>i>=0));
 
  const els=S.map(s=>{
@@ -305,8 +308,8 @@ export function returning(){
 }
 // In the room behind a frame of a film, that film is put in front, as it will be on arriving.
 export function choose(frame,href){
- const slug=new URLSearchParams((href.split('?')[1]||'').split('#')[0]).get('film');
- if(!slug)return;
+ // Without a film named, View Films opens on its first film: so is the room under the gate.
+ const slug=new URLSearchParams((href.split('?')[1]||'').split('#')[0]).get('film')||null;
  // View Films gets ready a moment after its page has loaded: try again until it answers (for up to 4 s).
  const put=(n=0)=>{let done=false;try{const d=frame.contentWindow.door;if(d?.select){d.select(slug);done=true}}catch(e){}
   if(!done&&n<20)setTimeout(()=>put(n+1),200)};

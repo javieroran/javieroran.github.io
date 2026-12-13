@@ -465,7 +465,7 @@ export async function viewFilms(root,{view:makeView,build}){
  // For checking any moment of a visit: inside.go(), then inside.seek(p).
  window.door={go:()=>go(L.active),
   // The Home shows View Films behind a frame of a film with that film already in front (a cut, as the Home cuts).
-  select(slug){const j=L.films.findIndex(f=>f.slug===slug);if(j>=0&&!open()&&L.active!==j)L.set(j)},
+  select(slug){const j=slug?L.films.findIndex(f=>f.slug===slug):0;if(j>=0&&!open()&&L.active!==j)L.set(j)},
  seek(x){cancelAnimationFrame(raf);raf=0;p=target=clamp(x,0,2+S);v=0;draw();if(p===0)reset()},get p(){return p},get S(){return S},get state(){return state},moment};
 }
 

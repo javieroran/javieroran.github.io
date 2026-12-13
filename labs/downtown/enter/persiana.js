@@ -71,7 +71,7 @@ export async function mirilla(o={}){
  // film to put in front.
  const path=h=>h.split(/[?#]/)[0];
  function floor(href,i){
-  under.style.background=C?.door(i)==='fragiles'?'#000':'#fdfdfb';
+  under.style.background=path(href)===DOORS.fragiles.href?'#000':'#fdfdfb';
   const old=under.querySelector('iframe');
   if(old&&path(old.dataset.href)===path(href)){if(old.dataset.href!==href){old.dataset.href=href;choose(old,href)}return old}
   old?.remove();
@@ -144,7 +144,7 @@ export async function mirilla(o={}){
  word.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();api.go()});
  // Coming back, the gate is up before anything is drawn: the Home is not seen until it comes down.
  if(back)gate.style.transform=`translate3d(0,${-(H()+60)}px,0)`;
- C=await corte({cards:false,go,root:gate,tapAnywhere:o.tapAnywhere!==false,start:()=>drop?lastShot():dr?dr.i:back?.i??0,
+ C=await corte({cards:false,go,root:gate,enter:o.enter??'work',tapAnywhere:o.tapAnywhere!==false,start:()=>drop?lastShot():dr?dr.i:back?.i??0,
   shown:i=>{setWord();ink?.apply(i);room4(i);o.shown?.(i)},fitted:()=>{setWord();if(C)ink?.apply(C.cur)}});
  ink=tinta({C,word});ink.apply(C.cur);
  // The falling Home stays on its shot, so the Home it becomes starts on the very shot that came down.
