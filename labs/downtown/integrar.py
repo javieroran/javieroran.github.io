@@ -12,24 +12,77 @@ To change a page, change its lab and run this again from the site's folder:  pyt
 import os, re, html, json, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SITE = 'https://javieroran.github.io'
+SITE = 'https://mardelcorral.com'
+OLD_SITE = 'https://javieroran.github.io'
 CARD = SITE + '/media/social/home-card.jpg'
-DESC = 'Director and writer based in Madrid, working worldwide.'
-
+# Each description says only what the site itself says (About, View Films, Photo, Fragile and Contact, Dec 2026).
 PAGES = [
     # lab, public folder, title, description, og image, image alt
-    ('enter/1b-p', '', 'Mar del Corral — Director & Writer', 'Mar del Corral — Director & Writer. ' + DESC, CARD, 'Mar del Corral — director & writer'),
-    ('view/1', 'work', 'View Films — Mar del Corral', 'Mar del Corral — View Films. ' + DESC, CARD, 'Mar del Corral — films'),
-    ('about/3', 'about', 'About — Mar del Corral', 'Mar del Corral — About. ' + DESC, CARD, 'Mar del Corral — director & writer'),
-    ('archive/2', 'photo', 'Photo — Mar del Corral', 'Mar del Corral — Photo. ' + DESC, CARD, 'Mar del Corral — photographs'),
+    ('enter/1b-p', '', 'Mar del Corral — Director & Writer',
+     'Mar del Corral is a Spanish-Dominican director and writer, based in Madrid and working worldwide. '
+     'Her debut feature, Fragile, is in development.', CARD, 'Mar del Corral — director & writer'),
+    ('view/1', 'work', 'View Films — Mar del Corral',
+     'Films directed by Mar del Corral for Grey Goose × Idris Elba, adidas, Volkswagen, Freda and Spain’s Ministry of '
+     'Equality, and For Hemma, a Vimeo Staff Pick.', CARD, 'Mar del Corral — films'),
+    ('about/3', 'about', 'About — Mar del Corral',
+     'Mar del Corral is a Spanish-Dominican director and writer. Her work has been recognised at Cannes Lions, CICLOPE '
+     'and the Gerety Awards, alongside a Vimeo Staff Pick.', CARD, 'Mar del Corral — director & writer'),
+    ('archive/2', 'photo', 'Photo — Mar del Corral',
+     'Photographs by Mar del Corral, in fourteen series: Underneath, Exchanges, Public Life, After Hours, Refractions, '
+     'Winter Light, In Transit and more.', CARD, 'Mar del Corral — photographs'),
     ('fragiles/t2', 'fragiles', 'Fragile — A Feature Film by Mar del Corral',
      'One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl. '
-     'A feature film in development by Mar del Corral, selected for CIMA Impulsa VII.',
+     'Mar del Corral’s debut feature, in development with producer Maite Miqueo.',
      SITE + '/media/social/fragiles-card.jpg', 'Fragile — a feature film by Mar del Corral'),
-    ('contact/2', 'contact', 'Contact — Mar del Corral', 'Mar del Corral — Contact. ' + DESC, CARD, 'Mar del Corral — director & writer'),
+    ('contact/2', 'contact', 'Contact — Mar del Corral',
+     'Contact Mar del Corral, director and writer: hello@mardelcorral.com. Represented in Spain by ROMA; fiction with '
+     'MAMMA TEAM.', CARD, 'Mar del Corral — director & writer'),
     # The page GitHub Pages gives for any address that is not on the site: not indexed, no sharing card.
     ('404', '404.html', 'Out of frame — Mar del Corral', None, None, None),
 ]
+
+
+# Structured data (schema.org, JSON-LD): who Mar is, from About and Contact, word for word where it can be; the site;
+# and Fragile as About and Fragile's cover describe it. Nothing that the site does not say.
+PERSON_ID = SITE + '/#mar'
+PERSON = {
+    '@type': 'Person', '@id': PERSON_ID, 'name': 'Mar del Corral', 'url': SITE + '/',
+    'jobTitle': 'Director & Writer', 'hasOccupation': [{'@type': 'Occupation', 'name': 'Film director'},
+                                                       {'@type': 'Occupation', 'name': 'Screenwriter'}],
+    'description': 'Mar del Corral is a Spanish-Dominican director and writer.',
+    'birthPlace': {'@type': 'Place', 'name': 'Santo Domingo'},
+    'homeLocation': {'@type': 'Place', 'name': 'Madrid, Spain'},
+    'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'London Metropolitan University'},
+    'email': 'mailto:hello@mardelcorral.com', 'image': CARD,
+    'sameAs': ['https://www.instagram.com/mardelcorral/', 'https://vimeo.com/mardelcorral',
+               'https://www.salveroma.tv/director/mar-del-corral/'],
+    'award': ['Cannes Lions, Silver Lion · Sustainable Development Goals (2022)', 'Gerety Awards, Gold · Health Cut (2021)',
+              'Shiny Awards, New Director Winner (2021)', 'CICLOPE Festival, Bronze · Production / Choreography (2019)',
+              'Vimeo Staff Pick (2019)'],
+}
+WEBSITE = {'@type': 'WebSite', '@id': SITE + '/#site', 'name': 'Mar del Corral', 'url': SITE + '/', 'inLanguage': ['en', 'es'],
+           'author': {'@id': PERSON_ID}}
+FRAGILE = {
+    '@type': 'Movie', 'name': 'Fragile', 'alternateName': 'Frágiles', 'url': SITE + '/fragiles/',
+    'description': 'One summer night in Usera, Madrid, Léonie and Javi find themselves looking after a little girl.',
+    'image': SITE + '/media/social/fragiles-card.jpg', 'creativeWorkStatus': 'In development',
+    'countryOfOrigin': {'@type': 'Country', 'name': 'Spain'}, 'contentLocation': {'@type': 'Place', 'name': 'Usera, Madrid'},
+    'director': {'@id': PERSON_ID}, 'author': {'@id': PERSON_ID}, 'producer': {'@type': 'Person', 'name': 'Maite Miqueo'},
+    'award': 'CIMA Impulsa VII (2026–2027), Official Selection · Fiction Feature Film',
+}
+LD = {
+    '': [WEBSITE, PERSON],
+    'about': [{'@type': 'ProfilePage', 'url': SITE + '/about/', 'mainEntity': {'@id': PERSON_ID}}, PERSON],
+    'fragiles': [FRAGILE, PERSON],
+    'contact': [{'@type': 'ContactPage', 'url': SITE + '/contact/', 'about': {'@id': PERSON_ID}}, PERSON],
+}
+
+
+def ld(folder):
+    if folder not in LD:
+        return ''
+    data = json.dumps({'@context': 'https://schema.org', '@graph': LD[folder]}, ensure_ascii=False, separators=(',', ':'))
+    return '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>'
 
 
 def head_tags(folder, title, desc, image, alt):
@@ -45,8 +98,11 @@ def head_tags(folder, title, desc, image, alt):
         f'<meta property="og:description" content="{e(desc)}">',
         f'<meta property="og:image" content="{image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
         f'<meta property="og:image:alt" content="{e(alt)}">',
-        f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{image}">',
-    ])
+        '<meta property="og:locale" content="en_GB">',
+        f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}">',
+        f'<meta name="twitter:description" content="{e(desc)}">',
+        f'<meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{e(alt)}">',
+    ] + ([ld(folder)] if ld(folder) else []))
 
 
 def absolute(src, lab):
@@ -155,6 +211,7 @@ def films():
         s = re.sub(r'<script data-to-view>.*?</script>(<noscript>.*?</noscript>)?', '', s, flags=re.S)
         s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GO.format(slug=slug), 1)
         s = OLD.sub('', s)
+        s = s.replace(OLD_SITE, SITE)
         assert 'data-to-view' in s and '/app/' not in s, slug
         open(path, 'w', encoding='utf-8').write(s)
         print('  /films/' + slug + '/ -> /work/#' + slug)
@@ -177,8 +234,38 @@ def moved():
         print('  /' + old + '/ -> ' + new)
 
 
+# What search engines are given. The sitemap lists the public pages only, at their own addresses. The labs are not
+# shut out in robots.txt, because the public pages run on their code (Google must be able to fetch it to see a page);
+# instead every lab page says noindex, and nothing public links to one. The old addresses that send visitors on
+# (/films/<slug>/, /archive/, /feature-film/) are left out: a sitemap lists only pages that stay where they are.
+def seo():
+    import subprocess
+    urls = []
+    for lab, folder, *_ in PAGES:
+        if folder.endswith('.html'):
+            continue
+        f = os.path.join(folder, 'index.html') if folder else 'index.html'
+        day = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', f, 'labs/downtown/' + lab], cwd=ROOT,
+                             capture_output=True, text=True).stdout.strip()
+        urls.append((SITE + '/' + (folder + '/' if folder else ''), day))
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, day in urls:
+        xml.append(f'  <url><loc>{loc}</loc>' + (f'<lastmod>{day}</lastmod>' if day else '') + '</url>')
+    xml.append('</urlset>')
+    open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(xml) + '\n')
+    open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8').write(
+        '# mardelcorral.com\n'
+        'User-agent: *\n'
+        '# The project\'s own notes, not part of the site.\n'
+        'Disallow: /CAMBIOS-V012\n'
+        'Allow: /\n\n'
+        f'Sitemap: {SITE}/sitemap.xml\n')
+    print('  /sitemap.xml (' + str(len(urls)) + ' pages), /robots.txt')
+
+
 if __name__ == '__main__':
     for p in PAGES:
         build(*p)
     films()
     moved()
+    seo()
