@@ -3,7 +3,7 @@
 // - Runs only on mardelcorral.com, on its public pages, in the window itself: never in a lab, never on this computer,
 //   never in the pages the Persiana and the way back draw inside a frame (so a page is counted once, when it is visited).
 // - Before a choice nothing of Google's is loaded and nothing is stored. The choice (accept or decline, equally easy)
-//   is kept in this browser for 12 months, then asked again; it can be changed at any time from Cookies on Contact.
+//   is kept in this browser for 12 months, then asked again; it can be changed at any time on Privacy & cookies (/privacy/), linked from Contact and from this banner.
 //   Declining afterwards deletes the Analytics cookies and stops all measuring at once.
 // - Consent Mode: advertising is always denied; Google signals and ad personalisation are off. No names, addresses or
 //   anything typed are ever sent: only the page, the film, the section and the kind of action.
@@ -130,9 +130,20 @@ const CSS = `:host{all:initial}
  text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
 .mdc-cookies button:hover{text-decoration-thickness:2px}
 .mdc-cookies button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
-.mdc-cookies .info{margin-left:auto;color:#9d9b96}`;
+.mdc-cookies .info{margin-left:auto;color:#9d9b96}
+.mdc-cookies a{color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}`;
 
 let host = null, box = null;
+const link = t => `<a href="/privacy/">${t}</a>`;
+// Accepting or declining, from the banner or from the page Privacy & cookies, where the two are one click each.
+export function choose(c) {
+ if (c !== 'granted' && c !== 'denied') return;
+ keep(c);
+ if (c === 'granted') start(); else stop();
+ if (host) { host.remove(); host = box = null }
+ dispatchEvent(new CustomEvent('mdc:cookies', {detail: c}));
+}
+export const choice = read;
 function ask() {
  if (box) { box.querySelector('button').focus(); return }
  host = document.createElement('mdc-cookies');
@@ -147,19 +158,15 @@ function ask() {
  const now = read();
  box.innerHTML = `<p>${L('With your consent, this site uses Google Analytics cookies to count visits and see which pages and films are seen. Until you choose, nothing is stored.',
   'Si lo aceptas, esta web usa cookies de Google Analytics para contar las visitas y saber qué páginas y películas se ven. Hasta que elijas, no se guarda nada.')}</p>
- <p class="more" hidden>${L('Cookies _ga and _ga_BXS48Y0MCY, from Google Analytics (Google Ireland Ltd.), kept for up to two years, only to measure visits to this site; no advertising. Google may process the data in the United States under the EU–US Data Privacy Framework. Your choice is kept for a year in this browser; you can change it whenever you like from Cookies on Contact. Questions: hello@mardelcorral.com.',
-  'Cookies _ga y _ga_BXS48Y0MCY, de Google Analytics (Google Ireland Ltd.), que se guardan hasta dos años, solo para medir las visitas a esta web; nada de publicidad. Google puede tratar los datos en Estados Unidos, dentro del Marco de Privacidad de Datos UE–EE. UU. Tu elección se guarda un año en este navegador; puedes cambiarla cuando quieras desde Cookies, en Contact. Dudas: hello@mardelcorral.com.')}</p>
+ <p class="more" hidden>${L('Cookies _ga and _ga_BXS48Y0MCY, from Google Analytics (Google Ireland Ltd.), kept for up to two years, only to measure visits to this site; no advertising. Google may process the data in the United States under the EU–US Data Privacy Framework. Your choice is kept for a year in this browser; you can change it whenever you like in ' + link('Privacy & cookies') + ', which says it all. Questions: hello@mardelcorral.com.',
+  'Cookies _ga y _ga_BXS48Y0MCY, de Google Analytics (Google Ireland Ltd.), que se guardan hasta dos años, solo para medir las visitas a esta web; nada de publicidad. Google puede tratar los datos en Estados Unidos, dentro del Marco de Privacidad de Datos UE–EE. UU. Tu elección se guarda un año en este navegador; puedes cambiarla cuando quieras en ' + link('Privacidad y cookies') + ', donde se explica todo. Dudas: hello@mardelcorral.com.')}</p>
  ${now ? `<p class="more now">${now === 'granted' ? L('Now: accepted.', 'Ahora: aceptadas.') : L('Now: declined.', 'Ahora: rechazadas.')}</p>` : ''}
  <div class="row"><button type="button" data-c="granted">${L('Accept', 'Aceptar')}</button><button type="button" data-c="denied">${L('Decline', 'Rechazar')}</button><button type="button" class="info" aria-expanded="false">${L('More', 'Más')}</button></div>`;
  box.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.classList.contains('info')) { const m = box.querySelector('.more'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); return }
-  const c = b.dataset.c;
-  keep(c);
-  if (c === 'granted') start(); else stop();
-  host.remove();
-  host = box = null;
+  choose(b.dataset.c);
  });
  root.append(box);
  document.body.append(host);
@@ -169,6 +176,6 @@ if (LIVE || TEST) {
  const c = read();
  if (c === 'granted') start();
  else if (!c) ask();
- // Cookies on Contact (and anywhere a page puts [data-cookies]) asks again.
+ // Anywhere a page puts [data-cookies], a click asks again.
  document.addEventListener('click', e => { if (e.target.closest?.('[data-cookies]')) { e.preventDefault(); ask() } });
 }
