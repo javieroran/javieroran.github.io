@@ -26,7 +26,6 @@ html,body{background:#fdfdfb;color:#000}
 .col p{margin:0}
 .col .co{font-weight:800}
 .col .pe{display:block;width:fit-content;text-align:left;cursor:pointer}
-.col .ck{margin-top:1.05em;color:#8a8883}
 .col .pe:hover,.col .pe:focus-visible,.col .pe[aria-current=true]{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
 .col .em{display:block;color:#8a8883;margin-bottom:.35em}
 /* Three columns of names, ROMA Spain (three people), Fiction and Follow, at the colophon's own pitch of two columns,
@@ -73,8 +72,6 @@ const cols=`<div class="col c0"><p class="role">${ROLE}</p><p>${PLACE}</p><butto
  REPS.map((r,i)=>`<div class="col c${i+1}"><h2>${r.territory}</h2>${r.href?`<a class="co" href="${r.href}" ${ext}>${r.company}</a>`:`<p class="co">${r.company}</p>`}`+
  r.people.map(([n,e])=>e?`<a class="pe" href="mailto:${e}" data-mail="${e}" data-name="${n}, ${r.company}, ${r.territory}">${n}<span class="em">${e}</span></a>`:`<p>${n}</p>`).join('')+`</div>`).join('')+
  `<div class="col c4"><h2>${tr('Follow','Redes')}</h2>${SOCIAL.map(([t,h])=>`<a class="pe" href="${h}" ${ext}>${t}</a>`).join('')}</div>`+
- // With Analytics back (integrar.py, ANALYTICS), the fine print returns here, last in Follow:
- // `<a class="pe ck" href="/privacy/">${tr('Privacy & cookies','Privacidad y cookies')}</a>`
  `<figure class="pic"><img alt="${tr('A dry flower head lit by the last sun, against a dusk sky, photographed by Mar','Una flor seca encendida por el último sol, contra el cielo del anochecer, fotografiada por Mar')}" src="/media/contact/flower-768.jpg" srcset="/media/contact/flower-768.jpg 767w, /media/contact/flower-1440.jpg 1439w" sizes="(max-width:760px) 23vw, 8vw"><figcaption>Designed at Studio ORVN</figcaption></figure>`;
 page.insertAdjacentHTML('beforeend',cols);
 const cp=page.querySelector('.copy');

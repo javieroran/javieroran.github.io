@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact 02, Contraportada — Mar del Corral</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=block">
+<link rel="stylesheet" href="../contact.css">
+<style>
+/* 02 — Contraportada. The last page of a magazine or an artist's book: the colophon, who made it and where to find
+   them, set with as much care as the cover. Here the page is paper, as Treatment and About are, and one address
+   fills it in Caslon italic, the line About is built on. It is the address of whoever the visitor points at: point
+   at Pablo and the page is his address, point at Oscar and it is Oscar's; leave it and it goes back to Mar's. The page
+   speaks to the one you choose. One small picture at the end: a dry flower lit by the last sun (Dec 2026, Mar's choice). */
+html,body{background:#fdfdfb;color:#000}
+/* The signature and the switcher sit at the head of the page and leave with it. Where the window is too short for the
+   whole colophon (small phones, phones on their side, low windows) the page scrolls, and fixed they would ride over
+   the address. Where it all fits, nothing moves and they are where they always were. */
+.sign,.switch{position:absolute}
+.page{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto 1fr auto;column-gap:var(--m);padding:calc(var(--m)*4.2) var(--m) var(--m)}
+.addr{grid-column:1/13;grid-row:2;align-self:center;margin:0;font:italic 400 1px/.98 'Libre Caslon Text',serif;letter-spacing:-.02em}
+.addr a{display:block;transition:color .25s}
+.addr a span{display:block;white-space:nowrap}
+.addr .who{display:block;font:400 13px/1.4 Syne,sans-serif;font-style:normal;letter-spacing:.005em;margin:0 0 1.2em;min-height:1.4em}
+.col{grid-row:3;font-size:13px;line-height:1.45;letter-spacing:.005em;padding-top:calc(var(--m)*1.2)}
+.col h2{margin:0 0 .55em;font-size:inherit;font-weight:400;color:#8a8883}
+.col p{margin:0}
+.col .co{font-weight:800}
+.col .pe{display:block;width:fit-content;text-align:left;cursor:pointer}
+.col .ck{margin-top:1.05em;color:#8a8883}
+.col .pe:hover,.col .pe:focus-visible,.col .pe[aria-current=true]{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+.col .em{display:block;color:#8a8883;margin-bottom:.35em}
+/* Three columns of names, ROMA Spain (three people), Fiction and Follow, at the colophon's own pitch of two columns,
+   running up to the picture as they always did; the role keeps the left. */
+.c0{grid-column:1/4}.c1{grid-column:5/7}.c2{grid-column:7/9}.c4{grid-column:9/11}
+.pic{grid-column:11/13;grid-row:3;align-self:end;margin:0}
+/* The picture is upright: it keeps the small size of the one before it (the same height), against the right margin. */
+.pic img{width:44.4%;height:auto;display:block;margin-left:auto}
+/* The site's own credit, set as a magazine sets a photo credit: small, sideways in the margin beside the last picture,
+   rising from its lower edge. Found, not announced. */
+.pic{position:relative}
+.pic figcaption{position:absolute;left:100%;bottom:0;margin-left:calc(var(--m)*.32);writing-mode:vertical-rl;transform:rotate(180deg);
+ font:400 9px/1 Syne,sans-serif;letter-spacing:.06em;color:#8a8883;white-space:nowrap}
+.c0 .role{font:italic 400 19px/1.25 'Libre Caslon Text',serif;margin-bottom:.2em}
+.copy{margin-top:.9em;color:#8a8883;font-size:12px}.copy:hover{color:#000}
+/* Between a phone and a wide desk the colophon is set on two levels, so that no name is broken (MAMMA TEAM was) and
+   the columns keep their air: the role and ROMA through both levels, Fiction above and Follow under it, the picture at
+   the right through both. */
+@media (min-width:761px) and (max-width:1179px){
+ .page{grid-template-rows:auto 1fr auto auto}
+ .c0{grid-column:1/5}.c1{grid-column:5/8;grid-row:3/5}.c2{grid-column:8/11}.pic{grid-column:11/13;grid-row:3/5}
+ .c4{grid-column:8/11;grid-row:4}
+}
+/* From 900px there is room for ROMA in two columns: it moves up to Fiction, so the names keep together. */
+@media (min-width:900px) and (max-width:1179px){.c0{grid-column:1/6}.c1{grid-column:6/8}}
+@media (max-width:760px){
+ .page{grid-template-columns:1fr 1fr;row-gap:calc(var(--m)*1.3);padding-top:calc(var(--m)*7)}
+ .addr{grid-column:1/3;grid-row:auto}
+ .col{grid-row:auto;padding-top:0}
+ .c0{grid-column:1/3}.c1{grid-column:1/2;grid-row:span 2}.c2,.c4{grid-column:2/3}
+ .pic{grid-column:2/3;grid-row:auto}
+}
+</style></head>
+<body>
+<h1 class="sr">Mar del Corral — Contact</h1>
+<main class="page">
+ <h2 class="addr"><span class="who" aria-live="polite"></span><a href=""></a></h2>
+</main>
+<script type="module">
+import {MAIL,ROLE,PLACE,REPS,SOCIAL,ext,chrome,copy,fit,L as tr} from '../data.js';
+chrome(document.body);
+const page=document.querySelector('.page'),addr=document.querySelector('.addr'),link=addr.querySelector('a'),who=addr.querySelector('.who');
+const cols=`<div class="col c0"><p class="role">${ROLE}</p><p>${PLACE}</p><button class="copy" type="button">${tr('Copy','Copiar')}</button></div>`+
+ REPS.map((r,i)=>`<div class="col c${i+1}"><h2>${r.territory}</h2>${r.href?`<a class="co" href="${r.href}" ${ext}>${r.company}</a>`:`<p class="co">${r.company}</p>`}`+
+ r.people.map(([n,e])=>e?`<a class="pe" href="mailto:${e}" data-mail="${e}" data-name="${n}, ${r.company}, ${r.territory}">${n}<span class="em">${e}</span></a>`:`<p>${n}</p>`).join('')+`</div>`).join('')+
+ `<div class="col c4"><h2>${tr('Follow','Redes')}</h2>${SOCIAL.map(([t,h])=>`<a class="pe" href="${h}" ${ext}>${t}</a>`).join('')}</div>`+
+ // With Analytics back (integrar.py, ANALYTICS), the fine print returns here, last in Follow:
+ // `<a class="pe ck" href="/privacy/">${tr('Privacy & cookies','Privacidad y cookies')}</a>`
+ `<figure class="pic"><img alt="${tr('A dry flower head lit by the last sun, against a dusk sky, photographed by Mar','Una flor seca encendida por el último sol, contra el cielo del anochecer, fotografiada por Mar')}" src="/media/contact/flower-768.jpg" srcset="/media/contact/flower-768.jpg 767w, /media/contact/flower-1440.jpg 1439w" sizes="(max-width:760px) 23vw, 8vw"><figcaption>Designed at Studio ORVN</figcaption></figure>`;
+page.insertAdjacentHTML('beforeend',cols);
+const cp=page.querySelector('.copy');
+// The address is broken where an address breaks: at the @ and before the domain's end.
+function lines(m){const [u,d]=m.split('@');const k=d.lastIndexOf('.');return [u+'@',d.slice(0,k),d.slice(k)]}
+let current=MAIL;
+function set(m,label){current=m;link.href='mailto:'+m;link.setAttribute('aria-label',m);
+ const L=lines(m);link.innerHTML=L.map(l=>`<span>${l}</span>`).join('');who.textContent=label||'';
+ const w=addr.clientWidth,longest=L.reduce((a,b)=>b.length>a.length?b:a);
+ const s=fit(longest,'italic 400 {s} "Libre Caslon Text"',w*.99,{max:innerHeight*(innerWidth<=760?.13:.185)});addr.style.fontSize=s+'px';
+ // On a low window the address never reaches the colophon: it is made smaller by just what the room lacks.
+ if(innerWidth>760){const cs=getComputedStyle(page),parts=[...page.querySelectorAll('.col,.pic')],top=Math.min(...parts.map(e=>e.getBoundingClientRect().top)),
+  foot=Math.max(...parts.map(e=>e.getBoundingClientRect().bottom))-top,M=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m'))||20;
+  const room=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-foot-M*1.5,h=link.offsetHeight,lab=addr.offsetHeight-h;
+  if(h+lab>room)addr.style.fontSize=s*Math.max(.5,(room-lab)/h)+'px'}
+ cp.setAttribute('aria-label',tr('Copy ','Copiar ')+m);
+ page.querySelectorAll('.pe[data-mail]').forEach(a=>a.setAttribute('aria-current',a.dataset.mail===m))}
+cp.addEventListener('click',()=>copy(current,cp));
+// Pointing at a person gives the page to them; leaving the list gives it back to Mar.
+page.querySelectorAll('.pe[data-mail]').forEach(a=>{
+ const on=()=>set(a.dataset.mail,a.dataset.name);
+ a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')on()});a.addEventListener('focus',on);
+ // On a phone there is no pointing: a tap gives the page to that person as well, while their mail opens; it stays theirs.
+ a.addEventListener('click',on)});
+let back=0;page.querySelectorAll('.col').forEach(c=>{c.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;clearTimeout(back);back=setTimeout(()=>set(MAIL,''),350)});
+ c.addEventListener('pointerenter',()=>clearTimeout(back))});
+page.addEventListener('focusout',e=>{if(!page.contains(e.relatedTarget)||!e.relatedTarget.matches('.pe[data-mail]'))set(MAIL,'')});
+addEventListener('resize',()=>set(current,who.textContent));
+await document.fonts.ready;set(MAIL,'');
+</script>
+</body></html>

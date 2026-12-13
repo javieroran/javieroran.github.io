@@ -70,11 +70,6 @@ const MARKUP=`<div class="mask"></div>
  <nav class="fnav" aria-label="Film"><a href="#note" data-to="note">Behind the Film<i class="arrow" aria-hidden="true"></i></a></nav>
  <button class="note-back" type="button" hidden>${LL('Return to note','Volver al texto')}</button>`;
 
-// Measuring (Dec 2026): View Films only says what happened, as an event on the window; /labs/downtown/analytics.js
-// decides whether anything is sent (only on mardelcorral.com, only with the visitor's consent). Nothing here changes
-// what anyone sees.
-const tell=(type,detail={})=>dispatchEvent(new CustomEvent('mdc:measure',{detail:{type,...detail}}));
-
 // VIEW: where an open film lives. On the site (/work/ and /films/) it is the film's own page; in a lab, #<slug>.
 const SITE_PAGE=/^\/(work|films)\//.test(location.pathname);
 const own=slug=>SITE_PAGE?'/films/'+slug+'/':'#'+slug;
@@ -98,7 +93,7 @@ export async function viewFilms(root,{view:makeView,build}){
  const hit=$('.hit'),ctl=$('.ctl'),bar=$('.bar'),done=bar.querySelector('.done'),fnav=$('.fnav'),noteBack=$('.note-back');
  const playBtn=ctl.querySelector('.play'),time=ctl.querySelector('.time'),again=ctl.querySelector('.again'),sound=ctl.querySelector('.sound'),elsewhere=ctl.querySelector('.elsewhere');
  const set=(cls,on)=>root.classList.toggle(cls,on);
- let read=false,p=0,v=0,target=0,raf=0,last=0,dir=1,timer=0,film=-1,geo=null,P,others=[],ui=[],J=null,S=0,jmode=false,ignorePop=false,touch=null;
+ let p=0,v=0,target=0,raf=0,last=0,dir=1,timer=0,film=-1,geo=null,P,others=[],ui=[],J=null,S=0,jmode=false,ignorePop=false,touch=null;
  const open=()=>p>0||target>0;
  const view=await makeView(root,{onOpen:j=>go(j),blocked:open});// VIEW
  const L=view.L;
@@ -126,12 +121,9 @@ export async function viewFilms(root,{view:makeView,build}){
   // The film's page on Vimeo, for when it cannot play here.
   const [vid,q]=id.split('?'),h=new URLSearchParams(q||'').get('h');elsewhere.href=`https://vimeo.com/${vid}${h?'/'+h:''}`;
   player=loadApi().then(()=>{if(mine!==iframe)return null;const p=new Vimeo.Player(mine);
-   // Measuring: the first play of this film, how far it is watched (10, 25, 50, 75, 90 %, each once), its end.
-   const film={film_slug:g.film.slug,video_title:g.film.title,video_provider:'vimeo',video_duration:Math.round(FILM[g.film.slug].dur)},marks=new Set();let started=false;
-   p.on('timeupdate',d=>{sec=d.seconds;stamp=performance.now();if(state==='cue'&&playing&&sec>from+.04)show();
-    for(const m of [10,25,50,75,90])if(started&&d.percent*100>=m&&!marks.has(m)){marks.add(m);tell('video_progress',{...film,video_percent:m,video_current_time:Math.round(d.seconds)})}});
-   p.on('play',()=>{playing=true;label();if(!started){started=true;tell('video_start',film)}});p.on('playing',()=>{playing=true;stamp=performance.now()});
-   p.on('pause',()=>{playing=false;titlesBack();label()});p.on('ended',()=>{playing=false;if(started&&!marks.has(100)){marks.add(100);tell('video_complete',{...film,video_percent:100})}stop(false)});
+   p.on('timeupdate',d=>{sec=d.seconds;stamp=performance.now();if(state==='cue'&&playing&&sec>from+.04)show()});
+   p.on('play',()=>{playing=true;label()});p.on('playing',()=>{playing=true;stamp=performance.now()});
+   p.on('pause',()=>{playing=false;titlesBack();label()});p.on('ended',()=>{playing=false;stop(false)});
    return p.ready().then(()=>{ok=true;if(failed&&mine===iframe){failed=false;set('failed',false);label()}p.setCurrentTime(0).catch(()=>{});return p})}).catch(()=>null);
   // When Vimeo will not play a film here (a film kept to other sites answers nothing at all), the player never gets
   // ready. After 9 s it is taken as unable to play: Play film gives way to a quiet line and the film's page on Vimeo.
@@ -212,12 +204,11 @@ export async function viewFilms(root,{view:makeView,build}){
  // A moment: the film goes to that second, wherever it is on the page; "Return to note" puts it back.
  let saved=null;
  async function moment(at){
-  tell('behind_the_film',{action:'moment',film_slug:slug,moment_seconds:Math.round(at)});
   if(state==='clip'){saved={time:0,paused:true,target};begin(at)}
   else{const pl=await player;if(!pl)return;saved={time:now(),paused:!playing,target};await seekTo(pl,at);pl.play()}
   noteBack.hidden=false;
  }
- noteBack.addEventListener('click',async()=>{tell('behind_the_film',{action:'return_to_note',film_slug:slug});const s=saved;saved=null;noteBack.hidden=true;if(!s)return;
+ noteBack.addEventListener('click',async()=>{const s=saved;saved=null;noteBack.hidden=true;if(!s)return;
   const pl=await player;if(pl){if(s.time<.5&&s.paused)stop(false);else{await seekTo(pl,s.time);s.paused?pl.pause():pl.play()}}
   target=s.target;run()});
 
@@ -357,7 +348,6 @@ export async function viewFilms(root,{view:makeView,build}){
   }else{
    if(!jmode)intoJourney();
    const s=p-1;
-   if(s>.25&&!read){read=true;tell('behind_the_film',{action:'read',film_slug:L.films[film]?.slug})}
    J.draw(s,ctx);
    const o=1-step(0,.12,s);for(const el of titleEls())el.style.opacity=o;
    // VIEW: Behind the Film says where the film goes on (down); once you are on your way it steps aside.
@@ -387,7 +377,7 @@ export async function viewFilms(root,{view:makeView,build}){
   under.replaceChildren();over.replaceChildren();under.style.display=over.style.display='';
   root.classList.remove('inside','there','awake','paper');film=-1;geo=null;p=target=v=0;L.redraw();
   if(history.state?.film){ignorePop=true;history.back()}
-  document.title=TITLE;tell('film_close');
+  document.title=TITLE;
   view.focus?.();// VIEW
  }
  async function go(j,wait=false,push=true){
@@ -399,11 +389,8 @@ export async function viewFilms(root,{view:makeView,build}){
   vid.play().then(()=>{const on=()=>vid.classList.add('on');vid.readyState>=3?on():vid.addEventListener('canplay',on,{once:true})},()=>{});
   root.classList.add('inside');enter();journey();
   // VIEW: an open film is at its own address, /films/<slug>/ (Dec 2026), with its own title; the labs keep #<slug>.
-  // Arriving from a link (wait), the film's address keeps what the link carried (?utm_… of a mail), so that a visit is
-  // known by where it came from (analytics.js).
-  if(push)history.pushState({film:L.films[j].slug},'',own(L.films[j].slug)+(wait&&SITE_PAGE?location.search:''));
+  if(push)history.pushState({film:L.films[j].slug},'',own(L.films[j].slug));
   document.title=L.films[j].title+' — Mar del Corral';
-  read=false;tell('film_open',{film_slug:L.films[j].slug,film_title:L.films[j].title,how:push?(wait?'link':'view_films'):'history'});
   target=1;run();
   setTimeout(()=>{if(target>=1)back.focus({preventScroll:true})},700);
  }
@@ -417,7 +404,7 @@ export async function viewFilms(root,{view:makeView,build}){
   // VIEW: Forward (or Back) onto a film's address opens that film again, waiting at Play film, as on arrival.
   else if(!open()&&history.state?.film){const j=L.films.findIndex(f=>f.slug===history.state.film);if(j>=0){if(L.active!==j)L.jump(j);setTimeout(()=>go(j,true,false),L.active===j?250:560)}}});
  back.addEventListener('click',e=>{e.preventDefault();close()});
- fnav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();tell('behind_the_film',{action:'open',film_slug:L.films[film]?.slug});ctx.goTo(J.marks?.[a.dataset.to]??0)});
+ fnav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();ctx.goTo(J.marks?.[a.dataset.to]??0)});
  addEventListener('keydown',e=>{
   if(!open())return;
   if(e.key==='Escape'){close();return}

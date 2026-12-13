@@ -1,0 +1,4 @@
+Analytics retirado del sitio público el 14 dic 2026 a petición de la clienta (rendimiento e interacciones).
+Para recuperarlo: estos tres archivos son las versiones con la medición y el enlace a Privacy & cookies
+(view/door.js, contact/2/index.html, routes.js); analytics.js y privacy/1 siguen en labs/downtown;
+integrar.py: ANALYTICS = True. No publicar sin comprobar antes rendimiento e interacciones contra 2b5e958.
