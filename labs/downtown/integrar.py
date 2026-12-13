@@ -37,9 +37,16 @@ PAGES = [
     ('contact/2', 'contact', 'Contact — Mar del Corral',
      'Contact Mar del Corral, director and writer: hello@mardelcorral.com. Represented in Spain by ROMA; fiction with '
      'MAMMA TEAM.', CARD, 'Mar del Corral — director & writer'),
+    # The site's fine print, reached from Contact and from the cookies banner: served, but kept out of search results
+    # and out of the sitemap (NOINDEX).
+    ('privacy/1', 'privacy', 'Privacy & cookies — Mar del Corral',
+     'How mardelcorral.com treats your data: what the site keeps without asking, the films on Vimeo, and Google '
+     'Analytics, only with your consent.', CARD, 'Mar del Corral — director & writer'),
     # The page GitHub Pages gives for any address that is not on the site: not indexed, no sharing card.
     ('404', '404.html', 'Out of frame — Mar del Corral', None, None, None),
 ]
+
+NOINDEX = {'privacy'}
 
 
 # Structured data (schema.org, JSON-LD): who Mar is, from About and Contact, word for word where it can be; the site;
@@ -184,7 +191,8 @@ def build(lab, folder, title, desc, image, alt, og_type='website', graph=None, p
     if page:
         tags = f'<title>{html.escape(title)}</title>\n<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">'
     else:
-        out = re.sub(r'<meta name="robots" content="noindex">\s*', '', out)
+        if folder not in NOINDEX:
+            out = re.sub(r'<meta name="robots" content="noindex">\s*', '', out)
         tags = head_tags(folder, title, desc, image, alt, og_type, graph)
     out, n = re.subn(r'<title>.*?</title>', lambda m: tags, out, count=1, flags=re.S)
     assert n == 1, lab
@@ -282,7 +290,7 @@ def seo():
     import subprocess
     urls = []
     for lab, folder, *_ in PAGES:
-        if folder.endswith('.html'):
+        if folder.endswith('.html') or folder in NOINDEX:
             continue
         f = os.path.join(folder, 'index.html') if folder else 'index.html'
         day = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', f, 'labs/downtown/' + lab], cwd=ROOT,

@@ -399,7 +399,9 @@ export async function viewFilms(root,{view:makeView,build}){
   vid.play().then(()=>{const on=()=>vid.classList.add('on');vid.readyState>=3?on():vid.addEventListener('canplay',on,{once:true})},()=>{});
   root.classList.add('inside');enter();journey();
   // VIEW: an open film is at its own address, /films/<slug>/ (Dec 2026), with its own title; the labs keep #<slug>.
-  if(push)history.pushState({film:L.films[j].slug},'',own(L.films[j].slug));
+  // Arriving from a link (wait), the film's address keeps what the link carried (?utm_… of a mail), so that a visit is
+  // known by where it came from (analytics.js).
+  if(push)history.pushState({film:L.films[j].slug},'',own(L.films[j].slug)+(wait&&SITE_PAGE?location.search:''));
   document.title=L.films[j].title+' — Mar del Corral';
   read=false;tell('film_open',{film_slug:L.films[j].slug,film_title:L.films[j].title,how:push?(wait?'link':'view_films'):'history'});
   target=1;run();

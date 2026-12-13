@@ -15,9 +15,11 @@ import {L} from '/labs/downtown/lang.js';
 
 const ID = 'G-BXS48Y0MCY';
 const KEY = 'mdc-cookies', DAYS = 365;
+// The address the visit arrived at, with any ?utm_… a link in a mail carried, before View Films puts a film's own
+// address in its place (a film's address arriving is given back to View Films, then the film's again).
+const FILM_ARRIVAL = /^\/films\//.test(location.pathname) || (location.pathname === '/work/' && location.hash.length > 1);
+let early = true;
 const LIVE = location.hostname === 'mardelcorral.com' && !location.pathname.startsWith('/labs/') && window.top === window;
-// The address the visit arrived at, before View Films puts a film's address in place of the one it was given.
-const FIRST = {path: location.pathname + location.search, title: document.title, referrer: document.referrer};
 
 const read = () => {
  try { const c = JSON.parse(localStorage.getItem(KEY)); return c && Date.now() - c.at < DAYS * 864e5 ? c.choice : null } catch (e) { return null }
@@ -38,17 +40,32 @@ function start() {
  gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
  gtag('consent', 'update', {analytics_storage: 'granted'});
  gtag('js', new Date());
- gtag('config', ID, {send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
+ // The page in front is counted by Google's tag itself when it loads (the stream's 'Page loads'; checked against the
+ // real gtag.js, Dec 2026): one view, never a second of ours. site_language goes with every event ('language' is
+ // Google's own field, the browser's language, and is left alone).
+ gtag('config', ID, {allow_google_signals: false, allow_ad_personalization_signals: false, site_language: lang()});
  if (LIVE) {
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
-  document.head.append(s);
+  const load = () => {
+   const s = document.createElement('script');
+   s.async = true;
+   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+   document.head.append(s);
+  };
+  // Google's tag counts the address in front when it has loaded. A visit that arrives at a film's address is given
+  // back to View Films for a moment, then the film's again (view/door.js): the tag waits for the film, so that the
+  // page counted is the film, with the ?utm_… the link carried, and not a View Films no one saw.
+  if (early && FILM_ARRIVAL) {
+   let done = false;
+   const go = () => { if (!done) { done = true; load() } };
+   addEventListener('mdc:measure', e => { if (e.detail?.type === 'film_open') setTimeout(go, 0) }, {once: true});
+   setTimeout(go, 4000);
+  } else load();
  }
- // The page the visit arrived at, and the one in front now if it is another (a film opened before the choice);
- // what happened before the choice is not sent.
- page(FIRST.path, FIRST.title, FIRST.referrer);
- page(location.pathname + location.search, document.title);
+ // Ours are the views Google's tag cannot see: a film opened or closed in View Films (its address changes without a
+ // new page) and a page brought back from the browser's memory. This runs in the tag's own queue just after Google
+ // has counted the page in front, and notes it, so that the same address is never counted twice.
+ last = null;
+ window.dataLayer.push(function () { if (last === null) last = location.pathname });
 }
 
 function stop() {
@@ -66,14 +83,18 @@ function stop() {
 
 // One page view per address: the same address twice in a row (a film opened where the visit arrived, even if the
 // arrival carried ?utm_… that the film's address does not keep) is one view.
-function page(path, title, referrer) {
+// It waits its turn in the tag's queue, behind Google's own view of the page.
+function page(path, title) {
+ if (!on) return;
  const where = path.split('?')[0];
- if (!on || where === last) return;
- last = where;
- gtag('event', 'page_view', {page_location: location.origin + path, page_title: title, ...(referrer ? {page_referrer: referrer} : {}),
-  language: lang()});
+ window.dataLayer.push(function () {
+  if (!on || where === last) return;
+  last = where;
+  gtag('set', {page_location: location.origin + path, page_title: title});
+  gtag('event', 'page_view', {page_location: location.origin + path, page_title: title});
+ });
 }
-function send(name, params) { if (on) gtag('event', name, {...params, language: lang()}) }
+function send(name, params) { if (on) gtag('event', name, params) }
 
 // ---------- What View Films tells ----------
 addEventListener('mdc:measure', e => {
@@ -85,7 +106,7 @@ addEventListener('mdc:measure', e => {
 });
 
 // A page brought back by Back or Forward from the browser's memory is seen again: one more view.
-addEventListener('pageshow', e => { if (e.persisted) { last = null; page(location.pathname + location.search, document.title) } });
+addEventListener('pageshow', e => { if (e.persisted) { last = ''; page(location.pathname + location.search, document.title) } });
 
 // ---------- Links, contact, language ----------
 const WHO = {'mardelcorral.com': 'Mar', 'salveroma.tv': 'ROMA', 'mammateam.com': 'MAMMA TEAM'};
@@ -176,6 +197,7 @@ if (LIVE || TEST) {
  const c = read();
  if (c === 'granted') start();
  else if (!c) ask();
+ early = false;
  // Anywhere a page puts [data-cookies], a click asks again.
  document.addEventListener('click', e => { if (e.target.closest?.('[data-cookies]')) { e.preventDefault(); ask() } });
 }
