@@ -261,4 +261,17 @@ if(ES){
   "Mar at a viewpoint above the river":ALT.a09,"On location":ALT.a10,"Production archive":"Archivo de rodaje","From the set":"Del rodaje","Closing photograph":ALT.a11,
   "Mar by the river, the city behind her":ALT.a12,"Mar crouching in the snow by the river":ALT.a13}[v.alt];if(e)v.alt=e}
 }
-export const img=(k,cls='',sizes='60vw')=>{const p=A.photos[k],i=new Image();i.alt=p.alt;i.decoding='async';if(p.srcset){i.srcset=p.srcset;i.sizes=sizes}i.src=p.src;if(cls)i.className=cls;i.dataset.k=k;return i};
+export const img=(k,cls='',sizes='60vw',later=false)=>{const p=A.photos[k],i=new Image();i.alt=p.alt;i.decoding='async';if(p.srcset){i.sizes=sizes;if(!later)i.srcset=p.srcset}if(!later)i.src=p.src;if(cls)i.className=cls;i.dataset.k=k;return i};
+// Loading (Dec 2026): pictures made with later=true are fetched here, in the order given, a few at a time, the first
+// ones (those on screen) first and with priority. The same files: only the order in which they are asked for changes.
+export function fetchInOrder(list,{first=1,lanes=matchMedia('(hover:hover) and (pointer:fine)').matches?4:2}={}){
+ let k=0,busy=0;
+ const start=(i,pri)=>{const p=A.photos[i.dataset.k];busy++;i.fetchPriority=pri;
+  const done=()=>{busy--;next()};i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true});
+  if(p.srcset)i.srcset=p.srcset;i.src=p.src};
+ const next=()=>{while(busy<lanes&&k<list.length)start(list[k++],'low')};
+ while(k<Math.min(first,list.length))start(list[k++],'high');
+ // The rest wait for what is on screen, then follow (on a fast line this is a matter of milliseconds).
+ const lead=list.slice(0,first);let left=lead.length;if(!left)next();
+ for(const i of lead){const go=()=>{if(--left===0)next()};if(i.complete)go();else{i.addEventListener('load',go,{once:true});i.addEventListener('error',go,{once:true})}}
+}

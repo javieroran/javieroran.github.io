@@ -38,7 +38,7 @@
 <a class="home" href="/">Mar del Corral</a>
 <div class="stage" id="stage"><div class="line"><div class="row"></div></div></div>
 <script type="module">
-import {A,img} from '../content.js';
+import {A,img,fetchInOrder} from '../content.js';
 import {credit} from '/labs/downtown/credit.js';credit();
 import {journey,nav,clamp,fonts} from '../engine.js';
 import {write} from '/labs/downtown/home/manifesto.js';
@@ -56,7 +56,7 @@ const T=[],NOTES=[],MARKS=[];
 const words=(text,cls='')=>{const s=document.createElement('span');s.className='w '+cls;s.textContent=text;row.append(s);T.push(s);return s};
 const gap=em=>{const s=document.createElement('span');s.className='gap';s.dataset.em=em;row.append(s);return s};
 // A photograph as a word: its height in lines (f), how far it drops through the baseline (drop, in lines).
-const photo=(k,f,drop=0)=>{const i=img(k,'','(max-width:760px) 60vw, 40vw');i.dataset.f=f;i.dataset.drop=drop;row.append(i);return i};
+const photo=(k,f,drop=0)=>{const i=img(k,'','(max-width:760px) 60vw, 40vw',true);i.dataset.f=f;i.dataset.drop=drop;row.append(i);return i};
 // Words hanging beneath the line from the thing they belong to.
 const note=(at,html,cls='',dx=0,w=340)=>{const n=document.createElement('div');n.className='note '+cls;n.innerHTML=html;line.append(n);NOTES.push({at,n,dx,w});return n};
 const mark=(at,label)=>MARKS.push({el:at,label});
@@ -153,6 +153,11 @@ function draw(t){
 }
 layout();
 journey({length:()=>len,draw,layout,marks:MARKS,speed:1.25});
+// The pictures are asked for in the order the visitor meets them from where the line stands (the start, or where they
+// left it), those on screen first and with priority.
+requestAnimationFrame(()=>{const W=innerWidth,ps=[...row.querySelectorAll('img[data-f]')];
+ const far=i=>{const b=i.getBoundingClientRect();return b.right<0?-b.right+W:b.left>W?b.left-W:0};
+ const on=ps.filter(i=>far(i)===0).length;fetchInOrder(ps.map(i=>[far(i),i]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),{first:Math.max(1,on)})});
 // On a phone the last words were seen cut by the edge: Syne can arrive after the page is measured, without the face
 // event some browsers never send. Whenever her last words change size, or the faces are all in, everything is measured
 // again, so the line still ends on them whole.

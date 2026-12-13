@@ -109,9 +109,34 @@ export async function corte(opts={}){
  const els=S.map(s=>{
   const el=document.createElement('div');el.className='shot';
   if(s.kind==='card'){el.classList.add('card',s.tone);el.innerHTML=s.html}
-  else{s.low=img({...s,srcset:null,src:s.srcset.split(', ')[0].split(' ')[0]});el.append(s.low)}
   root.prepend(el);return el;
  });
+ // Loading (Dec 2026). The pictures are not all asked for at once any more: the Home used to ask for the small file of
+ // every shot (37 at a time) before the first could be seen, so on a phone network the first shot shared the line with
+ // all the others. Now the shot that opens the Home is asked for alone and first; then the shots that come next in the
+ // edit, a few at a time, in the order they will be seen; a shot the visitor reaches before its turn (the hand, a
+ // link) is asked for at once. When the visitor goes through a door, what has not arrived is dropped (hush), so the
+ // section has the line to itself. What is seen does not change: the same files, the same order, the same timing.
+ const lowSrc=s=>s.srcset.split(', ')[0].split(' ')[0];
+ let inflight=0,hushed=false;
+ const busyNet=new Set();
+ function need(i,pri='auto'){
+  const s=S[i];if(!s||s.kind==='card')return null;
+  if(s.low){if(pri==='high'&&!s.low.complete)s.low.fetchPriority='high';return s.low}
+  if(hushed)return null;
+  const im=s.low=new Image();im.alt=s.alt;im.decoding='async';im.draggable=false;im.fetchPriority=pri;
+  const done=()=>{if(busyNet.delete(im)){inflight--;feed()}};
+  busyNet.add(im);inflight++;im.addEventListener('load',done,{once:true});im.addEventListener('error',done,{once:true});
+  im.src=lowSrc(s);els[i].prepend(im);frame(i);return im;
+ }
+ // The queue follows the edit from the shot on screen. A desktop (a fine pointer can sweep the whole edit in a second)
+ // keeps four on the way, a phone two.
+ const lanes=matchMedia('(hover:hover) and (pointer:fine)').matches?4:2;
+ let feeding=false;
+ function feed(){
+  if(!feeding||hushed)return;
+  for(let k=1;k<=S.length&&inflight<lanes;k++){const i=(Math.max(cur,0)+k)%S.length;if(S[i].kind!=='card'&&!S[i].low)need(i,'low')}
+ }
  const W=()=>innerWidth,H=()=>innerHeight;
  function frame(i){const s=S[i];if(s.kind==='card')return;
   // On a phone: Just Ball, For Hemma and The del Piero's (whose girl in the car has her line burnt in) show other frames.
@@ -136,7 +161,7 @@ export async function corte(opts={}){
  const ink=S.map(()=>null);
  function inkOf(i){
   const s=S[i];if(s.kind==='card')return s.tone==='day';
-  if(ink[i]==null&&s.low.complete&&s.low.naturalWidth){
+  if(ink[i]==null&&s.low?.complete&&s.low.naturalWidth){
    const b=s.low.getBoundingClientRect(),u=x=>(x-b.left)/b.width,v=y=>(y-b.top)/b.height;
    const top=light(s.low,[u(0),v(0),u(W()),v(H()*.12)]),low=light(s.low,[u(0),v(H()*.62),u(W()*.7),v(H())]);
    ink[i]=(top+low)/2>.56;
@@ -153,6 +178,7 @@ export async function corte(opts={}){
  let hold=0;
  function show(i){
   i=(i+S.length)%S.length;if(i===cur)return;
+  need(i,'high');
   if(cur>=0)els[cur].classList.remove('on');cur=i;els[i].classList.add('on');
   const s=S[i],d=s.door,z=ORDER.indexOf(d);
   document.body.classList.toggle('light',inkOf(i));
@@ -168,9 +194,13 @@ export async function corte(opts={}){
   shown(i);
  }
  function sharpen(i){
-  const s=S[i];if(s.kind==='card'||s.high)return;
+  const s=S[i];if(s.kind==='card'||s.high||!s.low)return;
+  if(hushed)return;
   s.high=img(s,'100vw');s.high.style.opacity=0;els[i].append(s.high);frame(i);
-  s.high.decode().then(()=>{s.high.style.opacity=1}).catch(()=>{});
+  // The sharp file of the shot on screen counts as one of the lanes: it comes before the next shots' small files.
+  const h=s.high;busyNet.add(h);inflight++;const done=()=>{if(busyNet.delete(h)){inflight--;feed()}};
+  h.addEventListener('load',done,{once:true});h.addEventListener('error',done,{once:true});
+  h.decode().then(()=>{h.style.opacity=1}).catch(()=>{});
  }
  function place(){
   const s=S[cur],z=ORDER.indexOf(s.door),list=zones[z],k=list.indexOf(cur);
@@ -215,16 +245,27 @@ export async function corte(opts={}){
  nav.addEventListener('focusout',()=>letGo());
  word.style.pointerEvents='auto';
 
- await Promise.all(S.filter(s=>s.low).slice(0,3).map(s=>s.low.decode().catch(()=>{})));
+ // The first shot alone, first; the Home waits for it as it waited for its first three.
+ const start=opts.start?.()??0,first=need((start+S.length)%S.length,'high');
+ await (first?first.decode().catch(()=>{}):Promise.resolve());
  // The name is measured in Syne: on a first visit Safari may not have it yet, and the name would be fitted (and cut
  // out) at the size of the fallback face.
  await Promise.race([document.fonts.load('800 100px Syne'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
  fitWord();
  document.fonts.ready.then(()=>{fitWord();if(cur>=0)place()});
- const start=opts.start?.()??0;
  show(start);if(!reduced)play();else auto=false;
+ feeding=true;feed();
  write(document.querySelector('.sign .sig'),{speed:1.1});
- return {S,els,to,zones,show,play,get cur(){return cur},word,nav,
+ // Going through a door: nothing more is asked for, and what is still on its way is let go (an image whose file is
+ // taken away is no longer fetched), so the section is not kept waiting behind the Home's pictures.
+ // The shot on screen is kept if it is still coming (it rises with the gate); its sharp file is let go if it has not
+ // arrived, as it is not shown until it has: the gate rises with the picture as it is on screen.
+ function hush(){hushed=true;feeding=false;const keep=[S[cur]?.low];
+  for(const im of busyNet)if(!im.complete&&!keep.includes(im)){busyNet.delete(im);inflight--;im.removeAttribute('srcset');im.src='data:,';
+   const s=S.find(x=>x.low===im||x.high===im);if(s){if(s.low===im)s.low=null;else s.high=null}im.remove()}}
+ // Back on the Home (the browser's own Back keeps the page as it was): the queue goes on.
+ function wake(){if(!hushed)return;hushed=false;feeding=true;feed()}
+ return {S,els,to,zones,show,play,hush,wake,need,get cur(){return cur},word,nav,
   lock(on){locked=on;if(on){clearTimeout(timer);clearTimeout(idle)}else{auto=true;play()}},
   takeOver,letGo,door:i=>S[i].door,W,H};
 }

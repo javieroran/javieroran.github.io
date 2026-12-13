@@ -76,18 +76,43 @@ export async function mirilla(o={}){
   if(old&&path(old.dataset.href)===path(href)){if(old.dataset.href!==href){old.dataset.href=href;choose(old,href)}return old}
   old?.remove();
   const f=document.createElement('iframe');f.src=href;f.dataset.href=href;f.tabIndex=-1;f.setAttribute('inert','');f.title='';
-  f.ready=new Promise(r=>f.addEventListener('load',()=>setTimeout(r,200),{once:true}));
+  // Ready: loaded, or (Dec 2026) drawn: its first view on screen has its pictures, even if pictures further down the
+  // page are still coming. On a slow line the section is shown as soon as what is on screen is there.
+  f.ready=Promise.race([new Promise(r=>f.addEventListener('load',()=>setTimeout(r,200),{once:true})),firstView(f)]);
   f.ready.then(()=>f.classList.add('ready'));under.append(f);return f;
  }
+ // The first view of a room is drawn when its page has its content and every picture on screen has arrived.
+ function firstView(f){return new Promise(r=>{const t0=performance.now();const k=()=>{if(!f.isConnected&&performance.now()-t0>500)return;let d=null;try{d=f.contentDocument}catch(e){}
+  if(d&&d.URL!=='about:blank'&&d.readyState!=='loading'&&performance.now()-t0>150){const w=d.documentElement.clientWidth,h=d.documentElement.clientHeight;
+   const on=[...d.images].filter(m=>{const b=m.getBoundingClientRect();return b.width>40&&b.height>40&&b.bottom>0&&b.top<h&&b.right>0&&b.left<w});
+   // A first view without pictures (words only) is drawn once its type has arrived.
+   if(on.length?on.every(m=>m.complete):d.fonts?.status==='loaded')return setTimeout(r,120)}
+  setTimeout(k,100)};k()})}
  // (The edit can show its first shot before it has finished loading: then the room is made once it has.)
- function room4(i){if(drop)return;clearTimeout(loadT);loadT=setTimeout(()=>{if(!going&&C)floor(C.to(i),i)},back?0:380)}
+ // Loading (Dec 2026): the first room waits until the Home is seen whole and sharp (calm), so on a first visit the
+ // section under the gate does not take the line from the Home's first pictures. A visitor who goes in before that
+ // is not kept waiting: go() makes the room at once, and the Home lets go of its own downloads.
+ let calm=!!back;
+ function room4(i){if(drop||!calm)return;clearTimeout(loadT);loadT=setTimeout(()=>{if(!going&&C)floor(C.to(i),i)},back?0:380)}
+ function settle(){
+  const s=C.S[C.cur],t0=performance.now();
+  const sharp=()=>!s||s.kind==='card'||(s.high&&(s.high.complete))||performance.now()-t0>3000;
+  const loaded=document.readyState==='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r,{once:true}));
+  loaded.then(()=>{(function k(){if(!sharp())return setTimeout(k,120);
+   const idle=window.requestIdleCallback||(f=>setTimeout(f,200));idle(()=>{calm=true;if(!going)room4(C.cur)},{timeout:1200})})()});
+ }
  async function go(href,i){
-  if(going)return;going=true;C.lock(true);document.body.classList.add('going');document.body.classList.remove('press');
+  if(going)return;going=true;C.lock(true);C.hush?.();document.body.classList.add('going');document.body.classList.remove('press');
   const f=floor(href,i);gate.classList.add('lifting');
   // Persiana's way up: slow off the ground, then away; past the top by the depth of its shadow.
   const to=H()+60;
   await tween(820,u=>set(to*(u*u*(3-2*u)*.4+u*u*.6)));
-  await Promise.race([f.ready,new Promise(r=>setTimeout(r,600))]);
+  // Loading (Dec 2026): the section is entered once its room is drawn (on a fast line, as before: at once), and on a
+  // slow line no later than 2.4 s after the gate is up (it was 0.6 s: the page then started its pictures again from
+  // nothing). Then the room stops fetching, so the page that replaces it does not have to share the line with it: what
+  // the room has received is in the browser's cache, and the page takes it from there.
+  await Promise.race([f.ready,new Promise(r=>setTimeout(r,2400))]);
+  try{f.contentWindow.stop()}catch(e){}
   leaving(i);location.href=href;
  }
  // Back: the gate is up, over the section just left; it comes down and slows near the ground.
@@ -108,7 +133,7 @@ export async function mirilla(o={}){
   }else await Promise.race([f.ready,new Promise(r=>setTimeout(r,1500))]);
   await tween(1000,u=>set(to*Math.pow(1-u,3)));
   set(0);gate.classList.remove('lifting');
-  going=false;document.body.classList.remove('going');C.lock(false);room4(C.cur);
+  going=false;document.body.classList.remove('going');C.wake?.();C.lock(false);room4(C.cur);
  }
  api.go=()=>go(C.to(C.cur),C.cur);
 
@@ -128,7 +153,7 @@ export async function mirilla(o={}){
   await Promise.race([im?.decode?.().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
   if(dr)document.documentElement.style.visibility='';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.dataset.ready='1'}))}
- if(back)down(back.i);else room4(C.cur);
+ if(back)down(back.i);else settle();
  addEventListener('pageshow',e=>{if(e.persisted&&going)down(C.cur)});
  return api;
 }

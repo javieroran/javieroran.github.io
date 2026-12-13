@@ -31,7 +31,10 @@ export const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const cache={};
 const content=slug=>cache[slug]||=read(slug);
 async function read(slug){
- const doc=new DOMParser().parseFromString(await fetch('/films/'+slug+'/').then(r=>r.text()),'text/html');
+ // Loading (Dec 2026): on a film's own address its words are already in the page (film-source): read there, not
+ // asked for again.
+ const src=location.pathname==='/films/'+slug+'/'&&document.querySelector('.film-source'),here=src&&src.querySelector('.beat');
+ const doc=here?src:new DOMParser().parseFromString(await fetch('/films/'+slug+'/').then(r=>r.text()),'text/html');
  const beats=[...doc.querySelectorAll('.beat')].map(b=>{const m=b.querySelector('.beat-copy > .moment');
   // A beat may also carry a line under Mar's words (.by), a quote from the film with who says it, and several stills,
   // each with its caption (Altius) or its own moment (For Hemma); the opening beat is the film's presentation. Films without them read as before.
@@ -103,7 +106,14 @@ export async function viewFilms(root,{view:makeView,build}){
  const hero=()=>root.querySelector('.frame.active');
  links(hero);arrive(hero());
  const texts=content(only).catch(()=>null);
- if(all)for(const f of L.films)content(f.slug).catch(()=>null);
+ // Loading (Dec 2026): every film's own page (Mar's words, the moments, the credits) used to be asked for at once on
+ // arriving, all seven beside the seven stills. Now the film in front is asked for at once (it is the one that opens),
+ // and the others one after another once the page has loaded and is idle, so each is there before it can be opened.
+ if(all){const want=new URLSearchParams(location.search).get('film')||(location.pathname.match(/^\/films\/([^/]+)/)||[])[1]||decodeURIComponent(location.hash.slice(1));
+  const first=L.films.find(f=>f.slug===want)?.slug||L.films[Math.max(0,L.active)]?.slug;if(first)content(first).catch(()=>null);
+  const rest=()=>{const k=L.films.find(f=>!cache[f.slug]);if(!k)return;content(k.slug).catch(()=>null).finally(()=>later(rest))};
+  const later=f=>(window.requestIdleCallback||(g=>setTimeout(g,300)))(f,{timeout:2000});
+  (document.readyState==='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r,{once:true}))).then(()=>later(rest))}
 
  // ---------- The film (Vimeo, the whole film with its sound) ----------
  let api=null,player=null,iframe=null,slug=null,state='clip',playing=false,sec=0,stamp=0,from=0,downAt=0,give=0,titles=0,wake=0,begun=false,failed=false,limit=0;

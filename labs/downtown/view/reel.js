@@ -25,15 +25,23 @@ export async function reel(root,{draw,direct=false,unit=()=>Math.max(260,innerHe
  const offset=(j,p)=>mod(j-p+N/2)-N/2;// signed circular distance, in [-N/2,N/2)
  let pos=0,goal=0,raf=0,timer=0,active=-1,blend=null;
 
+ const want=new URLSearchParams(location.search).get('film')||(location.pathname.match(/^\/films\/([^/]+)/)||[])[1]||decodeURIComponent(location.hash.slice(1));
+ const lead=Math.max(0,films.findIndex(f=>f.slug===want));
  const frames=films.map((f,j)=>{
   const a=document.createElement('a');a.className='frame';a.href='/films/'+f.slug+'/';a.tabIndex=-1;a.setAttribute('aria-hidden','true');
   a.innerHTML='<img alt="" decoding="async"><video muted playsinline loop preload="none"></video>';
-  a.querySelector('img').src=f.poster;
+  // Loading (Dec 2026): the film that will stand in front (the one in the address, or the first) is fetched first.
+  // The others follow once it has arrived (on a fast line, a moment later): on a slow one the film in front is not
+  // kept waiting while seven stills share the line.
+  const im=a.querySelector('img');im.fetchPriority=j===lead?'high':'low';
+  if(j===lead)im.src=f.poster;
   // A distinction (the Staff Pick of For Hemma) in the corner of the picture, as on Vimeo.
   if(f.badge){const b=new Image();b.className='pick';b.alt='Vimeo Staff Pick';b.decoding='async';b.src=f.badge;a.append(b)}
   a.addEventListener('click',e=>{e.preventDefault();choose(j)});
   stage.append(a);return a;
  });
+ {const first=frames[lead].querySelector('img');const rest=()=>frames.forEach((a,j)=>{const im=a.querySelector('img');if(!im.getAttribute('src'))im.src=films[j].poster});
+  first.decode().then(rest,rest)}
  // A film chosen: another one comes; the one already there opens.
  function choose(j){if(blocked())return;if(j!==active)jump(j);else onOpen?.(j)}
  // Seen from the Home, through the letters of its door (the page is then inside a frame), the films stay as their

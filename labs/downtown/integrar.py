@@ -154,6 +154,58 @@ def importmap():
     return '<script type="importmap">' + json.dumps({'imports': dict(sorted(imports.items()))}, separators=(',', ':')) + '</script>'
 
 
+# Loading (Dec 2026): a page's modules are asked for all at once, as soon as the page arrives (modulepreload), instead
+# of one step of imports after another (the Home's went four deep: persiana, corte, doors, routes, each waiting for the
+# one before). The same files, by the same addresses as the import map, so nothing is fetched twice.
+IMPORT = re.compile(r'''(?:import|export)\s*(?:[^'"`;]*?\sfrom\s*)?['"]([^'"]+\.js)['"]''')
+
+
+def graph(code, base):
+    seen, todo = [], [(code, base)]
+    while todo:
+        text, at = todo.pop()
+        for spec in IMPORT.findall(text):
+            if spec.startswith('/'):
+                url = spec
+            elif spec.startswith('.'):
+                url = os.path.normpath(os.path.join(os.path.dirname(at), spec)).replace(os.sep, '/')
+            else:
+                continue
+            f = os.path.join(ROOT, url.lstrip('/'))
+            if url in seen or not os.path.isfile(f) or not url.startswith('/labs/downtown/'):
+                continue
+            seen.append(url)
+            todo.append((open(f, encoding='utf-8').read(), url))
+    return seen
+
+
+# And what a page cannot start without, asked for with its modules: the Home's catalogue of photographs and its first
+# shot (the edit opens on It's Not a Place, on a phone and on a computer); View Films' list of films, and on a film's
+# own address its still, which is the one in front.
+FILMS_JSON = '<link rel="preload" href="/data/films.json" as="fetch" crossorigin>'
+
+
+def first_needs(folder):
+    if folder == '':
+        return ('<link rel="preload" href="/media/archive/catalog.json" as="fetch" crossorigin>'
+                '<link rel="preload" href="/media/films/no-es-un-lugar/frame-29-small.webp" as="image" fetchpriority="high">')
+    if folder == 'work':
+        return FILMS_JSON
+    if folder.startswith('films/'):
+        slug = folder.split('/')[1]
+        poster = next(f['poster'] for f in json.load(open(os.path.join(ROOT, 'data/films.json'), encoding='utf-8')) if f['slug'] == slug)
+        return FILMS_JSON + f'<link rel="preload" href="{poster}" as="image" fetchpriority="high">'
+    return ''
+
+
+def preload_modules(out, folder=''):
+    code = ''.join(re.findall(r'<script type="module">(.*?)</script>', out, flags=re.S))
+    mods = graph(code, '/index.html')
+    tags = ''.join(f'<link rel="modulepreload" href="{u}?v={version(os.path.join(ROOT, u.lstrip("/")))}">' for u in mods)
+    tags += first_needs(folder)
+    return out.replace('</script>', '</script>' + tags, 1) if tags else out
+
+
 def stamp_styles(out):
     def fix(m):
         url = m.group(2)
@@ -208,6 +260,7 @@ def build(lab, folder, title, desc, image, alt, og_type='website', graph=None, p
                      + ('<script type="module">import \'/labs/downtown/analytics.js\';</script>' if ANALYTICS else ''),
                      out, count=1, flags=re.I)
     assert n == 1, lab
+    out = preload_modules(out, '' if page else folder)
     out = stamp_styles(out)
     out = local_fonts(out, lab)
     left = re.findall(r'["\'`]\.\.?/', out)
