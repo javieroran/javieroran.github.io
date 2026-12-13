@@ -9,7 +9,8 @@ export const lerp=(a,b,t)=>a+(b-a)*t;
 export const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 export const smooth=(a,b,t)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t)};
 export const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-// Clips play only where there is a mouse: on a phone View Films downloads no video, as approved.
+// Clips play where there is a mouse, on the film the mouse is over; on a phone (Dec 2026), the film in front plays its
+// loop once the page has arrived, on a line that can carry it (see clips()).
 export const hoverable=matchMedia('(hover:hover) and (pointer:fine)');
 export const DUR={'no-es-un-lugar':68.82,'just-ball':95.06,'for-hemma':280.8,'altius':45.05,'meet-cycle':114.17,'the-del-pieros':66.64,'where-dreams-find-their-way':93.05};
 export const clock=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -47,7 +48,34 @@ export async function reel(root,{draw,direct=false,unit=()=>Math.max(260,innerHe
  // Seen from the Home, through the letters of its door (the page is then inside a frame), the films stay as their
  // stills: every cut of the Home would otherwise fetch another film's clip (4-5 MB each) that nobody is watching.
  const seen=window.top!==window;
+ // Phones (Dec 2026): the film in front plays its loop too, silent, as a computer does. Only that film's, only once the
+ // page has arrived and is still (never beside its first pictures), only when the film has stayed in front a moment
+ // (not every film a finger passes), and not on a line that asks to save data or is too slow to carry it (the still
+ // stays). The loop appears once it can play to the end without stopping; the film that leaves lets go of its file.
+ const phone=!hoverable.matches;
+ let calm=false,settle=0;
+ const lean=()=>{const c=navigator.connection;if(c?.saveData||/2g|3g/.test(c?.effectiveType||''))return true;
+  // The line, as this page measured it on its own stills: under 4 Mbit/s a 12-second loop (3.5 Mbit/s) would stall.
+  const e=performance.getEntriesByType('resource').filter(r=>r.initiatorType==='img'&&r.transferSize>40000&&r.responseEnd>r.responseStart);
+  if(!e.length)return false;const bps=Math.max(...e.map(r=>r.transferSize*8/((r.responseEnd-r.responseStart)/1000)));return bps<4e6};
+ if(phone&&!seen)(document.readyState==='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r,{once:true})))
+  .then(()=>Promise.race([Promise.all(frames.map(a=>{const im=a.querySelector('img');return new Promise(r=>{const k=()=>im.getAttribute('src')&&im.complete?r():setTimeout(k,150);k()})})),new Promise(r=>setTimeout(r,6000))]))
+  // Arriving at a film's own address, the film opens and plays its own loop: the wheel's waits until it is closed.
+  .then(()=>!(/^\/films\/[^/]+/.test(location.pathname)||location.hash.length>1)?0:new Promise(r=>{const t0=performance.now();let seenOpen=false;
+   const k=()=>{if(blocked())seenOpen=true;if(seenOpen?!blocked():performance.now()-t0>4000)return r();setTimeout(k,seenOpen?500:150)};k()}))
+  .then(()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{calm=true;clips()},{timeout:1500}));
+ const release=v=>{if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}};
  function clips(){
+  if(phone){clearTimeout(settle);
+   frames.forEach((a,j)=>{const v=a.querySelector('video');if(j!==active||blocked()){v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on')&&j!==active)release(v);else if(!v.classList.contains('on'))v.pause()},400)}});
+   if(!calm||seen||reduce.matches||blocked()||lean())return;
+   // The wheel at rest, and the film still in front a moment later: a film a finger only passes is not fetched.
+   const j=active,wait=()=>{settle=setTimeout(()=>{if(j!==active||blocked())return;if(blend||pos!==goal||touch)return wait();const v=frames[j].querySelector('video');
+    if(!v.getAttribute('src')){v.src=films[j].video;v.preload='auto'}
+    v.play().then(()=>{const on=()=>{if(j===active&&!blocked())v.classList.add('on')};v.readyState>=4?on():v.addEventListener('canplaythrough',on,{once:true})},()=>{});
+   },900)};wait();
+   return;
+  }
   frames.forEach((a,j)=>{const v=a.querySelector('video');
    if(j===active&&hoverable.matches&&!reduce.matches&&!blocked()&&!seen){
     if(!v.getAttribute('src')){v.src=films[j].video;v.preload='auto'}
