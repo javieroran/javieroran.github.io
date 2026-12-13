@@ -70,6 +70,11 @@ const MARKUP=`<div class="mask"></div>
  <nav class="fnav" aria-label="Film"><a href="#note" data-to="note">Behind the Film<i class="arrow" aria-hidden="true"></i></a></nav>
  <button class="note-back" type="button" hidden>${LL('Return to note','Volver al texto')}</button>`;
 
+// VIEW: where an open film lives. On the site (/work/ and /films/) it is the film's own page; in a lab, #<slug>.
+const SITE_PAGE=/^\/(work|films)\//.test(location.pathname);
+const own=slug=>SITE_PAGE?'/films/'+slug+'/':'#'+slug;
+const TITLE=SITE_PAGE?'View Films — Mar del Corral':document.title;
+
 // VIEW: the site in its final order.
 export async function viewFilms(root,{view:makeView,build}){
  const only='for-hemma',all=true;
@@ -372,9 +377,10 @@ export async function viewFilms(root,{view:makeView,build}){
   under.replaceChildren();over.replaceChildren();under.style.display=over.style.display='';
   root.classList.remove('inside','there','awake','paper');film=-1;geo=null;p=target=v=0;L.redraw();
   if(history.state?.film){ignorePop=true;history.back()}
+  document.title=TITLE;
   view.focus?.();// VIEW
  }
- async function go(j,wait=false){
+ async function go(j,wait=false,push=true){
   if(open())return;
   film=j;measure();
   // A film's own address opens its room and waits there, at Play film: playing is the visitor's choice.
@@ -382,7 +388,10 @@ export async function viewFilms(root,{view:makeView,build}){
   const vid=L.frames[j].querySelector('video');if(!vid.getAttribute('src')){vid.src=L.films[j].video;vid.preload='auto'}
   vid.play().then(()=>{const on=()=>vid.classList.add('on');vid.readyState>=3?on():vid.addEventListener('canplay',on,{once:true})},()=>{});
   root.classList.add('inside');enter();journey();
-  target=1;history.pushState({film:L.films[j].slug},'','#'+L.films[j].slug);run();
+  // VIEW: an open film is at its own address, /films/<slug>/ (Dec 2026), with its own title; the labs keep #<slug>.
+  if(push)history.pushState({film:L.films[j].slug},'',own(L.films[j].slug));
+  document.title=L.films[j].title+' — Mar del Corral';
+  target=1;run();
   setTimeout(()=>{if(target>=1)back.focus({preventScroll:true})},700);
  }
  // Leaving from anywhere: within the way in, it reverses; further in, the film cuts to the whole room and goes home.
@@ -391,7 +400,9 @@ export async function viewFilms(root,{view:makeView,build}){
   if(p<=1){target=0}else{if(p<1+S){p=1+S;v=0}target=2+S}
   run();
  }
- addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(open()&&!history.state?.film)close()});
+ addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(open()&&!history.state?.film)close();
+  // VIEW: Forward (or Back) onto a film's address opens that film again, waiting at Play film, as on arrival.
+  else if(!open()&&history.state?.film){const j=L.films.findIndex(f=>f.slug===history.state.film);if(j>=0){if(L.active!==j)L.jump(j);setTimeout(()=>go(j,true,false),L.active===j?250:560)}}});
  back.addEventListener('click',e=>{e.preventDefault();close()});
  fnav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();ctx.goTo(J.marks?.[a.dataset.to]??0)});
  addEventListener('keydown',e=>{
@@ -428,15 +439,19 @@ export async function viewFilms(root,{view:makeView,build}){
  // or Forward comes back to it.
  const pick=new URLSearchParams(location.search).get('film'),pj=L.films.findIndex(f=>f.slug===pick);
  if(pj>=0&&L.active!==pj)L.set(pj);
- // Arriving with a film's name after # (/work/#for-hemma, the old film addresses /films/<slug>/ send there): the wheel
+ // Arriving with a film's name after # (/work/#for-hemma, as the films were shared before they had their own pages): the wheel
  // comes to that film and it opens, as if it had been clicked, but it waits at Play film. The name is taken off first, so
  // Back closes it.
- const want=decodeURIComponent(location.hash.slice(1)),wj=L.films.findIndex(f=>f.slug===want);
- if(wj>=0){history.replaceState(null,'',location.pathname+location.search);
+ // VIEW: a film's own address (/films/<slug>/, Dec 2026) arrives the same way. A reload of an open film finds its
+ // entry already there and opens it in place, so Back still goes to View Films once.
+ const path=location.pathname.match(/^\/films\/([^/]+)\/?$/),want=path?path[1]:decodeURIComponent(location.hash.slice(1)),wj=L.films.findIndex(f=>f.slug===want);
+ const reopen=path&&history.state?.film===want;
+ if(wj>=0){if(!reopen)history.replaceState(null,'',path?'/work/'+location.search:location.pathname+location.search);
+  if(path&&!reopen)document.title=TITLE;
   // It opens at the same moment as before (560 ms), but never before the wheel has really turned to it: a slower
   // browser (Safari) can take longer than that, and the film would open with the previous film's client.
   const at=L.active===wj;if(!at)L.jump(wj);const t0=performance.now();
-  const when=()=>L.active===wj||performance.now()-t0>3000?go(wj,true):setTimeout(when,40);setTimeout(when,at?250:560)}
+  const when=()=>L.active===wj||performance.now()-t0>3000?go(wj,true,!reopen):setTimeout(when,40);setTimeout(when,at?250:560)}
  // For checking any moment of a visit: inside.go(), then inside.seek(p).
  window.door={go:()=>go(L.active),
   // The Home shows View Films behind a frame of a film with that film already in front (a cut, as the Home cuts).

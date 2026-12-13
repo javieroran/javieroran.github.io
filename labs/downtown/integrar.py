@@ -5,7 +5,7 @@ Each public page is its lab, as it is, with three changes only:
   - its relative addresses become absolute, so it works from its public address (the code it uses stays in labs/downtown);
   - its <title> and the sharing tags are the site's (no 'noindex');
   - a first line says which lab it comes from.
-The old film pages (/films/<slug>/) stay whole (View Films reads their texts and credits) and send visitors to the film in View Films.
+Each film's page (/films/<slug>/) is View Films with that film open; see films().
 
 To change a page, change its lab and run this again from the site's folder:  python3 labs/downtown/integrar.py
 """
@@ -70,8 +70,12 @@ FRAGILE = {
     'director': {'@id': PERSON_ID}, 'author': {'@id': PERSON_ID}, 'producer': {'@type': 'Person', 'name': 'Maite Miqueo'},
     'award': 'CIMA Impulsa VII (2026–2027), Official Selection · Fiction Feature Film',
 }
+FILMS = json.load(open(os.path.join(ROOT, 'data/films.json'), encoding='utf-8'))
 LD = {
     '': [WEBSITE, PERSON],
+    'work': [{'@type': 'CollectionPage', '@id': SITE + '/work/', 'url': SITE + '/work/', 'name': 'View Films — Mar del Corral',
+              'author': {'@id': PERSON_ID},
+              'hasPart': [{'@id': SITE + '/films/' + f['slug'] + '/#film'} for f in FILMS]}, PERSON],
     'about': [{'@type': 'ProfilePage', 'url': SITE + '/about/', 'mainEntity': {'@id': PERSON_ID}}, PERSON],
     'fragiles': [FRAGILE, PERSON],
     'contact': [{'@type': 'ContactPage', 'url': SITE + '/contact/', 'about': {'@id': PERSON_ID}}, PERSON],
@@ -85,15 +89,20 @@ def ld(folder):
     return '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>'
 
 
-def head_tags(folder, title, desc, image, alt):
+def head_tags(folder, title, desc, image, alt, og_type='website', graph=None):
     url = SITE + '/' + (folder + '/' if folder else '')
     e = lambda s: html.escape(s, quote=True)
+    if graph:
+        data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))
+        jsonld = '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>'
+    else:
+        jsonld = ld(folder)
     return '\n'.join([
         f'<title>{e(title)}</title>',
         f'<meta name="description" content="{e(desc)}">',
         '<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
         f'<link rel="canonical" href="{url}">',
-        '<meta property="og:site_name" content="Mar del Corral"><meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="Mar del Corral"><meta property="og:type" content="{og_type}">',
         f'<meta property="og:url" content="{url}"><meta property="og:title" content="{e(title)}">',
         f'<meta property="og:description" content="{e(desc)}">',
         f'<meta property="og:image" content="{image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
@@ -102,7 +111,7 @@ def head_tags(folder, title, desc, image, alt):
         f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}">',
         f'<meta name="twitter:description" content="{e(desc)}">',
         f'<meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{e(alt)}">',
-    ] + ([ld(folder)] if ld(folder) else []))
+    ] + ([jsonld] if jsonld else []))
 
 
 def absolute(src, lab):
@@ -166,7 +175,7 @@ def local_fonts(out, lab):
     return out
 
 
-def build(lab, folder, title, desc, image, alt):
+def build(lab, folder, title, desc, image, alt, og_type='website', graph=None, post=None):
     src = open(os.path.join(ROOT, 'labs/downtown', lab, 'index.html'), encoding='utf-8').read()
     out = absolute(src, lab)
     # The page gets its icons from here; a lab that already names them must not end up with them twice.
@@ -176,7 +185,7 @@ def build(lab, folder, title, desc, image, alt):
         tags = f'<title>{html.escape(title)}</title>\n<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">'
     else:
         out = re.sub(r'<meta name="robots" content="noindex">\s*', '', out)
-        tags = head_tags(folder, title, desc, image, alt)
+        tags = head_tags(folder, title, desc, image, alt, og_type, graph)
     out, n = re.subn(r'<title>.*?</title>', lambda m: tags, out, count=1, flags=re.S)
     assert n == 1, lab
     out = re.sub(r'<!DOCTYPE html>|<!doctype html>', f'<!DOCTYPE html>\n<!-- Built from labs/downtown/{lab} by labs/downtown/integrar.py. Edit the lab, then run it again. -->', out, count=1)
@@ -186,35 +195,63 @@ def build(lab, folder, title, desc, image, alt):
     out = local_fonts(out, lab)
     left = re.findall(r'["\'`]\.\.?/', out)
     assert not left, (lab, left)
+    if post:
+        out = post(out)
     path = os.path.join(ROOT, folder) if page else os.path.join(ROOT, folder, 'index.html')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8').write(out)
     print('  /' + (folder + ('' if page else '/') if folder else ''), '<-', lab)
 
 
-# The old film pages stay: View Films reads each film's words, moments and credits from them, and their addresses may
-# have been shared. A visitor who arrives at one is sent on to the film in View Films (which opens its room and waits
-# at Play film); without JavaScript, a refresh does the same. The page's own sharing tags stay as they are. What the
-# old site needed to show them itself (its code in /app/, its fonts) is no longer asked for: nobody sees these pages.
-GO = '<script data-to-view>location.replace("/work/#{slug}")</script><noscript><meta http-equiv="refresh" content="0;url=/work/#{slug}"></noscript>'
+# Each film has its own address, /films/<slug>/ (Dec 2026): it is View Films itself, built from the same lab, which
+# opens that film's room on arrival and waits at Play film, exactly as a film chosen on the wheel. While a film is
+# open, View Films shows that address; closing it returns to /work/. So a film can be shared, reloaded, found by
+# Google and reached with Back and Forward, and nothing in the way the films are seen changes.
+# Each film's words, moments and credits are kept in _films/<slug>.html (the old film page; not published, as nothing
+# whose name starts with _ is). They go into the film's page as it is written there, hidden (the page shows them in
+# the film's room, which View Films reads from the page); search engines read them there.
+# Upload dates and lengths: Mar's own Vimeo (vimeo.com/api/oembed.json), checked on 13 Dec 2026.
+VIMEO_DATE = {'altius': '2024-10-12', 'for-hemma': '2019-05-21', 'just-ball': '2024-01-11', 'meet-cycle': '2021-04-24',
+              'no-es-un-lugar': '2025-08-07', 'the-del-pieros': '2023-06-02', 'where-dreams-find-their-way': '2024-10-12'}
+VIMEO_SECONDS = {'altius': 45, 'for-hemma': 281, 'just-ball': 95, 'meet-cycle': 114, 'no-es-un-lugar': 69,
+                 'the-del-pieros': 66, 'where-dreams-find-their-way': 93}
 OLD = re.compile(r'<link rel="preload" href="/assets/(intertight|librecaslontext|anton)\.woff2"[^>]*>\s*'
                  r'|<link rel="stylesheet" href="/app/[^"]+">\s*|<script type="module" src="/app/[^"]+"></script>\s*')
 
 
 def films():
-    d = os.path.join(ROOT, 'films')
-    for slug in sorted(os.listdir(d)):
-        path = os.path.join(d, slug, 'index.html')
-        if not os.path.isfile(path):
-            continue
-        s = open(path, encoding='utf-8').read()
-        s = re.sub(r'<script data-to-view>.*?</script>(<noscript>.*?</noscript>)?', '', s, flags=re.S)
-        s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + GO.format(slug=slug), 1)
-        s = OLD.sub('', s)
-        s = s.replace(OLD_SITE, SITE)
-        assert 'data-to-view' in s and '/app/' not in s, slug
-        open(path, 'w', encoding='utf-8').write(s)
-        print('  /films/' + slug + '/ -> /work/#' + slug)
+    order = json.load(open(os.path.join(ROOT, 'data/films.json'), encoding='utf-8'))
+    pages = []
+    for f in order:
+        slug = f['slug']
+        src = open(os.path.join(ROOT, '_films', slug + '.html'), encoding='utf-8').read().replace(OLD_SITE, SITE)
+        meta = lambda prop, attr='property': html.unescape(re.search(r'<meta ' + attr + '="' + prop + '" content="([^"]*)"', src).group(1))
+        title = html.unescape(re.search(r'<title>(.*?)</title>', src).group(1))
+        desc, image, alt = meta('description', 'name'), meta('og:image'), meta('og:image:alt')
+        embed = re.search(r'data-vimeo="([^"]+)"', src).group(1)
+        body = src.split('<body>', 1)[1]
+        text = body[body.index('<section class="film-opening">'):body.index('<div class="return-back"')]
+        text = re.sub(r'<nav class="film-nav".*?</nav>', '', text, flags=re.S)
+        text = re.sub(r'\s(?:id|style)="[^"]*"', '', text)
+        text = re.sub(r'<img(?![^>]*loading=)', '<img loading="lazy"', text)
+        head = re.search(r'<div class="inside-title"><h1>(.*?)</h1><p>(.*?)</p></div>', text)
+        name, client = head.group(1), head.group(2)
+        text = text.replace(head.group(0), f'<div class="inside-title"><p class="name">{name}</p><p>{client}</p></div>', 1)
+        url = SITE + '/films/' + slug + '/'
+        video = {'@type': 'VideoObject', '@id': url + '#film', 'name': html.unescape(name), 'url': url,
+                 'description': desc, 'thumbnailUrl': image, 'uploadDate': VIMEO_DATE[slug],
+                 'duration': 'PT%dM%dS' % divmod(VIMEO_SECONDS[slug], 60), 'embedUrl': embed,
+                 'director': {'@id': PERSON_ID}, 'isPartOf': {'@id': SITE + '/work/'}}
+
+        def post(out, name=name, client=client, text=text):
+            out, n = re.subn(r'<h1 class="sr">[^<]*</h1>', f'<h1 class="sr">{name} — {client}</h1>', out, count=1)
+            assert n == 1
+            out, n = re.subn(r'</body>', f'<div class="film-source" hidden>{text}</div>\n</body>', out, count=1)
+            assert n == 1
+            return out
+        build('view/1', 'films/' + slug, title, desc, image, alt, 'video.other', [video, PERSON], post)
+        pages.append((url, html.unescape(name)))
+    return pages
 
 
 # Addresses a page has left: they stay, and send the visitor on to where the page is now, with what followed the
@@ -237,7 +274,7 @@ def moved():
 # What search engines are given. The sitemap lists the public pages only, at their own addresses. The labs are not
 # shut out in robots.txt, because the public pages run on their code (Google must be able to fetch it to see a page);
 # instead every lab page says noindex, and nothing public links to one. The old addresses that send visitors on
-# (/films/<slug>/, /archive/, /feature-film/) are left out: a sitemap lists only pages that stay where they are.
+# (/archive/, /feature-film/) are left out: a sitemap lists only pages that stay where they are.
 def seo():
     import subprocess
     urls = []
@@ -248,6 +285,11 @@ def seo():
         day = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', f, 'labs/downtown/' + lab], cwd=ROOT,
                              capture_output=True, text=True).stdout.strip()
         urls.append((SITE + '/' + (folder + '/' if folder else ''), day))
+    for f in FILMS:
+        lab = 'view/1'
+        day = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'films/' + f['slug'], '_films/' + f['slug'] + '.html',
+                              'labs/downtown/' + lab], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        urls.append((SITE + '/films/' + f['slug'] + '/', day))
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, day in urls:
         xml.append(f'  <url><loc>{loc}</loc>' + (f'<lastmod>{day}</lastmod>' if day else '') + '</url>')
