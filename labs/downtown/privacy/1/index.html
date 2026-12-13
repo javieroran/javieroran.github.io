@@ -11,7 +11,8 @@
    title: it reads as the fine print it is. One column of text at a reading measure, set where Contact's names run.
    The choice about cookies is the first thing in it, with the state it is in, so that changing it is one click.
    Every English paragraph has its Spanish twin beside it in the source (L(en,es)), so the two say the same.
-   Marked [ ] in a dashed box: what only the client can give (legal data) or confirm (GA4's settings). Nothing invented. */
+   Mar del Corral is named as responsible, with hello@mardelcorral.com: a personal, artistic portfolio (client, Dec 2026);
+   no tax ID or address here, by the client's decision. GA4 keeps event and user data 14 months, not reset by new visits. */
 html,body{background:#fdfdfb;color:#000}
 .sign,.switch{position:absolute}
 .page{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--m);padding:calc(var(--m)*4.2) var(--m) calc(var(--m)*3)}
@@ -31,8 +32,6 @@ html,body{background:#fdfdfb;color:#000}
 .choice .row{display:flex;gap:1.4em}
 .choice button{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
 .choice button:hover,.choice button[aria-pressed=true]{text-decoration-thickness:2px}
-/* Lab only: what is still to be given or confirmed. */
-.todo{background:none;color:inherit;border:1px dashed #000;padding:0 .3em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 @media (max-width:760px){
  .page{grid-template-columns:1fr;padding-top:calc(var(--m)*7)}
  .head{grid-column:1;position:static;margin-bottom:2.2em}
@@ -55,7 +54,6 @@ sign.innerHTML='<img alt="" src="/assets/MAR-DEL.png"><img alt="" src="/assets/C
 document.body.append(nav,sign);
 
 const T=(en,es)=>L(en,es);
-const todo=(en,es)=>`<mark class="todo">[${T(en,es)}]</mark>`;
 const MAIL='<a href="mailto:hello@mardelcorral.com">hello@mardelcorral.com</a>';
 document.title=T('Privacy & cookies — Mar del Corral','Privacidad y cookies — Mar del Corral');
 document.querySelector('.head h1').textContent=T('Privacy & cookies','Privacidad y cookies');
@@ -66,12 +64,8 @@ const S=[
  [T('Your choice','Tu elección'),`<div class="choice"><p class="now"></p><p class="row"><button type="button" data-c="granted">${T('Accept','Aceptar')}</button><button type="button" data-c="denied">${T('Decline','Rechazar')}</button></p></div>`],
 
  [T('Who is responsible','Quién es responsable'),
-  `<p>${T('This site belongs to Mar del Corral, director and writer, who is responsible for the data described here.',
-   'Esta web pertenece a Mar del Corral, directora y guionista, responsable de los datos que se describen aquí.')}</p>
-  <ul><li>${T('Full name','Nombre completo')}: ${todo('pending: legal name of the person or company','pendiente: nombre legal de la persona o la empresa')}</li>
-  <li>${T('Tax ID (NIF)','NIF')}: ${todo('pending','pendiente')}</li>
-  <li>${T('Address','Domicilio')}: ${todo('pending','pendiente')}</li>
-  <li>${T('Email','Correo')}: ${MAIL}</li></ul>`],
+  `<p>${T('This is the personal portfolio of Mar del Corral, director and writer, who is responsible for the data described here. For anything about it, write to',
+   'Esta es la web personal de Mar del Corral, directora y guionista, responsable de los datos que se describen aquí. Para cualquier cuestión sobre ellos, escribe a')} ${MAIL}.</p>`],
 
  [T('What this site keeps without asking','Lo que la web guarda sin preguntar'),
   `<p>${T('Nothing that identifies you. There are no forms and no accounts, and the typefaces are served from this site, not from a third party.',
@@ -104,13 +98,12 @@ const S=[
    'los clics de contacto: el tipo (correo, copiar, redes, web) y a quién (Mar, ROMA, MAMMA TEAM, Instagram, Vimeo), nunca la dirección en sí ni nada de lo que escribas;')}</li>
   <li>${T('the section reached from a link and from where, and changes of language.','la sección a la que se llega desde un enlace y desde dónde, y los cambios de idioma.')}</li></ul>
   <p>${T('What Google Analytics records by itself: a random identifier kept in its cookies, the kind of device, browser and screen, and an approximate location (country and city) worked out from your IP address. Google states that Analytics does not store the IP address of visitors in the EU.',
-   'Lo que Google Analytics registra por su cuenta: un identificador aleatorio guardado en sus cookies, el tipo de dispositivo, navegador y pantalla, y una ubicación aproximada (país y ciudad) calculada a partir de tu dirección IP. Google afirma que Analytics no guarda la dirección IP de los visitantes de la UE.')}
-  ${todo('to confirm: if GA4’s enhanced measurement keeps scrolls and outbound clicks on, add here “how far down a page is read and clicks on links to other sites”','por confirmar: si la medición mejorada de GA4 mantiene el desplazamiento y los clics salientes, añadir aquí «hasta dónde se lee una página y los clics en enlaces a otras webs»')}</p>
+   'Lo que Google Analytics registra por su cuenta: un identificador aleatorio guardado en sus cookies, el tipo de dispositivo, navegador y pantalla, y una ubicación aproximada (país y ciudad) calculada a partir de tu dirección IP. Google afirma que Analytics no guarda la dirección IP de los visitantes de la UE.')}</p>
   <p>${T('No advertising: Google signals and ad personalisation are off, and no name, email or anything you write is sent.',
    'Nada de publicidad: las señales de Google y la personalización de anuncios están desactivadas, y no se envía ningún nombre, correo ni nada que escribas.')}</p>
   <ul><li>${T('Cookies','Cookies')}: <code>_ga</code> ${T('and','y')} <code>_ga_BXS48Y0MCY</code>, ${T('kept for up to two years','que se guardan hasta dos años')}.</li>
   <li>${T('Provider','Proveedor')}: Google Ireland Limited. ${T('Google may process the data in the United States, under the EU–US Data Privacy Framework.','Google puede tratar los datos en Estados Unidos, dentro del Marco de Privacidad de Datos UE–EE. UU.')}</li>
-  <li>${T('How long Analytics keeps the data','Cuánto conserva Analytics los datos')}: ${todo('to confirm in GA4, Admin › Data retention: 2 or 14 months','por confirmar en GA4, Administrar › Retención de datos: 2 o 14 meses')}.</li>
+  <li>${T('How long Analytics keeps the data','Cuánto conserva Analytics los datos')}: ${T('14 months, counted from when they are collected; a new visit does not extend it.','14 meses, contados desde que se recogen; una nueva visita no amplía el plazo.')}</li>
   <li>${T('Legal basis','Base legal')}: ${T('your consent (art. 6.1.a GDPR and art. 22.2 LSSI).','tu consentimiento (art. 6.1.a del RGPD y art. 22.2 de la LSSI).')}</li>
   <li>${T('Google’s policy','La política de Google')}: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>.</li></ul>`],
 
