@@ -224,22 +224,17 @@ export async function corte(opts={}){
 
  let down=null;
  const busy=()=>locked||opts.busy?.();
- addEventListener('pointermove',e=>{if(busy())return;
-  if(e.pointerType==='mouse'){takeOver();show(at(e.clientX));cut.style.transform=`translateX(${e.clientX}px)`;letGo()}
-  else if(down){if(down.axis==='y')return;const dx=Math.abs(e.clientX-down.x),dy=Math.abs(e.clientY-down.y);
-   if(!down.axis&&(dx>8||dy>8))down.axis=opts.vertical&&dy>dx?'y':'x';
-   if(down.axis==='x'){down.moved=true;takeOver();show(at(e.clientX))}}
- });
- addEventListener('pointerdown',e=>{if(busy())return;if(e.pointerType!=='mouse'){down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,axis:null};takeOver();if(!e.target.closest('a')&&!opts.vertical&&!opts.tapAnywhere)show(at(e.clientX))}});
+ // Dec 2026: the Home always plays, at its own pace; neither the mouse nor a finger changes the shot (the mouse only
+ // moves the ENTER label, drawn by the page). A click, or a tap on the name, goes through the door in front.
+ addEventListener('pointerdown',e=>{if(busy())return;if(e.pointerType!=='mouse')down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false}});
+ addEventListener('pointermove',e=>{if(!down)return;if(Math.abs(e.clientX-down.x)>8||Math.abs(e.clientY-down.y)>8)down.moved=true});
  addEventListener('pointerup',e=>{if(busy())return;
   if(e.pointerType==='mouse'){if(e.button===0&&!e.target.closest('a')&&!opts.clickHere?.(e))go(to(cur),cur);return}
-  if(!down)return;const tap=!down.moved&&!down.axis&&performance.now()-down.t<400;down=null;
+  if(!down)return;const tap=!down.moved&&performance.now()-down.t<400;down=null;
   if(tap&&!e.target.closest('a')){
    const onWord=word.contains(document.elementFromPoint(e.clientX,e.clientY))||opts.tapHere?.(e);
-   if(onWord||opts.tapAnywhere)go(to(cur),cur);else if(!opts.vertical)show(at(e.clientX))}
-  letGo(2600);
+   if(onWord||opts.tapAnywhere)go(to(cur),cur)}
  });
- document.body.addEventListener('mouseleave',()=>{document.body.classList.remove('hand');hand(false);letGo(600)});
  addEventListener('keydown',e=>{if(busy())return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){takeOver();show(cur+(e.key==='ArrowRight'?1:-1));letGo(6000)}
   else if(e.key==='Enter'&&document.activeElement===document.body)go(to(cur),cur);
