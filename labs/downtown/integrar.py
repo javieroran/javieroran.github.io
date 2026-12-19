@@ -237,6 +237,23 @@ def local_fonts(out, lab):
     return out
 
 
+# The shared art direction (approved Dec 2026: B — Cinematic Cohesion on A's editorial base, with the final review's
+# decisions), in labs/downtown/cohesion. Before anything is drawn, each public page is marked with what it is (its
+# section) and how it was reached (by the cut from another section, or entering), which the direction's style sheet
+# and code read; then the style sheet and the code are linked.
+COHESION_MARK = ("<script>(function(){try{var inFrame=window.top!==window,h=document.documentElement;"
+    r"function key(p){return p==='/'?'home':/^\/(work|films)\//.test(p)?'work':/^\/(photo|archive)\//.test(p)?'photo':/^\/about\//.test(p)?'about':/^\/fragiles\//.test(p)?'fragile':/^\/contact\//.test(p)?'contact':/^\/privacy\//.test(p)?'privacy':'other'}"
+    "var ORDER={home:-1,work:0,about:1,photo:2,fragile:3,contact:4,privacy:5,other:5};"
+    "h.dataset.expDir='u';h.dataset.expPage=key(location.pathname);if(inFrame)h.dataset.expFrame='1';h.classList.add('exp-a','exp-b','exp-u');"
+    "window.__expCut=function(){var f=null;try{var a=window.navigation&&navigation.activation&&navigation.activation.from;if(a&&a.url)f=new URL(a.url)}catch(e){}"
+    "try{if(!f&&document.referrer)f=new URL(document.referrer)}catch(e){}"
+    "if(!f||f.origin!==location.origin)return null;var A=key(f.pathname),B=key(location.pathname);"
+    "if(A==='home')return null;if(B==='home')return inFrame?'down':null;if(A===B)return null;return ORDER[B]>ORDER[A]?'fwd':'back'};"
+    "h.dataset.expArrive=window.__expCut()?'cut':'enter'}catch(e){}})();</script>"
+    '<link rel="stylesheet" href="/labs/downtown/cohesion/cohesion.css">'
+    "<script type=\"module\">import '/labs/downtown/cohesion/cohesion.js';</script>")
+
+
 def build(lab, folder, title, desc, image, alt, og_type='website', graph=None, post=None):
     src = open(os.path.join(ROOT, 'labs/downtown', lab, 'index.html'), encoding='utf-8').read()
     out = absolute(src, lab)
@@ -257,7 +274,8 @@ def build(lab, folder, title, desc, image, alt, og_type='website', graph=None, p
     # Off since 14 Dec 2026, at the client's request: the experience comes before any measuring. ANALYTICS = True puts it
     # back (and the page Privacy & cookies with it); all the work is kept (analytics.js, privacy/1).
     out, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + '\n' + importmap()
-                     + ('<script type="module">import \'/labs/downtown/analytics.js\';</script>' if ANALYTICS else ''),
+                     + ('<script type="module">import \'/labs/downtown/analytics.js\';</script>' if ANALYTICS else '')
+                     + COHESION_MARK,
                      out, count=1, flags=re.I)
     assert n == 1, lab
     out = preload_modules(out, '' if page else folder)

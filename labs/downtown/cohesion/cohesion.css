@@ -1,0 +1,116 @@
+/* The site's shared art direction (approved Dec 2026, "B — Cinematic Cohesion on A's editorial base"): A, then B, then
+   the decisions of the final review (U). Every public page links it; integrar.py marks each page first (see COHESION there). */
+
+/* ── A — editorial base ── */
+/* A — Editorial Cohesion. The first audit's normalisation, applied: one signature, one paper, one ink, one margin,
+   one voice for "Director & Writer", one curve. Nothing is added; what differed is brought to one value.
+   The Home is not touched (html[data-exp-page=home] is left out of every rule). */
+
+/* One paper, one ink. About, Contact, Photo, Privacy and the 404 were #FDFDFB, #FDFDFB, #FFFFFF: now the paper of
+   View Films and Inside the Film. About's ink #111 becomes the #000 of the rest. */
+html[data-exp-page=about]{--paper:#fbfbf9;--ink:#000}
+html[data-exp-page=contact],html[data-exp-page=contact] body,
+html[data-exp-page=photo],html[data-exp-page=photo] body,
+html[data-exp-page=privacy],html[data-exp-page=privacy] body,
+html[data-exp-page=other],html[data-exp-page=other] body{background:#fbfbf9}
+
+/* One margin. About and Fragile used max(18px,2.2vw), the rest max(20px,2vw): 3 px of jump at 1440. */
+html[data-exp-page=about],html[data-exp-page=fragile]{--m:max(20px,2vw)}
+@media (max-width:760px){html[data-exp-page=about],html[data-exp-page=fragile]{--m:16px}}
+
+/* One signature: View Films' size everywhere, 17vw between 170 and 280 px (245 px at 1440), 140 px on a phone.
+   Two places by one rule: bottom left where the picture leads (View Films, the film, Photo), top left where the word
+   leads (About, Contact, Fragile, Privacy). */
+html[data-exp-page=photo] .sign,
+html[data-exp-page=contact] .sign,
+html[data-exp-page=privacy] .sign,
+html[data-exp-page=other] .sign,
+html[data-exp-page=fragile] .chrome .sign{width:clamp(170px,17vw,280px)}
+@media (max-width:760px){
+ html[data-exp-page=work] .sign,html[data-exp-page=photo] .sign,html[data-exp-page=contact] .sign,
+ html[data-exp-page=privacy] .sign,html[data-exp-page=other] .sign,html[data-exp-page=fragile] .chrome .sign{width:140px}
+}
+/* About: the handwritten signature in place of "Mar del Corral" set in Syne (a.js puts the two images in). */
+html[data-exp-page=about] a.home.exp-sig{display:flex;gap:2%;align-items:center;width:clamp(170px,17vw,280px);font:0/0 a;color:transparent}
+html[data-exp-page=about] a.home.exp-sig img{width:49%;height:auto;display:block;filter:brightness(0) invert(1)}
+@media (max-width:760px){html[data-exp-page=about] a.home.exp-sig{width:140px}}
+/* Inside the Film: the signature stays when the film gives way to Mar's notes on paper (it was hidden). */
+html[data-exp-page=work] .lab.journey .sign{visibility:visible;z-index:316}
+
+/* One voice for the role. "Director & Writer" was Syne 800 in About and Caslon italic in Contact: Caslon italic in both. */
+html[data-exp-page=about] .note b[style]{font:italic 400 19px/1.25 'Libre Caslon Text',Georgia,serif!important;letter-spacing:-.005em}
+
+/* One curve for everything that changes state (hover, current, a picture arriving): the site's own, the curve the
+   signature is written with in About and Fragile. Durations stay as they were. */
+html:not([data-exp-page=home]):not(.exp-u[data-exp-page=work]) :is(.switch a,.cap,.where button,.addr a,.frame video,.it img,.note a,.rail button,.home,.fnav,.ctl){transition-timing-function:cubic-bezier(.3,0,.25,1)!important}
+
+/* Photo on a phone: the column of fifteen series ran over the pictures. One line along the foot of the screen, on the
+   paper, that slides sideways; the current series in Syne 800, as on the desk. */
+@media (max-width:760px){
+ html[data-exp-page=photo] .where{left:0;right:0;bottom:0;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:1.2em;max-width:none;overflow-x:auto;scrollbar-width:none;padding:12px var(--m) calc(12px + env(safe-area-inset-bottom));background:#fbfbf9;font-size:11px}
+ html[data-exp-page=photo] .where::-webkit-scrollbar{display:none}
+ html[data-exp-page=photo] .where button{flex:none;padding:0;color:#000!important}
+ html[data-exp-page=photo] .sign{bottom:calc(var(--m) + 38px)}
+}
+
+
+/* ── B — the cut between sections and the language of appearance ── */
+/* B — Cinematic Cohesion. One way of cutting, taken from the site's own door (the Persiana between the Home and every
+   section), given a grammar instead of being repeated:
+   - The axis says the relation. In and out of the Home: vertical, as today (untouched). Between sections: horizontal,
+     in the order of the menu, the way About, Photo and Fragile already travel sideways.
+   - What leaves takes off: slow off the ground, then away (Persiana's rise, 0.82 s). What arrives lands: it falls and
+     slows before it touches (Persiana's fall, 1 s). The page that leaves is a blind; the page under it is already whole.
+   - The menu is the frame and does not move: only its mark changes.
+   - Inside a page, nothing fades: what appears is uncovered by an edge, with the same landing curve, in 12 frames. */
+:root{--exp-land:cubic-bezier(.33,1,.68,1)}
+/* The cut itself is in b.js and cut.js. */
+
+/* Inside a page: what appears is uncovered by a rising edge, never faded in. */
+html.exp-b:not(.exp-u) .frame video{opacity:1!important;clip-path:inset(100% 0 0 0);transition:clip-path .5s var(--exp-land)!important}
+html.exp-b:not(.exp-u) .frame video.on{clip-path:inset(0)}
+html.exp-b[data-exp-page=photo] .it img{opacity:1;clip-path:inset(100% 0 0 0);transition:clip-path .5s var(--exp-land)!important}
+html.exp-b[data-exp-page=photo] .it img.in{clip-path:inset(0)}
+html.exp-b:not(.exp-u)[data-exp-page=about] .home{opacity:1;clip-path:inset(100% 0 0 0);transition:clip-path .5s var(--exp-land)!important}
+html.exp-b:not(.exp-u)[data-exp-page=about] .home.on{clip-path:inset(0)}
+html.exp-b:not(.exp-settled):not(.exp-u) :is(.frame video,.it img,.home){transition:none!important}
+html.exp-u:not(.exp-settled)[data-exp-page=photo] .it img{transition:none!important}
+/* States (hover, current) change on the same curve. */
+html.exp-b:not([data-exp-page=home]):not(.exp-u[data-exp-page=work]) :is(.switch a,.cap,.where button,.addr a,.note a,.rail button){transition-timing-function:var(--exp-land)!important}
+
+
+/* ── U — About, View Films and Photo as decided ── */
+/* U — the unified version Mar and Javier chose (Dec 2026): B — Cinematic Cohesion on A's editorial base, with:
+   01 About: the original composition, every position and space as published; only the large signature that opened
+      the line is not drawn (its room stays), and the signature is written in its final place, top left, from the start.
+   02 View Films: the carousel exactly as it was (b.css and a.css leave it alone when html has .exp-u).
+   03 Photo: the Montage viewer (C of the viewer comparator) in place of the published one, bound to the wall.
+   The Home is untouched. */
+
+/* 01 — About. */
+html.exp-u[data-exp-page=about] .row .sigw{visibility:hidden}
+html.exp-u[data-exp-page=about] a.home.exp-sig{opacity:1!important;clip-path:none!important;transition:none!important}
+html.exp-u[data-exp-page=about] a.home.exp-sig svg{width:49%;height:auto;display:block;filter:brightness(0) invert(1)}
+
+/* 03 — Photo: the Montage viewer. The published stand keeps its state (which picture, the keys, closing back to the
+   wall); it is no longer drawn: the Montage draws the same picture. */
+html.exp-u[data-exp-page=photo] .stand{visibility:hidden!important}
+.mv{position:fixed;inset:0;z-index:650;display:none;background:var(--bg);color:var(--ink);font:400 12px/1.4 Syne,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:default}
+.mv.on{display:block}
+.mv button{all:unset;cursor:pointer}
+.mv button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+.mv .pic{position:absolute;display:block;-webkit-user-drag:none}
+.mv .close{position:absolute;top:var(--m);right:var(--m)}
+.mv .tag{position:fixed;left:0;top:0;z-index:5;pointer-events:none;opacity:0;padding:5px 7px 4px;background:var(--ink);color:var(--bg);font:800 11px/1 Syne,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.mv .line{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--m) + env(safe-area-inset-bottom));height:24px;display:flex;align-items:center;gap:16px}
+.mv .line .s{font-weight:800;white-space:nowrap}
+.mv .marks{flex:1;display:flex;gap:3px;height:24px}
+.mv .marks button{flex:1;position:relative;height:24px}
+.mv .marks button::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--ink);opacity:.35;transform:translateY(-50%)}
+.mv .marks button:hover::before{opacity:.9}
+.mv .marks button[aria-current]::before{height:3px;opacity:1}
+.mv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:760px){.mv .line{gap:10px}.mv .line .s{font-size:11px}}
+
+/* The exploration's switcher stays out of the viewer. */
+html:has(.mv.on) .exp-bar{display:none}
